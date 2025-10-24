@@ -1,0 +1,28 @@
+FROM hexpm/elixir:1.14.5-erlang-25.3.2.20-debian-bullseye-20250407-slim
+
+RUN apt-get update && apt-get install -y \
+    curl gnupg && \
+    curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
+    apt-get install -y nodejs build-essential git inotify-tools && \
+    node -v && npm -v && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Instalar hex + rebar
+RUN mix local.hex --force && \
+    mix local.rebar --force
+
+# Copiamos os ficheiros para deps
+COPY mix.exs mix.lock ./
+COPY config config
+
+RUN mix deps.get
+
+# Copiamos o resto
+COPY . .
+
+# Porta Phoenix
+EXPOSE 4000
+
+CMD ["mix", "phx.server"]

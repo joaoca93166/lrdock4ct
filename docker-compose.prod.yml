@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lrdock4ct_prod
+    volumes:
+      - lrdock4ctdata_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+      start_period: 10s
+
+  phoenix:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: ecto://postgres:postgres@postgres/lrdock4ct_prod
+      SECRET_KEY_BASE: Q3w5J1z0hH+R7L6M2pD4vF8gT9uB1cN3rS5wX7yZ0aE2mH4kL6nP8qR0tV2xU4z
+      MIX_ENV: prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4001:4000"
+
+volumes:
+  lrdock4ctdata_prod:

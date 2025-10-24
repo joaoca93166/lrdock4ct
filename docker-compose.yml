@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lrdock4ct_dev
+    volumes:
+      - lrdock4ctdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 10
+      start_period: 5s
+
+  phoenix:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "ecto://postgres:postgres@postgres:5432/lrdock4ct_dev"
+      MIX_ENV: dev
+    command: ["mix", "phx.server"]
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - ./assets:/app/assets 
+
+  ontology-loader:
+    build: ./priv/scripts
+    depends_on:
+      - postgres
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_dev
+
+
+volumes:
+  lrdock4ctdata:
+  db_data:

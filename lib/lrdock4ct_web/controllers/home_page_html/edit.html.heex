@@ -1,0 +1,8 @@
+<.header>
+  Edit Home page {@home_page.id}
+  <:subtitle>Use this form to manage home_page records in your database.</:subtitle>
+</.header>
+
+<.home_page_form changeset={@changeset} action={~p"/homepage/#{@home_page}"} />
+
+<.back navigate={~p"/homepage"}>Back to homepage</.back>

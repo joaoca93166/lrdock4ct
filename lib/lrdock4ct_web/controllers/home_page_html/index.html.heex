@@ -1,0 +1,21 @@
+<div class="min-h-screen bg-[#dde1f7] flex flex-col">
+
+  <!-- Main content -->
+  <main class="flex-grow flex flex-col justify-center items-center text-center">
+    <h1 class="text-4xl font-semibold text-gray-900 mb-8">LRDock4CT</h1>
+
+    <form phx-submit="search" class="w-full max-w-xl relative">
+      <input
+        type="text"
+        name="query"
+        placeholder="Search Learning Resource"
+        class="w-full pl-12 pr-6 py-4 rounded-full shadow text-gray-700 focus:outline-none"
+      />
+      <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+        viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+    </form>
+  </main>
+</div>

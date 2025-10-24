@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" class="[scrollbar-gutter:stable]">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Lrdock4ct" suffix=" · Phoenix Framework">
+      {assigns[:page_title]}
+    </.live_title>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  </head>
+  <body class="min-h-screen bg-[#dde1f7] flex flex-col">
+  <!-- Header comum -->
+  <header class="flex items-center justify-between p-4 bg-white shadow">
+    <.link navigate={~p"/"} class="text-2xl font-logo italic ml-2 hover:underline">
+      LRDock4CT
+    </.link>
+    <nav class="flex space-x-6 items-center">
+      <.link navigate={~p"/resources"} class="text-gray-700 hover:text-black">Resources</.link>
+      <a href="https://computationalthinking4all.epl.di.uminho.pt/" target="_blank" rel="noopener noreferrer" class="text-black hover:underline">
+        CT4ALL
+      </a>
+      <%= if assigns[:admin_name] do %>
+        <div class="relative">
+          <button class="bg-[#e0e4f7] px-4 py-2 rounded flex items-center space-x-2" phx-click={JS.toggle(to: "#admin-menu", in: "fade-in", out: "fade-out")}>
+            <span><%= @admin_name %></span>
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="none">
+              <path d="M5.25 7.5L10 12.25L14.75 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div id="admin-menu" class="hidden absolute right-0 mt-2 w-40 bg-white rounded shadow-md z-50">
+            <.link navigate={~p"/admin/dashboard"} class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Admin area</.link>
+            <.link href={~p"/admin/logout"} method="delete" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Log out</.link>
+          </div>
+        </div>
+      <% else %>
+        <a href="/admin/login" class="bg-[#1a1a40] text-white px-4 py-2 rounded">Admin</a>
+      <% end %>
+    </nav>
+  </header>
+
+  <!-- Conteúdo da página específica -->
+  <main role="main" class="flex-grow">
+    <%= @inner_content %>
+  </main>
+</body>
+</html>
+

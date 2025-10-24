@@ -1,0 +1,655 @@
+Ontologia OntoCnE
+
+conceitos {
+Abducao,
+Abstracao,
+Acessibilidade,
+Adaptacao,
+Afericao,
+Algebra_de_Boole,
+Algoritmo,
+Aluno,
+Ambiente_Programacao,
+Analise,
+Analise_Resultados,
+Ano,
+Antivirus,
+Aplicacao_SW,
+Apontador,
+Aprendizagem,
+Aresta,
+Argumento,
+Armazenamento,
+Armazenamento_Distribuido,
+Armazenamento_Memoria_Longo_Prazo,
+Arquitetura,
+Arquivo,
+Array,
+Arvore,
+Assembly,
+Assincrono,
+Atencao,
+Atitude,
+Atribuicao,
+Atributo,
+Atuador,
+Audio,
+Automatizacao,
+Automato,
+Autonomia,
+Autoregulacao,
+Avaliacao,
+BIOS,
+Backend,
+Banda_Magnetica,
+Base_Dados,
+Benchmark,
+Bit,
+Bloco_Codigo,
+Broadcast,
+Browser,
+Byte,
+Calculadora,
+Camara,
+Campo,
+Carga_Cognitiva_Crescente,
+Cenario_Contexto_Real,
+Chave,
+Chave_Estrangeira,
+Chave_Primaria,
+Cifra,
+Cifragem,
+Classe,
+Code_Cloning,
+Codificacao,
+Codigo,
+Codigo_Alfanumerico,
+Codigo_BaixoNivel,
+Codigo_Barras,
+Codigo_Fonte,
+Codigo_Intermedio,
+Codigo_Maquina,
+Codigo_Objeto,
+Codominio,
+Colaboracao,
+Coluna,
+Coluna_Som,
+Comentar_Solucao,
+Competencia,
+Compilacao,
+Compilador,
+Comportamento_Programa,
+Composicao,
+Compressao,
+Computacao,
+Computador,
+Comunica_Ponto_Ponto,
+Comunica_Por_Difusao,
+Comunica_Por_Fio,
+Comunica_Sem_Fio,
+Comunicacao,
+Concorrencia,
+Concorrente,
+Condicao,
+Conexao_Conceitos,
+Conhecimento,
+Conjunto,
+Constante,
+Conversao,
+Conversao_Decimal_Binario,
+Criacao,
+Criatividade,
+Criptografia,
+Curiosidade,
+Dados,
+Debugger,
+Decifragem,
+Decisao,
+Decomposicao,
+Deducao,
+Depuracao,
+Descodificacao,
+Desencriptacao,
+Desencriptar,
+Desenho,
+Desenvolvimento,
+Diagrama,
+Dicionario,
+Direitos_Audio,
+Direitos_Autor,
+Direitos_Imagem,
+Direitos_Texto,
+Direitos_Video,
+Disco,
+Dispositivo_Analogico,
+Dispositivo_Digital,
+Dispositivo_Movel,
+Dominio,
+Editor,
+Emissor,
+Emocao,
+Emocao_Forte,
+Emocao_Negativa,
+Emocao_Positiva,
+Encapsulamento,
+Encerramento_Cognitivo,
+Encorajamento,
+Encriptacao,
+Encriptar,
+Endereco,
+Enumeracao,
+Envolvimento,
+Erro,
+Erro_Execucao,
+Erro_Lexico,
+Erro_Logico,
+Erro_Semantico,
+Erro_Sintaxe,
+Escolha_Aluno,
+Escopo,
+Escrita,
+Especializacao,
+Esqueleto,
+Estado,
+Estimulacao_Multissensorial,
+Estrutura,
+Estrutura_Controlo,
+Estrutura_Dados,
+Etapa,
+Evento,
+Experimentacao,
+Exploracao,
+Expressao_Regular,
+FIFO,
+Ferramenta,
+Ferramenta_Colaborativa,
+Ferramenta_Digital,
+Ferramenta_SW,
+Ficheiro,
+Ficheiro_Comprimido,
+Fila,
+Filtragem,
+Filtro,
+Firewall,
+Fluxograma,
+Folha_Calculo,
+Formato,
+Formato_Audio,
+Formato_Binario,
+Formato_Imagem,
+Formato_Texto,
+Formato_Video,
+Frontend,
+Funcao,
+Generalizacao,
+Grafico,
+Grafo,
+Habilidade,
+Hardware,
+Hierarquia,
+Identificador,
+Imagem,
+Implementacao,
+Impressora,
+Inducao,
+Informacao,
+Input,
+Instrucao,
+Integracao_Conhecimento,
+Integrated_Development_Environment,
+Inteligencia_Artificial,
+Interacao,
+Interface,
+Internet,
+Internet_Coisas,
+Interpretacao,
+Interpretador,
+Invocacao_Funcao,
+Iteracao,
+Joystick,
+Leis_de_DeMorgan,
+Leitura,
+Lexica,
+Lexico,
+Ling_Grafica,
+Ling_NaoTipada,
+Ling_Textual,
+Ling_Tipada,
+Ling_Visual,
+Linguagem,
+Linha,
+Lista,
+Mapa_Conceitos,
+Maquina_Estados,
+Matriz,
+Mecanismo_Entrada,
+Mecanismo_Saida,
+Memoria,
+Memoria_Central,
+Memoria_Periferica,
+Mensagem,
+Metacognicao,
+Metodo,
+Metodologia,
+Microfone,
+Modelacao_3D,
+Modo_Execucao,
+Modulo,
+Monitor,
+Monitor_Tatil,
+Motivacao_Intrinseca,
+Motor_Pesquisa,
+Multimedia,
+Nao_Ambiguo,
+Navegacao,
+Necessidade_Aprender,
+Nuvem,
+Objeto,
+Oper_Aritmetica,
+Oper_Booleana,
+Oper_Relacional,
+Operacao,
+Operador,
+Operando,
+Ordem,
+Ordenacao,
+Otimizacao,
+Otimizacao_Codigo,
+Output,
+Padrao,
+Palavra_Chave,
+Palavra_Passe,
+Paradigma,
+Paradigma_Concorrente,
+Paradigma_Declarativo,
+Paradigma_Funcional,
+Paradigma_Imperativo,
+Paradigma_Logico,
+Paradigma_Orientado_Eventos,
+Paradigma_Orientado_Objetos,
+Paralelismo,
+Paralelo,
+Parametro,
+Partilha,
+Pensamento_Algoritmico,
+Pensamento_Computacional,
+Pensamento_Critico,
+Pensamento_Estrategico,
+Periferico,
+Periferico_Entrada,
+Periferico_Misto,
+Periferico_Saida,
+Permissao,
+Perseveranca,
+Persistente,
+Pesquisa,
+Pilha,
+Planeamento,
+Ponteiro,
+Posicao_de_Memoria,
+Previsao,
+Prioridade,
+Privacidade,
+Problema,
+Procedimento,
+Processador,
+Processador_Texto,
+Processo,
+Processo_Pensamento,
+Professor,
+Programa,
+Programacao,
+Programador,
+Progresso_Estudante,
+Projeto,
+Projetor,
+Protocolo,
+Protocolo_HTTP,
+Quebra_Gelo,
+RAM,
+ROM,
+Raciocinio_Logico,
+Rato,
+Realidade,
+Realidade_Aumentada,
+Realidade_Virtual,
+Recetor,
+Recolha_Dados,
+Reconhecimento_Padroes,
+Recordacao,
+Recuperacao_Informacao,
+Recursividade,
+Recurso_Aprendizagem,
+Rede,
+Reformulacao,
+Registo,
+Regras,
+Repeticao,
+Repeticao_Diversificada,
+Repeticao_Espacada,
+Replicacao,
+Representacao,
+Resolucao,
+Resultado,
+Reutilizacao,
+Robot,
+Rotina,
+Scanner,
+Seguranca,
+Selecao,
+Semantica,
+Senha,
+Sensor,
+Sequencia,
+Sequencial,
+Servidor,
+Simulacao,
+Sincrono,
+Sintaxe,
+Sistema_Binario,
+Sistema_Operativo,
+Site,
+Software,
+Solucao,
+Sono,
+Tabela,
+Tarefa,
+Taxonomia,
+Teclado,
+Teclado_Virtual,
+Tecnologia,
+Tempo_Elaboracao,
+Teste,
+Texto,
+Tipo,
+Tipo_Atomico,
+Tipo_Estruturado,
+Tipo_Simples,
+Topico_Aprendizagem,
+Trabalho_Colaborativo,
+Traducao,
+Tradutor,
+Transformacao,
+Transposicao,
+URL,
+Utilizacao_Audio,
+Utilizacao_Imagem,
+Utilizacao_Texto,
+Utilizacao_Video,
+Utilizador,
+Valor,
+Variavel,
+Vertice,
+Vetor,
+Video,
+Visualizacao_Pensamento,
+Vocabulario,
+Volatil,
+Website
+}
+
+relacoes {
+agrupa_se_em,
+analisa,
+aplica,
+aponta_para,
+armazena,
+associado,
+atribui_valor,
+atua_sobre,
+aumenta,
+comporta-se,
+conduz,
+conhece,
+consome,
+contem,
+corrige,
+cria,
+da_significado,
+define,
+desenvolve,
+determina,
+deteta,
+deve_acompanhar,
+deve_garantir,
+distingue,
+divide,
+e_agrupamento_de,
+e_armazenado_em,
+e_base_de,
+e_composto_por,
+e_definido_por,
+e_descrito_por,
+e_elemento_de,
+e_equivalente_a,
+e_escrito_em,
+e_executado_por,
+e_instancia,
+e_invocado_por,
+e_materializado_por,
+e_propriedade_de,
+e_realizado_por,
+e_recuperado_de,
+e_resolvido_por,
+e_selecionada_por,
+e_usado_em,
+encapsula,
+envolve,
+escreve,
+esta_interligada,
+estimula,
+estrutura,
+examina,
+executa,
+faz,
+fornece,
+garante,
+gera,
+guia,
+identifica,
+imita,
+interage,
+interliga,
+interpreta,
+manipula,
+melhora,
+modela,
+modifica,
+monitoriza,
+mostra,
+navega,
+obedece,
+obriga,
+ocupa,
+optimiza,
+organiza,
+parte_de,
+permite,
+pode_permitir,
+pode_ser,
+pode_ter,
+potencia,
+precisa,
+processa,
+produz,
+promove,
+protege,
+realiza,
+recebe,
+referencia,
+reforca,
+representa,
+requer,
+restringe,
+retorna,
+reutiliza,
+segue,
+sente,
+sinonimo,
+soluciona,
+tem,
+tem_de_ser,
+traduz,
+transforma,
+usa,
+utiliza,
+valida,
+vivencia
+}
+
+triplos {
+Repeticao =[ 
+	pode_ser=> Repeticao_Diversificada;
+	pode_ser=> Repeticao_Espacada;
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Tempo_Elaboracao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recordacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recurso_Aprendizagem =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	pode_ter=> Mapa_Conceitos;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender;
+	promove=> Cenario_Contexto_Real;
+];
+Professor =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	promove=> Escolha_Aluno;
+	promove=> Quebra_Gelo;
+	promove=> Encerramento_Cognitivo;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender;
+	promove=> Cenario_Contexto_Real;
+];
+Aluno =[ 
+	faz=> Repeticao_Diversificada;
+	faz=> Repeticao_Espacada;
+	vivencia=> Carga_Cognitiva_Crescente;
+	faz=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	faz=> Escolha_Aluno;
+	vivencia=> Quebra_Gelo;
+	faz=> Encerramento_Cognitivo;
+	vivencia=> Estimulacao_Multissensorial;
+	vivencia=> Trabalho_Colaborativo;
+	sente=> Emocao;
+	sente=> Motivacao_Intrinseca;
+	vivencia=> Cenario_Contexto_Real;
+];
+Encorajamento =[ 
+	aumenta=> Motivacao_Intrinseca;
+];
+Sono =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Carga_Cognitiva_Crescente =[ 
+	deve_acompanhar=> Progresso_Estudante;
+	melhora=> Aprendizagem;
+	aumenta=> Motivacao_Intrinseca;
+];
+Integracao_Conhecimento =[ 
+	melhora=> Aprendizagem;
+	requer=> Conexao_Conceitos;
+];
+Conexao_Conceitos =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+];
+Mapa_Conceitos =[ 
+	potencia=> Visualizacao_Pensamento;
+	potencia=> Recurso_Aprendizagem;
+];
+Visualizacao_Pensamento =[ 
+	promove=> Metacognicao;
+];
+Metacognicao =[ 
+	melhora=> Aprendizagem;
+	monitoriza=> Processo_Pensamento;
+	esta_interligada=> Autoregulacao;
+];
+Autoregulacao =[ 
+	melhora=> Aprendizagem;
+];
+Escolha_Aluno =[ 
+	pode_ser=> Recurso_Aprendizagem;
+	pode_ser=> Topico_Aprendizagem;
+	potencia=> Motivacao_Intrinseca;
+	melhora=> Envolvimento;
+];
+Envolvimento =[ 
+	melhora=> Aprendizagem;
+	melhora=> Motivacao_Intrinseca;
+];
+Quebra_Gelo =[ 
+	promove=> Atencao;
+	promove=> Curiosidade;
+	promove=> Motivacao_Intrinseca;
+];
+Curiosidade =[ 
+	melhora=> Motivacao_Intrinseca;
+];
+Encerramento_Cognitivo =[ 
+	melhora=> Aprendizagem;
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+];
+Recuperacao_Informacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Comentar_Solucao =[ 
+	potencia=> Encerramento_Cognitivo;
+];
+Estimulacao_Multissensorial =[ 
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Aprendizagem;
+];
+Trabalho_Colaborativo =[ 
+	melhora=> Motivacao_Intrinseca;
+	melhora=> Autonomia;
+	melhora=> Envolvimento;
+	melhora=> Autoregulacao;
+	potencia=> Criatividade;
+	potencia=> Pensamento_Critico;
+];
+Emocao_Positiva =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Negativa =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Forte =[ 
+	subclasse=> Emocao;
+	promove=> Armazenamento_Memoria_Longo_Prazo;
+];
+Armazenamento_Memoria_Longo_Prazo =[ 
+	melhora=> Aprendizagem;
+];
+Aprendizagem =[ 
+	produz=> Conhecimento;
+];
+Necessidade_Aprender =[ 
+	aumenta=> Motivacao_Intrinseca;
+];
+Motivacao_Intrinseca =[ 
+	melhora=> Aprendizagem;
+];
+Cenario_Contexto_Real =[ 
+	potencia=> Recuperacao_Informacao;
+	melhora=> Motivacao_Intrinseca;
+]
+}.

@@ -1,0 +1,42 @@
+<div class="px-10 py-8">
+  <h1 class="text-center text-2xl font-bold mb-6">LOGO</h1>
+
+  <div class="flex justify-center mb-6">
+    <input
+      type="text"
+      placeholder="Search Learning Resource"
+      class="w-1/2 p-2 border rounded-full text-center"
+    />
+  </div>
+
+  <div class="flex justify-between items-center bg-slate-600 text-white px-4 py-2 mb-2 rounded">
+    <h2 class="text-lg font-semibold">Learning Resources</h2>
+    <div class="flex gap-2">
+      <button class="bg-white text-black px-3 py-1 rounded">Filter</button>
+      <button class="bg-green-500 text-white px-3 py-1 rounded">+ Add Resource</button>
+    </div>
+  </div>
+
+  <table class="w-full table-auto border">
+    <thead>
+      <tr class="bg-gray-200">
+        <th class="text-left px-4 py-2">Title</th>
+        <th class="text-left px-4 py-2">Categories</th>
+        <th class="text-left px-4 py-2">Language</th>
+        <th class="text-left px-4 py-2">Scholar Years</th>
+        <th class="text-left px-4 py-2">View Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= for _ <- 1..8 do %>
+        <tr class="border-t">
+          <td class="px-4 py-2">Resource</td>
+          <td class="px-4 py-2">Company name</td>
+          <td class="px-4 py-2">Português</td>
+          <td class="px-4 py-2">Year <%= @for_index %></td>
+          <td class="px-4 py-2 text-center">+</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,2808 @@
+Ontologia OntoCnE
+
+conceitos {
+Abducao,
+Abstracao,
+Acessibilidade,
+Adaptacao,
+Afericao,
+Algebra_de_Boole,
+Algoritmo,
+Aluno,
+Ambiente_Programacao,
+Analise,
+Analise_Resultados,
+Ano,
+Antivirus,
+Aplicacao_SW,
+Apontador,
+Aprendizagem,
+Aresta,
+Argumento,
+Armazenamento,
+Armazenamento_Distribuido,
+Armazenamento_Memoria_Longo_Prazo,
+Arquitetura,
+Arquivo,
+Array,
+Arvore,
+Assembly,
+Assincrono,
+Atencao,
+Atitude,
+Atribuicao,
+Atributo,
+Atuador,
+Audio,
+Automatizacao,
+Automato,
+Autonomia,
+Autoregulacao,
+Avaliacao,
+BIOS,
+Backend,
+Banda_Magnetica,
+Base_Dados,
+Benchmark,
+Bit,
+Bloco_Codigo,
+Broadcast,
+Browser,
+Byte,
+Calculadora,
+Camara,
+Campo,
+Carga_Cognitiva_Crescente,
+Cenario_Contexto_Real,
+Chave,
+Chave_Estrangeira,
+Chave_Primaria,
+Cifra,
+Cifragem,
+Classe,
+Code_Cloning,
+Codificacao,
+Codigo,
+Codigo_Alfanumerico,
+Codigo_BaixoNivel,
+Codigo_Barras,
+Codigo_Fonte,
+Codigo_Intermedio,
+Codigo_Maquina,
+Codigo_Objeto,
+Codominio,
+Colaboracao,
+Coluna,
+Coluna_Som,
+Comentar_Solucao,
+Competencia,
+Compilacao,
+Compilador,
+Comportamento_Programa,
+Composicao,
+Compressao,
+Computacao,
+Computador,
+Comunica_Ponto_Ponto,
+Comunica_Por_Difusao,
+Comunica_Por_Fio,
+Comunica_Sem_Fio,
+Comunicacao,
+Concorrencia,
+Concorrente,
+Condicao,
+Conexao_Conceitos,
+Conhecimento,
+Conjunto,
+Constante,
+Conversao,
+Conversao_Decimal_Binario,
+Criacao,
+Criatividade,
+Criptografia,
+Curiosidade,
+Dados,
+Debugger,
+Decifragem,
+Decisao,
+Decomposicao,
+Deducao,
+Depuracao,
+Descodificacao,
+Desencriptacao,
+Desencriptar,
+Desenho,
+Desenvolvimento,
+Diagrama,
+Dicionario,
+Direitos_Audio,
+Direitos_Autor,
+Direitos_Imagem,
+Direitos_Texto,
+Direitos_Video,
+Disco,
+Dispositivo_Analogico,
+Dispositivo_Digital,
+Dispositivo_Movel,
+Dominio,
+Editor,
+Emissor,
+Emocao,
+Emocao_Forte,
+Emocao_Negativa,
+Emocao_Positiva,
+Encapsulamento,
+Encerramento_Cognitivo,
+Encorajamento,
+Encriptacao,
+Encriptar,
+Endereco,
+Enumeracao,
+Envolvimento,
+Erro,
+Erro_Execucao,
+Erro_Lexico,
+Erro_Logico,
+Erro_Semantico,
+Erro_Sintaxe,
+Escolha_Aluno,
+Escopo,
+Escrita,
+Especializacao,
+Esqueleto,
+Estado,
+Estimulacao_Multissensorial,
+Estrutura,
+Estrutura_Controlo,
+Estrutura_Dados,
+Etapa,
+Evento,
+Experimentacao,
+Exploracao,
+Expressao_Regular,
+FIFO,
+Ferramenta,
+Ferramenta_Colaborativa,
+Ferramenta_Digital,
+Ferramenta_SW,
+Ficheiro,
+Ficheiro_Comprimido,
+Fila,
+Filtragem,
+Filtro,
+Firewall,
+Fluxograma,
+Folha_Calculo,
+Formato,
+Formato_Audio,
+Formato_Binario,
+Formato_Imagem,
+Formato_Texto,
+Formato_Video,
+Frontend,
+Funcao,
+Generalizacao,
+Grafico,
+Grafo,
+Habilidade,
+Hardware,
+Hierarquia,
+Identificador,
+Imagem,
+Implementacao,
+Impressora,
+Inducao,
+Informacao,
+Input,
+Instrucao,
+Integracao_Conhecimento,
+Integrated_Development_Environment,
+Inteligencia_Artificial,
+Interacao,
+Interface,
+Internet,
+Internet_Coisas,
+Interpretacao,
+Interpretador,
+Invocacao_Funcao,
+Iteracao,
+Joystick,
+Leis_de_DeMorgan,
+Leitura,
+Lexica,
+Lexico,
+Ling_Grafica,
+Ling_NaoTipada,
+Ling_Textual,
+Ling_Tipada,
+Ling_Visual,
+Linguagem,
+Linha,
+Lista,
+Mapa_Conceitos,
+Maquina_Estados,
+Matriz,
+Mecanismo_Entrada,
+Mecanismo_Saida,
+Memoria,
+Memoria_Central,
+Memoria_Periferica,
+Mensagem,
+Metacognicao,
+Metodo,
+Metodologia,
+Microfone,
+Modelacao_3D,
+Modo_Execucao,
+Modulo,
+Monitor,
+Monitor_Tatil,
+Motivacao_Intrinseca,
+Motor_Pesquisa,
+Multimedia,
+Nao_Ambiguo,
+Navegacao,
+Necessidade_Aprender,
+Nuvem,
+Objeto,
+Oper_Aritmetica,
+Oper_Booleana,
+Oper_Relacional,
+Operacao,
+Operador,
+Operando,
+Ordem,
+Ordenacao,
+Otimizacao,
+Otimizacao_Codigo,
+Output,
+Padrao,
+Palavra_Chave,
+Palavra_Passe,
+Paradigma,
+Paradigma_Concorrente,
+Paradigma_Declarativo,
+Paradigma_Funcional,
+Paradigma_Imperativo,
+Paradigma_Logico,
+Paradigma_Orientado_Eventos,
+Paradigma_Orientado_Objetos,
+Paralelismo,
+Paralelo,
+Parametro,
+Partilha,
+Pensamento_Algoritmico,
+Pensamento_Computacional,
+Pensamento_Critico,
+Pensamento_Estrategico,
+Periferico,
+Periferico_Entrada,
+Periferico_Misto,
+Periferico_Saida,
+Permissao,
+Perseveranca,
+Persistente,
+Pesquisa,
+Pilha,
+Planeamento,
+Ponteiro,
+Posicao_de_Memoria,
+Previsao,
+Prioridade,
+Privacidade,
+Problema,
+Procedimento,
+Processador,
+Processador_Texto,
+Processo,
+Processo_Pensamento,
+Professor,
+Programa,
+Programacao,
+Programador,
+Progresso_Estudante,
+Projeto,
+Projetor,
+Protocolo,
+Protocolo_HTTP,
+Quebra_Gelo,
+RAM,
+ROM,
+Raciocinio_Logico,
+Rato,
+Realidade,
+Realidade_Aumentada,
+Realidade_Virtual,
+Recetor,
+Recolha_Dados,
+Reconhecimento_Padroes,
+Recordacao,
+Recuperacao_Informacao,
+Recursividade,
+Recurso_Aprendizagem,
+Rede,
+Reformulacao,
+Registo,
+Regras,
+Repeticao,
+Repeticao_Diversificada,
+Repeticao_Espacada,
+Replicacao,
+Representacao,
+Resolucao,
+Resultado,
+Reutilizacao,
+Robot,
+Rotina,
+Scanner,
+Seguranca,
+Selecao,
+Semantica,
+Senha,
+Sensor,
+Sequencia,
+Sequencial,
+Servidor,
+Simulacao,
+Sincrono,
+Sintaxe,
+Sistema_Binario,
+Sistema_Operativo,
+Site,
+Software,
+Solucao,
+Sono,
+Tabela,
+Tarefa,
+Taxonomia,
+Teclado,
+Teclado_Virtual,
+Tecnologia,
+Tempo_Elaboracao,
+Teste,
+Texto,
+Tipo,
+Tipo_Atomico,
+Tipo_Estruturado,
+Tipo_Simples,
+Topico_Aprendizagem,
+Trabalho_Colaborativo,
+Traducao,
+Tradutor,
+Transformacao,
+Transposicao,
+URL,
+Utilizacao_Audio,
+Utilizacao_Imagem,
+Utilizacao_Texto,
+Utilizacao_Video,
+Utilizador,
+Valor,
+Variavel,
+Vertice,
+Vetor,
+Video,
+Visualizacao_Pensamento,
+Vocabulario,
+Volatil,
+Website
+}
+
+individuos {
+Ano1, Ano2, Ano3, Ano4, Ano5, Ano6, Ano7, Ano8, Ano9,
+RA_Exemplo
+}
+
+relacoes {
+agrupa_se_em,
+analisa,
+aplica,
+aponta_para,
+armazena,
+associado,
+atribui_valor,
+atua_sobre,
+aumenta,
+comporta-se,
+conduz,
+conhece,
+consome,
+contem,
+corrige,
+cria,
+da_significado,
+define,
+desenvolve,
+determina,
+deteta,
+deve_acompanhar,
+deve_garantir,
+distingue,
+divide,
+e_agrupamento_de,
+e_armazenado_em,
+e_base_de,
+e_composto_por,
+e_definido_por,
+e_descrito_por,
+e_elemento_de,
+e_equivalente_a,
+e_escrito_em,
+e_executado_por,
+e_instancia,
+e_invocado_por,
+e_materializado_por,
+e_propriedade_de,
+e_realizado_por,
+e_recuperado_de,
+e_resolvido_por,
+e_selecionada_por,
+e_usado_em,
+encapsula,
+envolve,
+escreve,
+esta_interligada,
+estimula,
+estrutura,
+examina,
+executa,
+faz,
+fornece,
+garante,
+gera,
+guia,
+identifica,
+imita,
+interage,
+interliga,
+interpreta,
+manipula,
+melhora,
+modela,
+modifica,
+monitoriza,
+mostra,
+navega,
+obedece,
+obriga,
+ocupa,
+optimiza,
+organiza,
+parte_de,
+permite,
+pode_permitir,
+pode_ser,
+pode_ter,
+potencia,
+precisa,
+processa,
+produz,
+promove,
+protege,
+realiza,
+recebe,
+recorre,
+referencia,
+reforca,
+representa,
+requer,
+restringe,
+retorna,
+reutiliza,
+segue,
+sente,
+
+soluciona,
+tem,
+tem_de_ser,
+traduz,
+transforma,
+treina,
+usa,
+utiliza,
+valida,
+vivencia
+}
+
+triplos {
+RA_Exemplo =[
+    iof=> Recurso_Aprendizagem;
+    treina=> Decomposicao;
+] 
+Ano =[
+    recorre=> Recurso_Aprendizagem;
+]
+
+Repeticao =[ 
+	pode_ser=> Repeticao_Diversificada;
+	pode_ser=> Repeticao_Espacada;
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Tempo_Elaboracao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recordacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recurso_Aprendizagem =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	pode_ter=> Mapa_Conceitos;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender;
+	promove=> Cenario_Contexto_Real;
+];
+Professor =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	promove=> Escolha_Aluno;
+	promove=> Quebra_Gelo;
+	promove=> Encerramento_Cognitivo;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender;
+	promove=> Cenario_Contexto_Real;
+];
+Aluno =[ 
+	faz=> Repeticao_Diversificada;
+	faz=> Repeticao_Espacada;
+	vivencia=> Carga_Cognitiva_Crescente;
+	faz=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	faz=> Escolha_Aluno;
+	vivencia=> Quebra_Gelo;
+	faz=> Encerramento_Cognitivo;
+	vivencia=> Estimulacao_Multissensorial;
+	vivencia=> Trabalho_Colaborativo;
+	sente=> Emocao;
+	sente=> Motivacao_Intrinseca;
+	vivencia=> Cenario_Contexto_Real;
+];
+Encorajamento =[ 
+	aumenta=> Motivacao_Intrinseca;
+];
+Sono =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Carga_Cognitiva_Crescente =[ 
+	deve_acompanhar=> Progresso_Estudante;
+	melhora=> Aprendizagem;
+	aumenta=> Motivacao_Intrinseca;
+];
+Integracao_Conhecimento =[ 
+	melhora=> Aprendizagem;
+	requer=> Conexao_Conceitos;
+];
+Conexao_Conceitos =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+];
+Mapa_Conceitos =[ 
+	potencia=> Visualizacao_Pensamento;
+	potencia=> Recurso_Aprendizagem;
+];
+Visualizacao_Pensamento =[ 
+	promove=> Metacognicao;
+];
+Metacognicao =[ 
+	melhora=> Aprendizagem;
+	monitoriza=> Processo_Pensamento;
+	esta_interligada=> Autoregulacao;
+];
+Autoregulacao =[ 
+	melhora=> Aprendizagem;
+];
+Escolha_Aluno =[ 
+	pode_ser=> Recurso_Aprendizagem;
+	pode_ser=> Topico_Aprendizagem;
+	potencia=> Motivacao_Intrinseca;
+	melhora=> Envolvimento;
+];
+Envolvimento =[ 
+	melhora=> Aprendizagem;
+	melhora=> Motivacao_Intrinseca;
+];
+Quebra_Gelo =[ 
+	promove=> Atencao;
+	promove=> Curiosidade;
+	promove=> Motivacao_Intrinseca;
+];
+Curiosidade =[ 
+	melhora=> Motivacao_Intrinseca;
+];
+Encerramento_Cognitivo =[ 
+	melhora=> Aprendizagem;
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+];
+Recuperacao_Informacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Comentar_Solucao =[ 
+	potencia=> Encerramento_Cognitivo;
+];
+Estimulacao_Multissensorial =[ 
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Aprendizagem;
+];
+Trabalho_Colaborativo =[ 
+	melhora=> Motivacao_Intrinseca;
+	melhora=> Autonomia;
+	melhora=> Envolvimento;
+	melhora=> Autoregulacao;
+	potencia=> Criatividade;
+	potencia=> Pensamento_Critico;
+];
+Emocao_Positiva =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Negativa =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Forte =[ 
+	subclasse=> Emocao;
+	promove=> Armazenamento_Memoria_Longo_Prazo;
+];
+Armazenamento_Memoria_Longo_Prazo =[ 
+	melhora=> Aprendizagem;
+];
+Aprendizagem =[ 
+	produz=> Conhecimento;
+];
+Necessidade_Aprender =[ 
+	aumenta=> Motivacao_Intrinseca;
+];
+Motivacao_Intrinseca =[ 
+	melhora=> Aprendizagem;
+];
+Cenario_Contexto_Real =[ 
+	potencia=> Recuperacao_Informacao;
+	melhora=> Motivacao_Intrinseca;
+];
+Abducao =[ 
+	subclasse=> Raciocinio_Logico;
+];
+Abstracao =[ 
+	subclasse=> Habilidade;
+];
+Adaptacao =[ 
+	subclasse=> Atitude;
+];
+Afericao =[ 
+	sinonimo=> Avaliacao;
+];
+Algoritmo =[ 
+	e_composto_por=> Instrucao;
+	e_materializado_por=> Programa;
+	manipula=> Estrutura_Dados;
+	obriga=> Sequencia;
+	pode_ter=> Estrutura_Controlo;
+	pode_ter=> Iteracao;
+	pode_ter=> Recursividade;
+	produz=> Resultado;
+	realiza=> Desencriptacao;
+	realiza=> Encriptacao;
+	realiza=> Ordenacao;
+	realiza=> Pesquisa;
+	requer=> Pensamento_Computacional;
+	segue=> Esqueleto;
+	transforma=> Dados;
+];
+Ambiente_Programacao =[ 
+	sinonimo=> Integrated_Development_Environment;
+];
+Analise =[ 
+	subclasse=> Habilidade;
+	utiliza=> Dados;
+];
+Analise_Resultados =[ 
+	deteta=> Erro;
+	valida=> Resolucao;
+];
+Antivirus =[ 
+	subclasse=> Programa;
+];
+Aplicacao_SW =[ 
+	deve_garantir=> Acessibilidade;
+	pode_permitir=> Colaboracao;
+	pode_ter=> Inteligencia_Artificial;
+	pode_ter=> Realidade_Aumentada;
+	pode_ter=> Realidade_Virtual;
+	pode_ter=> Senha;
+	subclasse=> Software;
+];
+Apontador =[ 
+	referencia=> Memoria;
+];
+Argumento =[ 
+	associado=> Invocacao_Funcao;
+	atribui_valor=> Parametro;
+];
+Armazenamento_Distribuido =[ 
+	subclasse=> Armazenamento;
+];
+Arquitetura =[ 
+	e_composto_por=> Modulo;
+	estrutura=> Hardware;
+	estrutura=> Software;
+];
+Arquivo =[ 
+	tem=> Registo;
+];
+Array =[ 
+	subclasse=> Estrutura_Dados;
+];
+Arvore =[ 
+	subclasse=> Estrutura_Dados;
+];
+Audio =[ 
+	tem=> Formato;
+];
+Automatizacao =[ 
+	requer=> Programacao;
+];
+Automato =[ 
+	e_equivalente_a=> Expressao_Regular;
+	guia=> Programa;
+	modela=> Maquina_Estados;
+];
+Avaliacao =[ 
+	subclasse=> Habilidade;
+	utiliza=> Analise;
+	utiliza=> Teste;
+];
+Backend =[ 
+	subclasse=> Software;
+];
+Banda_Magnetica =[ 
+	subclasse=> Memoria_Periferica;
+];
+Base_Dados =[ 
+	subclasse=> Arquivo;
+	tem=> Tabela;
+];
+Benchmark =[ 
+	subclasse=> Teste;
+];
+BIOS =[ 
+	parte_de=> Sistema_Operativo;
+];
+Bit =[ 
+	e_elemento_de=> Sistema_Binario;
+	representa=> Estado;
+];
+Bloco_Codigo =[ 
+	e_composto_por=> Instrucao;
+];
+Browser =[ 
+	fornece=> Pesquisa;
+	subclasse=> Programa;
+];
+Byte =[ 
+	e_agrupamento_de=> Bit;
+];
+Calculadora =[ 
+	produz=> Resultado;
+	recebe=> Dados;
+	utiliza=> Programacao;
+];
+Camara =[ 
+	subclasse=> Periferico_Entrada;
+];
+Campo =[ 
+	tem=> Atributo;
+	tem=> Valor;
+];
+Chave_Estrangeira =[ 
+	subclasse=> Chave;
+];
+Chave_Primaria =[ 
+	subclasse=> Chave;
+];
+Cifragem =[ 
+	produz=> Cifra;
+];
+Classe =[ 
+	encapsula=> Dados;
+	encapsula=> Metodo;
+	realiza=> Generalizacao;
+];
+Code_Cloning =[ 
+	reutiliza=> Bloco_Codigo;
+];
+Codificacao =[ 
+	sinonimo=> Cifragem;
+];
+Codigo =[ 
+	distingue=> Objeto;
+	sinonimo=> Chave;
+];
+Codigo_Alfanumerico =[ 
+	subclasse=> Codigo;
+];
+Codigo_BaixoNivel =[ 
+	sinonimo=> Assembly;
+	subclasse=> Codigo_Objeto;
+];
+Codigo_Barras =[ 
+	subclasse=> Codigo;
+];
+Codigo_Maquina =[ 
+	subclasse=> Codigo_Objeto;
+];
+Colaboracao =[ 
+	requer=> Partilha;
+	subclasse=> Atitude;
+];
+Coluna_Som =[ 
+	subclasse=> Periferico_Saida;
+];
+Compilacao =[ 
+	e_realizado_por=> Compilador;
+	produz=> Codigo_Objeto;
+	realiza=> Otimizacao_Codigo;
+	traduz=> Codigo_Fonte;
+	utiliza=> Codigo_Intermedio;
+];
+Compilador =[ 
+	subclasse=> Programa;
+];
+Comportamento_Programa =[ 
+	determina=> Resultado;
+];
+Compressao =[ 
+	produz=> Ficheiro_Comprimido;
+];
+Computador =[ 
+	e_composto_por=> Hardware;
+	e_composto_por=> Software;
+	requer=> Programacao;
+	tem=> Arquitetura;
+];
+Comunica_Por_Difusao =[ 
+	sinonimo=> Broadcast;
+];
+Comunicacao =[ 
+	envolve=> Emissor;
+	envolve=> Recetor;
+	envolve=> Rede;
+	pode_ser=> Assincrono;
+	pode_ser=> Comunica_Ponto_Ponto;
+	pode_ser=> Comunica_Por_Difusao;
+	pode_ser=> Comunica_Por_Fio;
+	pode_ser=> Comunica_Sem_Fio;
+	pode_ser=> Multimedia;
+	pode_ser=> Sincrono;
+	requer=> Interpretacao;
+	requer=> Protocolo;
+];
+Constante =[ 
+	subclasse=> Operando;
+	tem=> Tipo;
+	tem=> Valor;
+];
+Conversao =[ 
+	sinonimo=> Transformacao;
+	transforma=> Representacao;
+];
+Conversao_Decimal_Binario =[ 
+	subclasse=> Conversao;
+];
+Criacao =[ 
+	subclasse=> Atitude;
+];
+Criptografia =[ 
+	e_materializado_por=> Programa;
+	permite=> Desencriptar;
+	permite=> Encriptar;
+];
+Dados =[ 
+	e_armazenado_em=> Arquivo;
+	e_armazenado_em=> Memoria;
+	e_recuperado_de=> Arquivo;
+	e_recuperado_de=> Memoria;
+	pode_ter=> Direitos_Autor;
+	tem=> Tipo;
+];
+Decifragem =[ 
+	interpreta=> Cifra;
+];
+Decomposicao =[ 
+	atua_sobre=> Problema;
+	divide=> Problema;
+	subclasse=> Habilidade;
+];
+Deducao =[ 
+	subclasse=> Raciocinio_Logico;
+];
+Depuracao =[ 
+	analisa=> Programa;
+	deteta=> Erro;
+	requer=> Perseveranca;
+	subclasse=> Atitude;
+];
+Descodificacao =[ 
+	sinonimo=> Decifragem;
+];
+Desencriptacao =[ 
+	sinonimo=> Decifragem;
+];
+Desencriptar =[ 
+	realiza=> Desencriptacao;
+];
+Desenvolvimento =[ 
+	realiza=> Projeto;
+];
+Diagrama =[ 
+	representa=> Estrutura;
+];
+Dicionario =[ 
+	subclasse=> Estrutura_Dados;
+];
+Direitos_Audio =[ 
+	subclasse=> Direitos_Autor;
+];
+Direitos_Imagem =[ 
+	protege=> Utilizacao_Imagem;
+	subclasse=> Direitos_Autor;
+];
+Direitos_Texto =[ 
+	subclasse=> Direitos_Autor;
+];
+Direitos_Video =[ 
+	subclasse=> Direitos_Autor;
+];
+Disco =[ 
+	subclasse=> Memoria_Periferica;
+];
+Dispositivo_Analogico =[ 
+	permite=> Input;
+	permite=> Output;
+];
+Dispositivo_Digital =[ 
+	permite=> Input;
+	permite=> Output;
+];
+Dispositivo_Movel =[ 
+	subclasse=> Computador;
+	tem=> Monitor_Tatil;
+	tem=> Teclado_Virtual;
+];
+Encriptacao =[ 
+	protege=> Senha;
+	sinonimo=> Cifragem;
+	garante=> Seguranca;
+];
+Enumeracao =[ 
+	define=> Dominio;
+	subclasse=> Estrutura_Dados;
+];
+Erro =[ 
+	requer=> Analise;
+	requer=> Avaliacao;
+	requer=> Reformulacao;
+];
+Erro_Execucao =[ 
+	subclasse=> Erro;
+];
+Erro_Lexico =[ 
+	subclasse=> Erro;
+];
+Erro_Logico =[ 
+	subclasse=> Erro;
+];
+Erro_Semantico =[ 
+	subclasse=> Erro;
+];
+Erro_Sintaxe =[ 
+	subclasse=> Erro;
+];
+Escrita =[ 
+	obedece=> Linguagem;
+];
+Especializacao =[ 
+	restringe=> Resolucao;
+];
+Esqueleto =[ 
+	estrutura=> Algoritmo;
+	estrutura=> Fluxograma;
+];
+Estrutura_Controlo =[ 
+	envolve=> Condicao;
+	pode_ser=> Iteracao;
+	pode_ser=> Selecao;
+	subclasse=> Estrutura;
+];
+Estrutura_Dados =[ 
+	organiza=> Dados;
+	pode_ter=> Ordem;
+	representa=> Dados;
+	sinonimo=> Tipo_Estruturado;
+	subclasse=> Estrutura;
+];
+Etapa =[ 
+	conduz=> Solucao;
+];
+Experimentacao =[ 
+	envolve=> Exploracao;
+	subclasse=> Atitude;
+];
+Exploracao =[ 
+	envolve=> Avaliacao;
+	envolve=> Teste;
+];
+Expressao_Regular =[ 
+	define=> Padrao;
+	e_usado_em=> Reconhecimento_Padroes;
+];
+Ferramenta_Colaborativa =[ 
+	permite=> Colaboracao;
+	subclasse=> Ferramenta_SW;
+];
+Ferramenta_Digital =[ 
+	subclasse=> Ferramenta;
+];
+Ferramenta_SW =[ 
+	subclasse=> Ferramenta;
+	subclasse=> Programa;
+];
+Ficheiro =[ 
+	armazena=> Bit;
+	armazena=> Dados;
+	e_propriedade_de=> Utilizador;
+	ocupa=> Memoria;
+	subclasse=> Arquivo;
+	tem=> Formato;
+	tem=> Permissao;
+];
+Ficheiro_Comprimido =[ 
+	subclasse=> Ficheiro;
+];
+Fila =[ 
+	comporta-se=> FIFO;
+	ocupa=> Memoria;
+	subclasse=> Lista;
+];
+Filtragem =[ 
+	e_realizado_por=> Filtro;
+	precisa=> Filtro;
+];
+Filtro =[ 
+	e_usado_em=> Filtragem;
+	subclasse=> Programa;
+];
+Firewall =[ 
+	garante=> Seguranca;
+];
+Fluxograma =[ 
+	e_usado_em=> Programacao;
+	representa=> Algoritmo;
+	subclasse=> Diagrama;
+];
+Folha_Calculo =[ 
+	subclasse=> Arquivo;
+	tem=> Coluna;
+	tem=> Linha;
+];
+Formato_Audio =[ 
+	subclasse=> Formato;
+];
+Formato_Binario =[ 
+	subclasse=> Formato;
+];
+Formato_Imagem =[ 
+	subclasse=> Formato;
+];
+Formato_Texto =[ 
+	subclasse=> Formato;
+];
+Formato_Video =[ 
+	subclasse=> Formato;
+];
+Frontend =[ 
+	subclasse=> Software;
+];
+Funcao =[ 
+	pode_ter=> Parametro;
+	recebe=> Input;
+	retorna=> Output;
+	subclasse=> Rotina;
+	tem=> Codominio;
+	tem=> Dominio;
+	utiliza=> Algoritmo;
+];
+Generalizacao =[ 
+	e_usado_em=> Programacao;
+	envolve=> Reconhecimento_Padroes;
+];
+Grafico =[ 
+	e_usado_em=> Analise_Resultados;
+	representa=> Dados;
+];
+Grafo =[ 
+	contem=> Aresta;
+	contem=> Vertice;
+	modela=> Rede;
+	subclasse=> Estrutura_Dados;
+];
+Habilidade =[ 
+	sinonimo=> Competencia;
+];
+Hardware =[ 
+	armazena=> Dados;
+	pode_ser=> Dispositivo_Analogico;
+	pode_ser=> Dispositivo_Digital;
+	processa=> Dados;
+	tem=> Arquitetura;
+];
+Imagem =[ 
+	pode_ter=> Modelacao_3D;
+	tem=> Formato;
+];
+Impressora =[ 
+	subclasse=> Periferico_Saida;
+];
+Inducao =[ 
+	subclasse=> Raciocinio_Logico;
+];
+Informacao =[ 
+	contem=> Dados;
+	deve_garantir=> Acessibilidade;
+	deve_garantir=> Privacidade;
+	pode_ser=> Audio;
+	pode_ser=> Imagem;
+	pode_ser=> Texto;
+	pode_ser=> Video;
+	tem=> Representacao;
+];
+Instrucao =[ 
+	agrupa_se_em=> Bloco_Codigo;
+	envolve=> Operacao;
+	pode_ser=> Atribuicao;
+	pode_ser=> Escrita;
+	pode_ser=> Estrutura_Controlo;
+	pode_ser=> Leitura;
+	tem_de_ser=> Nao_Ambiguo;
+];
+Integrated_Development_Environment =[ 
+	e_composto_por=> Compilador;
+	e_composto_por=> Debugger;
+	e_composto_por=> Editor;
+	e_composto_por=> Interpretador;
+	subclasse=> Software;
+];
+Inteligencia_Artificial =[ 
+	envolve=> Software;
+	subclasse=> Paradigma;
+];
+Interacao =[ 
+	requer=> Utilizador;
+];
+Interface =[ 
+	interliga=> Programa;
+	interliga=> Utilizador;
+	permite=> Interacao;
+];
+Internet =[ 
+	permite=> Navegacao;
+	subclasse=> Rede;
+	utiliza=> Protocolo_HTTP;
+	utiliza=> Seguranca;
+];
+Internet_Coisas =[ 
+	envolve=> Atuador;
+	envolve=> Hardware;
+	envolve=> Internet;
+	envolve=> Sensor;
+	envolve=> Software;
+	permite=> Comunicacao;
+	subclasse=> Paradigma;
+];
+Interpretacao =[ 
+	e_realizado_por=> Interpretador;
+];
+Interpretador =[ 
+	subclasse=> Programa;
+];
+Joystick =[ 
+	subclasse=> Periferico_Entrada;
+];
+Leis_de_DeMorgan =[ 
+	parte_de=> Algebra_de_Boole;
+];
+Lexica =[ 
+	subclasse=> Analise;
+];
+Lexico =[ 
+	sinonimo=> Vocabulario;
+];
+Ling_Grafica =[ 
+	subclasse=> Ling_Visual;
+];
+Ling_NaoTipada =[ 
+	subclasse=> Linguagem;
+];
+Ling_Textual =[ 
+	subclasse=> Linguagem;
+];
+Ling_Tipada =[ 
+	subclasse=> Linguagem;
+];
+Ling_Visual =[ 
+	subclasse=> Linguagem;
+];
+Linguagem =[ 
+	tem=> Lexico;
+	tem=> Semantica;
+	tem=> Sintaxe;
+];
+Lista =[ 
+	subclasse=> Estrutura_Dados;
+];
+Matriz =[ 
+	subclasse=> Estrutura_Dados;
+];
+Mecanismo_Entrada =[ 
+	fornece=> Dados;
+	sinonimo=> Periferico_Entrada;
+];
+Mecanismo_Saida =[ 
+	mostra=> Dados;
+	mostra=> Resultado;
+	sinonimo=> Periferico_Saida;
+];
+Memoria =[ 
+	e_selecionada_por=> Endereco;
+	parte_de=> Hardware;
+	pode_ser=> Persistente;
+	pode_ser=> Volatil;
+];
+Memoria_Central =[ 
+	subclasse=> Memoria;
+];
+Memoria_Periferica =[ 
+	subclasse=> Memoria;
+];
+Metodo =[ 
+	e_equivalente_a=> Funcao;
+	e_invocado_por=> Evento;
+	e_invocado_por=> Mensagem;
+	subclasse=> Rotina;
+];
+Microfone =[ 
+	subclasse=> Periferico_Entrada;
+];
+Modulo =[ 
+	permite=> Reutilizacao;
+	tem=> Bloco_Codigo;
+];
+Monitor =[ 
+	subclasse=> Periferico_Saida;
+];
+Monitor_Tatil =[ 
+	subclasse=> Periferico_Misto;
+];
+Multimedia =[ 
+	pode_ter=> Audio;
+	pode_ter=> Imagem;
+	pode_ter=> Texto;
+	pode_ter=> Video;
+];
+Navegacao =[ 
+	permite=> Pesquisa;
+];
+Nuvem =[ 
+	permite=> Colaboracao;
+	permite=> Replicacao;
+	realiza=> Armazenamento_Distribuido;
+];
+Objeto =[ 
+	e_instancia=> Classe;
+];
+Oper_Aritmetica =[ 
+	subclasse=> Operacao;
+];
+Oper_Booleana =[ 
+	subclasse=> Operacao;
+];
+Oper_Relacional =[ 
+	subclasse=> Operacao;
+];
+Operacao =[ 
+	define=> Valor;
+	envolve=> Operador;
+	envolve=> Operando;
+];
+Operador =[ 
+	tem=> Prioridade;
+];
+Operando =[ 
+	pode_ser=> Constante;
+	pode_ser=> Variavel;
+	tem=> Tipo;
+];
+Otimizacao_Codigo =[ 
+	subclasse=> Otimizacao;
+];
+Ordenacao =[ 
+	produz=> Ordem;
+];
+Otimizacao =[ 
+	subclasse=> Atitude;
+];
+Output =[ 
+	gera=> Conhecimento;
+];
+Palavra_Chave =[ 
+	e_usado_em=> Pesquisa;
+];
+Paradigma_Concorrente =[ 
+	envolve=> Concorrencia;
+	envolve=> Paralelismo;
+	subclasse=> Paradigma;
+];
+Paradigma_Declarativo =[ 
+	subclasse=> Paradigma;
+];
+Paradigma_Funcional =[ 
+	subclasse=> Paradigma_Declarativo;
+];
+Paradigma_Imperativo =[ 
+	subclasse=> Paradigma;
+];
+Paradigma_Logico =[ 
+	subclasse=> Paradigma_Declarativo;
+];
+Paradigma_Orientado_Eventos =[ 
+	subclasse=> Paradigma;
+];
+Paradigma_Orientado_Objetos =[ 
+	subclasse=> Paradigma;
+	utiliza=> Classe;
+	utiliza=> Encapsulamento;
+	utiliza=> Hierarquia;
+	utiliza=> Objeto;
+];
+Paralelismo =[ 
+	e_materializado_por=> Paradigma_Concorrente;
+];
+Paralelo =[ 
+	subclasse=> Modo_Execucao;
+];
+Pensamento_Algoritmico =[ 
+	envolve=> Ordenacao;
+	envolve=> Tarefa;
+	subclasse=> Habilidade;
+];
+Pensamento_Computacional =[ 
+	envolve=> Adaptacao;
+	envolve=> Colaboracao;
+	envolve=> Criacao;
+	envolve=> Depuracao;
+	envolve=> Experimentacao;
+	envolve=> Otimizacao;
+	envolve=> Perseveranca;
+	envolve=> Planeamento;
+	requer=> Abstracao;
+	requer=> Analise;
+	requer=> Avaliacao;
+	requer=> Decomposicao;
+	requer=> Pensamento_Algoritmico;
+	requer=> Raciocinio_Logico;
+	requer=> Reconhecimento_Padroes;
+];
+Pensamento_Estrategico =[ 
+	envolve=> Adaptacao;
+	envolve=> Analise;
+	envolve=> Decisao;
+	envolve=> Planeamento;
+	envolve=> Previsao;
+];
+Periferico =[ 
+	parte_de=> Computador;
+	pode_ter=> Atuador;
+	pode_ter=> Sensor;
+];
+Periferico_Entrada =[ 
+	subclasse=> Periferico;
+];
+Periferico_Misto =[ 
+	subclasse=> Periferico;
+];
+Periferico_Saida =[ 
+	subclasse=> Periferico;
+];
+Perseveranca =[ 
+	subclasse=> Atitude;
+];
+Pesquisa =[ 
+	produz=> Resultado;
+	requer=> Motor_Pesquisa;
+	requer=> Palavra_Chave;
+	retorna=> Informacao;
+];
+Pilha =[ 
+	subclasse=> Lista;
+];
+Planeamento =[ 
+	subclasse=> Atitude;
+];
+Ponteiro =[ 
+	aponta_para=> Posicao_de_Memoria;
+	sinonimo=> Apontador;
+];
+Privacidade =[ 
+	obriga=> Encriptacao;
+];
+Problema =[ 
+	e_resolvido_por=> Programacao;
+	requer=> Resolucao;
+	tem=> Solucao;
+];
+Procedimento =[ 
+	subclasse=> Rotina;
+];
+Processador =[ 
+	consome=> Dados;
+	gera=> Dados;
+	parte_de=> Hardware;
+];
+Processador_Texto =[ 
+	subclasse=> Software;
+];
+Processo =[ 
+	e_descrito_por=> Algoritmo;
+	tem=> Etapa;
+];
+Programa =[ 
+	e_composto_por=> Bloco_Codigo;
+	e_escrito_em=> Linguagem;
+	e_executado_por=> Computador;
+	parte_de=> Software;
+	pode_ser=> Assincrono;
+	pode_ser=> Concorrente;
+	pode_ser=> Sequencial;
+	pode_ser=> Sincrono;
+	pode_ter=> Direitos_Autor;
+	pode_ter=> Modulo;
+	pode_ter=> Rotina;
+	precisa=> Compilacao;
+	precisa=> Interpretacao;
+	processa=> Dados;
+	produz=> Resultado;
+	realiza=> Interacao;
+	requer=> Teste;
+	soluciona=> Problema;
+	tem=> Modo_Execucao;
+	tem_de_ser=> Nao_Ambiguo;
+	utiliza=> Seguranca;
+	e_executado_por=> Hardware;
+];
+Programacao =[ 
+	envolve=> Procedimento;
+	requer=> Algoritmo;
+	segue=> Paradigma;
+	tem=> Etapa;
+];
+Programador =[ 
+	escreve=> Programa;
+	precisa=> Pensamento_Computacional;
+	utiliza=> Linguagem;
+];
+Projeto =[ 
+	pode_ter=> Colaboracao;
+	requer=> Desenho;
+	requer=> Desenvolvimento;
+	requer=> Planeamento;
+];
+Projetor =[ 
+	subclasse=> Periferico_Saida;
+];
+Protocolo_HTTP =[ 
+	subclasse=> Protocolo;
+];
+Raciocinio_Logico =[ 
+	subclasse=> Habilidade;
+];
+RAM =[ 
+	subclasse=> Memoria_Central;
+];
+Rato =[ 
+	subclasse=> Periferico_Entrada;
+];
+Realidade_Aumentada =[ 
+	envolve=> Hardware;
+	envolve=> Software;
+	subclasse=> Paradigma;
+];
+Realidade_Virtual =[ 
+	envolve=> Hardware;
+	envolve=> Software;
+	subclasse=> Paradigma;
+];
+Reconhecimento_Padroes =[ 
+	permite=> Code_Cloning;
+	permite=> Reutilizacao;
+	subclasse=> Habilidade;
+];
+Rede =[ 
+	requer=> Seguranca;
+	utiliza=> Desencriptacao;
+	utiliza=> Encriptacao;
+];
+Registo =[ 
+	tem=> Campo;
+];
+Replicacao =[ 
+	protege=> Dados;
+];
+Resolucao =[ 
+	e_descrito_por=> Fluxograma;
+	e_realizado_por=> Etapa;
+	e_resolvido_por=> Composicao;
+	pode_ter=> Erro;
+	pode_ter=> Especializacao;
+	pode_ter=> Generalizacao;
+	requer=> Pensamento_Computacional;
+	requer=> Processo;
+	segue=> Metodologia;
+	tem=> Implementacao;
+];
+Robot =[ 
+	subclasse=> Dispositivo_Analogico;
+	subclasse=> Dispositivo_Digital;
+];
+ROM =[ 
+	subclasse=> Memoria_Central;
+];
+Rotina =[ 
+	pode_ter=> Parametro;
+];
+Seguranca =[ 
+	requer=> Encriptacao;
+];
+Scanner =[ 
+	subclasse=> Periferico_Entrada;
+];
+Selecao =[ 
+	subclasse=> Estrutura_Controlo;
+];
+Semantica =[ 
+	da_significado=> Programa;
+];
+Senha =[ 
+	garante=> Seguranca;
+	sinonimo=> Palavra_Passe;
+	subclasse=> Chave;
+];
+Sequencial =[ 
+	subclasse=> Modo_Execucao;
+];
+Servidor =[ 
+	pode_ter=> Seguranca;
+];
+Simulacao =[ 
+	imita=> Realidade;
+	realiza=> Processo;
+];
+Sintaxe =[ 
+	e_definido_por=> Regras;
+	tem=> Hierarquia;
+];
+Sistema_Binario =[ 
+	e_base_de=> Computacao;
+	utiliza=> Algebra_de_Boole;
+];
+Sistema_Operativo =[ 
+	interage=> Hardware;
+	subclasse=> Software;
+];
+Software =[ 
+	contem=> Programa;
+	parte_de=> Computador;
+	pode_ter=> Seguranca;
+];
+Tabela =[ 
+	tem=> Chave;
+	tem=> Coluna;
+	tem=> Linha;
+];
+Taxonomia =[ 
+	e_composto_por=> Hierarquia;
+	subclasse=> Estrutura_Dados;
+];
+Teclado =[ 
+	subclasse=> Periferico_Entrada;
+];
+Teclado_Virtual =[ 
+	subclasse=> Periferico_Entrada;
+];
+Texto =[ 
+	tem=> Formato;
+];
+Tipo_Atomico =[ 
+	subclasse=> Tipo;
+];
+Tipo_Estruturado =[ 
+	subclasse=> Tipo;
+];
+Tipo_Simples =[ 
+	sinonimo=> Tipo_Atomico;
+];
+Traducao =[ 
+	e_realizado_por=> Tradutor;
+];
+Tradutor =[ 
+	subclasse=> Programa;
+];
+Transformacao =[ 
+	transforma=> Formato;
+];
+Transposicao =[ 
+	requer=> Pensamento_Computacional;
+	transforma=> Matriz;
+];
+Utilizacao_Audio =[ 
+	obedece=> Direitos_Audio;
+	pode_ter=> Privacidade;
+];
+Utilizacao_Imagem =[ 
+	obedece=> Direitos_Imagem;
+	pode_ter=> Privacidade;
+];
+Utilizacao_Texto =[ 
+	obedece=> Direitos_Texto;
+	pode_ter=> Privacidade;
+];
+Utilizacao_Video =[ 
+	obedece=> Direitos_Video;
+	pode_ter=> Privacidade;
+];
+Utilizador =[ 
+	navega=> Website;
+	realiza=> Navegacao;
+	realiza=> Recolha_Dados;
+	utiliza=> Ferramenta_Digital;
+	utiliza=> Ferramenta_SW;
+	utiliza=> Hardware;
+	utiliza=> Informacao;
+	utiliza=> Interface;
+	utiliza=> Software;
+	utiliza=> Tecnologia;
+	utiliza=> Vocabulario;
+	utiliza=> Website;
+];
+Variavel =[ 
+	e_usado_em=> Abstracao;
+	tem=> Endereco;
+	tem=> Escopo;
+	tem=> Identificador;
+	tem=> Tipo;
+	tem=> Valor;
+];
+Vetor =[ 
+	subclasse=> Array;
+];
+Video =[ 
+	tem=> Formato;
+];
+Website =[ 
+	mostra=> Informacao;
+	permite=> Navegacao;
+	precisa=> Internet;
+	subclasse=> Site;
+	tem=> URL;
+];
+Ano1 =[ 
+	conhece=> Algoritmo;
+	conhece=> Codigo;
+	conhece=> Computador;
+	conhece=> Comunicacao;
+	conhece=> Dados;
+	conhece=> Hardware;
+	conhece=> Instrucao;
+	conhece=> Rede;
+	conhece=> Software;
+	cria=> Algoritmo;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	desenvolve=> Decomposicao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	desenvolve=> Reconhecimento_Padroes;
+	estimula=> Colaboracao;
+	examina=> Algoritmo;
+	examina=> Problema;
+	usa=> Browser;
+	usa=> Comunica_Por_Fio;
+	usa=> Comunica_Sem_Fio;
+	usa=> Ferramenta_Digital;
+	usa=> Interface;
+	usa=> Internet;
+	usa=> Ling_Visual;
+	usa=> Navegacao;
+	usa=> Programa;
+	usa=> Robot;
+	usa=> URL;
+	usa=> Website;
+	iof=> Ano;
+];
+Ano2 =[ 
+	aplica=> Computador;
+	aplica=> Comunicacao;
+	aplica=> Rede;
+	conhece=> Atuador;
+	conhece=> Bloco_Codigo;
+	conhece=> Coluna_Som;
+	conhece=> Constante;
+	conhece=> Erro;
+	conhece=> Estrutura_Controlo;
+	conhece=> Impressora;
+	conhece=> Internet;
+	conhece=> Ling_Visual;
+	conhece=> Microfone;
+	conhece=> Monitor;
+	conhece=> Navegacao;
+	conhece=> Oper_Aritmetica;
+	conhece=> Oper_Relacional;
+	conhece=> Periferico_Entrada;
+	conhece=> Periferico_Saida;
+	conhece=> Programa;
+	conhece=> Rato;
+	conhece=> Iteracao;
+	conhece=> Teclado;
+	conhece=> Tipo;
+	conhece=> Tipo_Atomico;
+	conhece=> Aplicacao_SW;
+	conhece=> Scanner;
+	conhece=> Sensor;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	desenvolve=> Avaliacao;
+	desenvolve=> Decomposicao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	desenvolve=> Reconhecimento_Padroes;
+	estimula=> Colaboracao;
+	estimula=> Criacao;
+	estimula=> Depuracao;
+	estimula=> Experimentacao;
+	estimula=> Perseveranca;
+	estimula=> Planeamento;
+	examina=> Algoritmo;
+	examina=> Problema;
+	executa=> Programa;
+	identifica=> Erro;
+	reforca=> Algoritmo;
+	reforca=> Codigo;
+	reforca=> Dados;
+	reforca=> Hardware;
+	reforca=> Instrucao;
+	reforca=> Software;
+	usa=> Ambiente_Programacao;
+	usa=> Browser;
+	usa=> Comunica_Por_Fio;
+	usa=> Comunica_Sem_Fio;
+	usa=> Ferramenta_Digital;
+	usa=> Interface;
+	usa=> Motor_Pesquisa;
+	usa=> Palavra_Chave;
+	usa=> Pesquisa;
+	usa=> Robot;
+	usa=> URL;
+	usa=> Variavel;
+	usa=> Website;
+	iof=> Ano;
+];
+Ano3 =[ 
+	aplica=> Atuador;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunicacao;
+	aplica=> Constante;
+	aplica=> Impressora;
+	aplica=> Internet;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Navegacao;
+	aplica=> Rato;
+	aplica=> Rede;
+	aplica=> Scanner;
+	aplica=> Sensor;
+	aplica=> Teclado;
+	conhece=> Arquivo;
+	conhece=> Audio;
+	conhece=> Browser;
+	conhece=> Camara;
+	conhece=> Escrita;
+	conhece=> Ferramenta_SW;
+	conhece=> Formato;
+	conhece=> Formato_Audio;
+	conhece=> Formato_Imagem;
+	conhece=> Formato_Texto;
+	conhece=> Formato_Video;
+	conhece=> Imagem;
+	conhece=> Informacao;
+	conhece=> Joystick;
+	conhece=> Monitor_Tatil;
+	conhece=> Periferico_Misto;
+	conhece=> Projetor;
+	conhece=> Robot;
+	conhece=> Selecao;
+	conhece=> Texto;
+	conhece=> Variavel;
+	conhece=> Video;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	desenvolve=> Avaliacao;
+	desenvolve=> Decomposicao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	desenvolve=> Reconhecimento_Padroes;
+	estimula=> Colaboracao;
+	estimula=> Criacao;
+	estimula=> Depuracao;
+	estimula=> Experimentacao;
+	estimula=> Perseveranca;
+	estimula=> Planeamento;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	modifica=> Programa;
+	reforca=> Algoritmo;
+	reforca=> Aplicacao_SW;
+	reforca=> Bloco_Codigo;
+	reforca=> Codigo;
+	reforca=> Dados;
+	reforca=> Erro;
+	reforca=> Estrutura_Controlo;
+	reforca=> Hardware;
+	reforca=> Instrucao;
+	reforca=> Ling_Visual;
+	reforca=> Oper_Aritmetica;
+	reforca=> Oper_Relacional;
+	reforca=> Periferico_Entrada;
+	reforca=> Periferico_Saida;
+	reforca=> Programa;
+	reforca=> Iteracao;
+	reforca=> Software;
+	reforca=> Tipo;
+	reforca=> Tipo_Atomico;
+	usa=> Ambiente_Programacao;
+	usa=> Comunica_Por_Fio;
+	usa=> Comunica_Sem_Fio;
+	usa=> Diagrama;
+	usa=> Ferramenta_Digital;
+	usa=> Interface;
+	usa=> Memoria;
+	usa=> Motor_Pesquisa;
+	usa=> Palavra_Chave;
+	usa=> Pesquisa;
+	usa=> Sistema_Binario;
+	usa=> URL;
+	usa=> Website;
+	usa=> Fluxograma;
+	iof=> Ano;
+];
+Ano4 =[ 
+	aplica=> Atuador;
+	aplica=> Audio;
+	desenvolve=> Avaliacao;
+	aplica=> Bloco_Codigo;
+	aplica=> Browser;
+	aplica=> Camara;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunicacao;
+	aplica=> Constante;
+	aplica=> Ferramenta_SW;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Internet;
+	aplica=> Joystick;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Navegacao;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Projetor;
+	aplica=> Rato;
+	aplica=> Rede;
+	aplica=> Robot;
+	aplica=> Scanner;
+	aplica=> Sensor;
+	aplica=> Teclado;
+	aplica=> Video;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	estimula=> Colaboracao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	estimula=> Experimentacao;
+	estimula=> Criacao;
+	estimula=> Planeamento;
+	estimula=> Perseveranca;
+	estimula=> Depuracao;
+	estimula=> Otimizacao;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	conhece=> Assincrono;
+	conhece=> Atribuicao;
+	conhece=> Direitos_Autor;
+	conhece=> Leitura;
+	conhece=> Motor_Pesquisa;
+	conhece=> Palavra_Chave;
+	conhece=> Pesquisa;
+	conhece=> Processador;
+	conhece=> Representacao;
+	conhece=> Seguranca;
+	conhece=> Senha;
+	conhece=> Sincrono;
+	conhece=> Tabela;
+	modifica=> Programa;
+	optimiza=> Programa;
+	optimiza=> Algoritmo;
+	reforca=> Algoritmo;
+	reforca=> Erro;
+	reforca=> Aplicacao_SW;
+	reforca=> Arquivo;
+	reforca=> Codigo;
+	reforca=> Dados;
+	desenvolve=> Decomposicao;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Formato;
+	reforca=> Formato_Audio;
+	reforca=> Formato_Imagem;
+	reforca=> Formato_Texto;
+	reforca=> Formato_Video;
+	reforca=> Hardware;
+	reforca=> Informacao;
+	reforca=> Instrucao;
+	reforca=> Ling_Visual;
+	reforca=> Oper_Aritmetica;
+	reforca=> Oper_Relacional;
+	reforca=> Programa;
+	desenvolve=> Reconhecimento_Padroes;
+	reforca=> Iteracao;
+	reforca=> Selecao;
+	reforca=> Software;
+	reforca=> Texto;
+	reforca=> Tipo;
+	reforca=> Tipo_Atomico;
+	reforca=> Variavel;
+	usa=> Ambiente_Programacao;
+	usa=> Comunica_Por_Fio;
+	usa=> Comunica_Sem_Fio;
+	usa=> Diagrama;
+	usa=> Ferramenta_Digital;
+	usa=> Interface;
+	usa=> Memoria;
+	usa=> Sistema_Binario;
+	usa=> URL;
+	usa=> Website;
+	usa=> Fluxograma;
+	iof=> Ano;
+];
+Ano5 =[ 
+	aplica=> Assincrono;
+	aplica=> Atuador;
+	aplica=> Audio;
+	aplica=> Bloco_Codigo;
+	aplica=> Browser;
+	aplica=> Camara;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunicacao;
+	aplica=> Constante;
+	aplica=> Ferramenta_SW;
+	aplica=> Formato_Audio;
+	aplica=> Formato_Imagem;
+	aplica=> Formato_Video;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Informacao;
+	aplica=> Joystick;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Motor_Pesquisa;
+	aplica=> Navegacao;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Processador;
+	aplica=> Projetor;
+	aplica=> Rato;
+	aplica=> Rede;
+	aplica=> Scanner;
+	aplica=> Seguranca;
+	aplica=> Senha;
+	aplica=> Sensor;
+	aplica=> Sincrono;
+	aplica=> Teclado;
+	aplica=> Video;
+	conhece=> Bit;
+	conhece=> Byte;
+	conhece=> Conjunto;
+	conhece=> Conversao;
+	conhece=> Conversao_Decimal_Binario;
+	conhece=> Diagrama;
+	conhece=> Etapa;
+	conhece=> Ferramenta_Colaborativa;
+	conhece=> Ferramenta_Digital;
+	conhece=> Fluxograma;
+	conhece=> Formato_Binario;
+	conhece=> Ling_Textual;
+	conhece=> Lista;
+	conhece=> Oper_Booleana;
+	conhece=> Ordenacao;
+	conhece=> Persistente;
+	conhece=> Prioridade;
+	conhece=> Procedimento;
+	conhece=> RAM;
+	conhece=> Recolha_Dados;
+	conhece=> ROM;
+	conhece=> Sistema_Binario;
+	conhece=> Sistema_Operativo;
+	conhece=> Tipo_Estruturado;
+	conhece=> Volatil;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	desenvolve=> Avaliacao;
+	desenvolve=> Decomposicao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	desenvolve=> Reconhecimento_Padroes;
+	estimula=> Adaptacao;
+	estimula=> Colaboracao;
+	estimula=> Criacao;
+	estimula=> Depuracao;
+	estimula=> Experimentacao;
+	estimula=> Otimizacao;
+	estimula=> Perseveranca;
+	estimula=> Planeamento;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	identifica=> Problema;
+	modifica=> Programa;
+	optimiza=> Algoritmo;
+	optimiza=> Programa;
+	reforca=> Algoritmo;
+	reforca=> Aplicacao_SW;
+	reforca=> Arquivo;
+	reforca=> Atribuicao;
+	reforca=> Codigo;
+	reforca=> Dados;
+	reforca=> Direitos_Autor;
+	reforca=> Erro;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Formato;
+	reforca=> Formato_Texto;
+	reforca=> Hardware;
+	reforca=> Instrucao;
+	reforca=> Internet;
+	reforca=> Leitura;
+	reforca=> Ling_Visual;
+	reforca=> Oper_Aritmetica;
+	reforca=> Oper_Relacional;
+	reforca=> Palavra_Chave;
+	reforca=> Pesquisa;
+	reforca=> Programa;
+	reforca=> Iteracao;
+	reforca=> Representacao;
+	reforca=> Robot;
+	reforca=> Selecao;
+	reforca=> Software;
+	reforca=> Tabela;
+	reforca=> Texto;
+	reforca=> Tipo;
+	reforca=> Tipo_Atomico;
+	reforca=> Variavel;
+	usa=> Ambiente_Programacao;
+	usa=> Comunica_Por_Fio;
+	usa=> Comunica_Sem_Fio;
+	usa=> Fila;
+	usa=> Interface;
+	usa=> Memoria;
+	usa=> Pilha;
+	usa=> URL;
+	usa=> Website;
+	iof=> Ano;
+];
+Ano6 =[ 
+	aplica=> Aplicacao_SW;
+	aplica=> Arquivo;
+	aplica=> Atuador;
+	aplica=> Audio;
+	aplica=> Bit;
+	aplica=> Bloco_Codigo;
+	aplica=> Byte;
+	aplica=> Camara;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunicacao;
+	aplica=> Constante;
+	aplica=> Direitos_Autor;
+	aplica=> Etapa;
+	aplica=> Ferramenta_Digital;
+	aplica=> Ferramenta_SW;
+	aplica=> Formato;
+	aplica=> Formato_Audio;
+	aplica=> Formato_Imagem;
+	aplica=> Formato_Texto;
+	aplica=> Formato_Video;
+	aplica=> Hardware;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Informacao;
+	aplica=> Joystick;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Motor_Pesquisa;
+	aplica=> Navegacao;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Persistente;
+	aplica=> Processador;
+	aplica=> Projetor;
+	aplica=> RAM;
+	aplica=> Rato;
+	aplica=> Rede;
+	aplica=> ROM;
+	aplica=> Scanner;
+	aplica=> Seguranca;
+	aplica=> Senha;
+	aplica=> Sensor;
+	aplica=> Software;
+	aplica=> Tabela;
+	aplica=> Teclado;
+	aplica=> Texto;
+	aplica=> Video;
+	aplica=> Volatil;
+	conhece=> Ambiente_Programacao;
+	conhece=> Comportamento_Programa;
+	conhece=> Comunica_Por_Fio;
+	conhece=> Comunica_Sem_Fio;
+	conhece=> Fila;
+	conhece=> Interface;
+	conhece=> Matriz;
+	conhece=> Pilha;
+	conhece=> URL;
+	conhece=> Vetor;
+	conhece=> Website;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	desenvolve=> Avaliacao;
+	desenvolve=> Decomposicao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	desenvolve=> Raciocinio_Logico;
+	desenvolve=> Reconhecimento_Padroes;
+	estimula=> Adaptacao;
+	estimula=> Colaboracao;
+	estimula=> Criacao;
+	estimula=> Depuracao;
+	estimula=> Experimentacao;
+	estimula=> Otimizacao;
+	estimula=> Perseveranca;
+	estimula=> Planeamento;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	identifica=> Problema;
+	modifica=> Programa;
+	optimiza=> Algoritmo;
+	optimiza=> Programa;
+	reforca=> Algoritmo;
+	reforca=> Assincrono;
+	reforca=> Atribuicao;
+	reforca=> Browser;
+	reforca=> Codigo;
+	reforca=> Conjunto;
+	reforca=> Conversao;
+	reforca=> Conversao_Decimal_Binario;
+	reforca=> Dados;
+	reforca=> Diagrama;
+	reforca=> Erro;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Ferramenta_Colaborativa;
+	reforca=> Fluxograma;
+	reforca=> Formato_Binario;
+	reforca=> Instrucao;
+	reforca=> Internet;
+	reforca=> Leitura;
+	reforca=> Ling_Textual;
+	reforca=> Ling_Visual;
+	reforca=> Lista;
+	reforca=> Oper_Aritmetica;
+	reforca=> Oper_Booleana;
+	reforca=> Oper_Relacional;
+	reforca=> Ordenacao;
+	reforca=> Palavra_Chave;
+	reforca=> Pesquisa;
+	reforca=> Prioridade;
+	reforca=> Procedimento;
+	reforca=> Programa;
+	reforca=> Recolha_Dados;
+	reforca=> Iteracao;
+	reforca=> Representacao;
+	reforca=> Robot;
+	reforca=> Selecao;
+	reforca=> Sincrono;
+	reforca=> Sistema_Binario;
+	reforca=> Sistema_Operativo;
+	reforca=> Tipo;
+	reforca=> Tipo_Atomico;
+	reforca=> Tipo_Estruturado;
+	reforca=> Variavel;
+	usa=> Memoria;
+	iof=> Ano;
+];
+Ano7 =[ 
+	aplica=> Aplicacao_SW;
+	aplica=> Arquivo;
+	aplica=> Assincrono;
+	aplica=> Atuador;
+	aplica=> Audio;
+	aplica=> Bit;
+	aplica=> Browser;
+	aplica=> Byte;
+	aplica=> Camara;
+	aplica=> Codigo;
+	aplica=> Coluna_Som;
+	aplica=> Conjunto;
+	aplica=> Constante;
+	aplica=> Conversao_Decimal_Binario;
+	aplica=> Diagrama;
+	aplica=> Direitos_Autor;
+	aplica=> Etapa;
+	aplica=> Ferramenta_Digital;
+	aplica=> Ferramenta_SW;
+	aplica=> Fluxograma;
+	aplica=> Formato;
+	aplica=> Formato_Audio;
+	aplica=> Formato_Binario;
+	aplica=> Formato_Imagem;
+	aplica=> Formato_Texto;
+	aplica=> Formato_Video;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Internet;
+	aplica=> Joystick;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Motor_Pesquisa;
+	aplica=> Navegacao;
+	aplica=> Oper_Aritmetica;
+	aplica=> Oper_Booleana;
+	aplica=> Oper_Relacional;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Prioridade;
+	aplica=> Projetor;
+	aplica=> Rato;
+	aplica=> Recolha_Dados;
+	aplica=> Rede;
+	aplica=> Scanner;
+	aplica=> Seguranca;
+	aplica=> Senha;
+	aplica=> Sensor;
+	aplica=> Sincrono;
+	aplica=> Sistema_Binario;
+	aplica=> Teclado;
+	aplica=> Texto;
+	aplica=> Tipo_Atomico;
+	aplica=> URL;
+	aplica=> Video;
+	aplica=> Website;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	estimula=> Experimentacao;
+	estimula=> Colaboracao;
+	estimula=> Depuracao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	estimula=> Perseveranca;
+	desenvolve=> Raciocinio_Logico;
+	estimula=> Criacao;
+	estimula=> Planeamento;
+	estimula=> Adaptacao;
+	estimula=> Otimizacao;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	identifica=> Problema;
+	conhece=> Arquitetura;
+	conhece=> Disco;
+	conhece=> Folha_Calculo;
+	conhece=> Funcao;
+	conhece=> Grafo;
+	conhece=> Iteracao;
+	conhece=> Memoria;
+	conhece=> Memoria_Central;
+	conhece=> Memoria_Periferica;
+	conhece=> Modelacao_3D;
+	conhece=> Modulo;
+	conhece=> Recursividade;
+	conhece=> Reutilizacao;
+	conhece=> Simulacao;
+	conhece=> Sistema_Operativo;
+	conhece=> Teste;
+	modifica=> Programa;
+	optimiza=> Programa;
+	optimiza=> Algoritmo;
+	reforca=> Algoritmo;
+	reforca=> Ambiente_Programacao;
+	reforca=> Atribuicao;
+	desenvolve=> Avaliacao;
+	reforca=> Bloco_Codigo;
+	reforca=> Comportamento_Programa;
+	reforca=> Erro;
+	reforca=> Computador;
+	reforca=> Comunica_Por_Fio;
+	reforca=> Comunica_Sem_Fio;
+	reforca=> Comunicacao;
+	reforca=> Conversao;
+	reforca=> Dados;
+	desenvolve=> Decomposicao;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Ferramenta_Colaborativa;
+	reforca=> Fila;
+	reforca=> Hardware;
+	reforca=> Informacao;
+	reforca=> Instrucao;
+	reforca=> Interface;
+	reforca=> Leitura;
+	reforca=> Ling_Textual;
+	reforca=> Ling_Visual;
+	reforca=> Lista;
+	reforca=> Matriz;
+	reforca=> Ordenacao;
+	reforca=> Palavra_Chave;
+	reforca=> Persistente;
+	reforca=> Pesquisa;
+	reforca=> Pilha;
+	reforca=> Procedimento;
+	reforca=> Processador;
+	reforca=> Programa;
+	reforca=> RAM;
+	desenvolve=> Reconhecimento_Padroes;
+	reforca=> Iteracao;
+	reforca=> Representacao;
+	reforca=> Robot;
+	reforca=> ROM;
+	reforca=> Selecao;
+	reforca=> Sistema_Operativo;
+	reforca=> Software;
+	reforca=> Tabela;
+	reforca=> Tipo;
+	reforca=> Tipo_Estruturado;
+	reforca=> Variavel;
+	reforca=> Vetor;
+	reforca=> Volatil;
+	iof=> Ano;
+];
+Ano8 =[ 
+	aplica=> Aplicacao_SW;
+	aplica=> Assincrono;
+	aplica=> Atuador;
+	aplica=> Audio;
+	aplica=> Bit;
+	aplica=> Bloco_Codigo;
+	aplica=> Browser;
+	aplica=> Byte;
+	aplica=> Camara;
+	aplica=> Codigo;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunica_Por_Fio;
+	aplica=> Comunica_Sem_Fio;
+	aplica=> Comunicacao;
+	aplica=> Conjunto;
+	aplica=> Constante;
+	aplica=> Conversao_Decimal_Binario;
+	aplica=> Diagrama;
+	aplica=> Direitos_Autor;
+	aplica=> Disco;
+	aplica=> Etapa;
+	aplica=> Ferramenta_Colaborativa;
+	aplica=> Ferramenta_Digital;
+	aplica=> Ferramenta_SW;
+	aplica=> Fila;
+	aplica=> Fluxograma;
+	aplica=> Formato;
+	aplica=> Formato_Audio;
+	aplica=> Formato_Binario;
+	aplica=> Formato_Imagem;
+	aplica=> Formato_Texto;
+	aplica=> Formato_Video;
+	aplica=> Hardware;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Informacao;
+	aplica=> Internet;
+	aplica=> Joystick;
+	aplica=> Lista;
+	aplica=> Memoria;
+	aplica=> Memoria_Central;
+	aplica=> Memoria_Periferica;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Motor_Pesquisa;
+	aplica=> Navegacao;
+	aplica=> Oper_Aritmetica;
+	aplica=> Oper_Booleana;
+	aplica=> Oper_Relacional;
+	aplica=> Palavra_Chave;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Persistente;
+	aplica=> Pilha;
+	aplica=> Prioridade;
+	aplica=> Procedimento;
+	aplica=> Processador;
+	aplica=> Projetor;
+	aplica=> RAM;
+	aplica=> Rato;
+	aplica=> ROM;
+	aplica=> Scanner;
+	aplica=> Sensor;
+	aplica=> Sincrono;
+	aplica=> Sistema_Binario;
+	aplica=> Sistema_Operativo;
+	aplica=> Teclado;
+	aplica=> Texto;
+	aplica=> Tipo_Atomico;
+	aplica=> URL;
+	aplica=> Variavel;
+	aplica=> Video;
+	aplica=> Volatil;
+	aplica=> Website;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	estimula=> Experimentacao;
+	estimula=> Colaboracao;
+	estimula=> Depuracao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	estimula=> Perseveranca;
+	desenvolve=> Raciocinio_Logico;
+	estimula=> Criacao;
+	estimula=> Planeamento;
+	estimula=> Adaptacao;
+	estimula=> Otimizacao;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	identifica=> Problema;
+	conhece=> Acessibilidade;
+	conhece=> Armazenamento_Distribuido;
+	conhece=> Concorrencia;
+	conhece=> Filtragem;
+	conhece=> Filtro;
+	conhece=> Nuvem;
+	conhece=> Paralelismo;
+	conhece=> Privacidade;
+	conhece=> Replicacao;
+	modifica=> Programa;
+	optimiza=> Programa;
+	optimiza=> Algoritmo;
+	reforca=> Algoritmo;
+	reforca=> Ambiente_Programacao;
+	reforca=> Arquitetura;
+	reforca=> Arquivo;
+	reforca=> Atribuicao;
+	desenvolve=> Avaliacao;
+	reforca=> Comportamento_Programa;
+	reforca=> Conversao;
+	reforca=> Dados;
+	desenvolve=> Decomposicao;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Folha_Calculo;
+	reforca=> Funcao;
+	reforca=> Grafo;
+	reforca=> Instrucao;
+	reforca=> Interface;
+	reforca=> Iteracao;
+	reforca=> Leitura;
+	reforca=> Ling_Textual;
+	reforca=> Ling_Visual;
+	reforca=> Matriz;
+	reforca=> Modelacao_3D;
+	reforca=> Modulo;
+	reforca=> Erro;
+	reforca=> Ordenacao;
+	reforca=> Pesquisa;
+	reforca=> Programa;
+	reforca=> Recolha_Dados;
+	desenvolve=> Reconhecimento_Padroes;
+	reforca=> Recursividade;
+	reforca=> Rede;
+	reforca=> Representacao;
+	reforca=> Reutilizacao;
+	reforca=> Robot;
+	reforca=> Seguranca;
+	reforca=> Selecao;
+	reforca=> Senha;
+	reforca=> Simulacao;
+	reforca=> Sistema_Operativo;
+	reforca=> Software;
+	reforca=> Tabela;
+	reforca=> Teste;
+	reforca=> Tipo;
+	reforca=> Tipo_Estruturado;
+	reforca=> Vetor;
+	iof=> Ano;
+];
+Ano9 =[ 
+	aplica=> Armazenamento_Distribuido;
+	aplica=> Assincrono;
+	aplica=> Audio;
+	aplica=> Bit;
+	aplica=> Bloco_Codigo;
+	aplica=> Browser;
+	aplica=> Byte;
+	aplica=> Camara;
+	aplica=> Codigo;
+	aplica=> Coluna_Som;
+	aplica=> Computador;
+	aplica=> Comunica_Por_Fio;
+	aplica=> Comunica_Sem_Fio;
+	aplica=> Comunicacao;
+	aplica=> Conjunto;
+	aplica=> Constante;
+	aplica=> Conversao;
+	aplica=> Conversao_Decimal_Binario;
+	aplica=> Diagrama;
+	aplica=> Direitos_Autor;
+	aplica=> Disco;
+	aplica=> Etapa;
+	aplica=> Ferramenta_Colaborativa;
+	reforca=> Erro;
+	aplica=> Ferramenta_Digital;
+	aplica=> Ferramenta_SW;
+	aplica=> Fila;
+	aplica=> Fluxograma;
+	aplica=> Formato;
+	aplica=> Formato_Audio;
+	aplica=> Formato_Binario;
+	aplica=> Formato_Imagem;
+	aplica=> Formato_Texto;
+	aplica=> Formato_Video;
+	aplica=> Hardware;
+	aplica=> Imagem;
+	aplica=> Impressora;
+	aplica=> Joystick;
+	aplica=> Lista;
+	aplica=> Matriz;
+	aplica=> Memoria;
+	aplica=> Memoria_Central;
+	aplica=> Memoria_Periferica;
+	aplica=> Microfone;
+	aplica=> Monitor;
+	aplica=> Monitor_Tatil;
+	aplica=> Motor_Pesquisa;
+	aplica=> Navegacao;
+	aplica=> Nuvem;
+	aplica=> Oper_Aritmetica;
+	aplica=> Oper_Booleana;
+	aplica=> Oper_Relacional;
+	aplica=> Palavra_Chave;
+	aplica=> Periferico_Entrada;
+	aplica=> Periferico_Misto;
+	aplica=> Periferico_Saida;
+	aplica=> Persistente;
+	aplica=> Pilha;
+	aplica=> Prioridade;
+	aplica=> Procedimento;
+	aplica=> Processador;
+	aplica=> Projetor;
+	aplica=> RAM;
+	aplica=> Rato;
+	aplica=> Recolha_Dados;
+	aplica=> Replicacao;
+	aplica=> ROM;
+	aplica=> Scanner;
+	aplica=> Sincrono;
+	aplica=> Sistema_Binario;
+	aplica=> Sistema_Operativo;
+	aplica=> Teclado;
+	aplica=> Texto;
+	aplica=> Tipo_Atomico;
+	aplica=> URL;
+	aplica=> Variavel;
+	aplica=> Vetor;
+	aplica=> Video;
+	aplica=> Volatil;
+	corrige=> Erro;
+	cria=> Algoritmo;
+	cria=> Audio;
+	cria=> Imagem;
+	cria=> Programa;
+	cria=> Texto;
+	cria=> Video;
+	desenvolve=> Abstracao;
+	desenvolve=> Analise;
+	estimula=> Experimentacao;
+	estimula=> Colaboracao;
+	estimula=> Depuracao;
+	desenvolve=> Pensamento_Algoritmico;
+	desenvolve=> Pensamento_Computacional;
+	estimula=> Perseveranca;
+	desenvolve=> Raciocinio_Logico;
+	estimula=> Criacao;
+	estimula=> Planeamento;
+	estimula=> Adaptacao;
+	estimula=> Otimizacao;
+	examina=> Algoritmo;
+	examina=> Problema;
+	examina=> Programa;
+	executa=> Programa;
+	identifica=> Erro;
+	identifica=> Problema;
+	conhece=> Codigo_Fonte;
+	conhece=> Codigo_Objeto;
+	conhece=> Compilacao;
+	conhece=> Compressao;
+	conhece=> Criptografia;
+	conhece=> Desencriptacao;
+	conhece=> Dispositivo_Movel;
+	conhece=> Encriptacao;
+	conhece=> Escopo;
+	conhece=> Inteligencia_Artificial;
+	conhece=> Internet_Coisas;
+	conhece=> Interpretacao;
+	conhece=> Realidade_Aumentada;
+	conhece=> Realidade_Virtual;
+	conhece=> Teclado_Virtual;
+	conhece=> Traducao;
+	conhece=> Base_Dados;
+	conhece=> Campo;
+	conhece=> Chave;
+	conhece=> Chave_Estrangeira;
+	conhece=> Chave_Primaria;
+	conhece=> Registo;
+	modifica=> Programa;
+	optimiza=> Programa;
+	optimiza=> Algoritmo;
+	reforca=> Acessibilidade;
+	reforca=> Algoritmo;
+	reforca=> Ambiente_Programacao;
+	reforca=> Aplicacao_SW;
+	reforca=> Arquitetura;
+	reforca=> Arquivo;
+	reforca=> Atribuicao;
+	reforca=> Atuador;
+	desenvolve=> Avaliacao;
+	reforca=> Comportamento_Programa;
+	reforca=> Concorrencia;
+	reforca=> Dados;
+	desenvolve=> Decomposicao;
+	reforca=> Escrita;
+	reforca=> Estrutura_Controlo;
+	reforca=> Filtragem;
+	reforca=> Filtro;
+	reforca=> Folha_Calculo;
+	reforca=> Funcao;
+	reforca=> Grafo;
+	reforca=> Informacao;
+	reforca=> Instrucao;
+	reforca=> Interface;
+	reforca=> Internet;
+	reforca=> Iteracao;
+	reforca=> Leitura;
+	reforca=> Ling_Textual;
+	reforca=> Ling_Visual;
+	reforca=> Modelacao_3D;
+	reforca=> Modulo;
+	reforca=> Ordenacao;
+	reforca=> Paralelismo;
+	reforca=> Pesquisa;
+	reforca=> Privacidade;
+	reforca=> Programa;
+	desenvolve=> Reconhecimento_Padroes;
+	reforca=> Recursividade;
+	reforca=> Rede;
+	reforca=> Representacao;
+	reforca=> Reutilizacao;
+	reforca=> Robot;
+	reforca=> Seguranca;
+	reforca=> Selecao;
+	reforca=> Senha;
+	reforca=> Sensor;
+	reforca=> Simulacao;
+	reforca=> Sistema_Operativo;
+	reforca=> Software;
+	reforca=> Tabela;
+	reforca=> Teste;
+	reforca=> Tipo;
+	reforca=> Tipo_Estruturado;
+	reforca=> Variavel;
+	reforca=> Website;
+	iof=> Ano;
+    recorre=> RA_Exemplo;
+]
+}.

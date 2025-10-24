@@ -1,0 +1,14 @@
+<.header>
+  Home page {@home_page.id}
+  <:subtitle>This is a home_page record from your database.</:subtitle>
+  <:actions>
+    <.link href={~p"/homepage/#{@home_page}/edit"}>
+      <.button>Edit home_page</.button>
+    </.link>
+  </:actions>
+</.header>
+
+<.list>
+</.list>
+
+<.back navigate={~p"/homepage"}>Back to homepage</.back>
