@@ -4,6 +4,7 @@ defmodule Lrdock4ct.Ontology.Conceito do
 
   schema "conceitos" do
     field :nome, :string
+    field :camada, :integer
 
     #timestamps()
   end
@@ -11,7 +12,8 @@ defmodule Lrdock4ct.Ontology.Conceito do
   @doc false
   def changeset(conceito, attrs) do
     conceito
-    |> cast(attrs, [:nome])
+    |> cast(attrs, [:nome, :camada])
     |> validate_required([:nome])
+    |> validate_number(:camada, greater_than_or_equal_to: 1, less_than_or_equal_to: 4)
   end
 end

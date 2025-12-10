@@ -5,10 +5,13 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 Base = declarative_base()
 
+camada_def = 1
+
 class Conceito(Base):
     __tablename__ = "conceitos"
     id = Column(Integer, primary_key=True)
     nome = Column(String, unique=True, nullable=False)
+    camada = Column(Integer)
 
     individuos = relationship("Individuo", back_populates="conceito")
 
@@ -17,6 +20,7 @@ class Relacao(Base):
     __tablename__ = "relacoes"
     id = Column(Integer, primary_key=True)
     nome = Column(String, unique=True, nullable=False)
+    camada = Column(Integer)
 
 
 class Triplo(Base):
@@ -26,6 +30,7 @@ class Triplo(Base):
     sujeito_id = Column(Integer, ForeignKey("conceitos.id"))
     relacao_id = Column(Integer, ForeignKey("relacoes.id"))
     objeto_id = Column(Integer, ForeignKey("conceitos.id"))
+    camada = Column(Integer)
 
     sujeito = relationship("Conceito", foreign_keys=[sujeito_id])
     relacao = relationship("Relacao")
@@ -225,12 +230,12 @@ def inserir_ontologia(dados, session):
     # Inserir conceitos
     for conceito in dados["conceitos"]:
         if not session.query(Conceito).filter_by(nome=conceito).first():
-            session.add(Conceito(nome=conceito))
+            session.add(Conceito(nome=conceito, camada = camada_def))
 
     # Inserir relações
     for rel in dados["relacoes"]:
         if not session.query(Relacao).filter_by(nome=rel).first():
-            session.add(Relacao(nome=rel))
+            session.add(Relacao(nome=rel, camada = camada_def))
 
     session.commit()  # commit inicial para garantir IDs disponíveis
 
@@ -273,7 +278,8 @@ def inserir_ontologia(dados, session):
                     session.add(Triplo(
                         sujeito=sujeito_obj,
                         relacao=rel,
-                        objeto=objeto_obj
+                        objeto=objeto_obj,
+                        camada = camada_def
                     ))
 
     session.commit()

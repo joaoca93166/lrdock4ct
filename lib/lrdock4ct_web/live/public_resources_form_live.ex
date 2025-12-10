@@ -1,12 +1,21 @@
 defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
   use Lrdock4ctWeb, :live_view
+  alias Lrdock4ct.Ontology
 
   def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
+    linguagens = Ontology.list_linguagem()
+    disciplinas = Ontology.list_disciplina()
+    anos = Ontology.list_anoescolar()
+    categorias = Ontology.list_categoria()
 
     {:ok,
      socket
      |> assign(:admin_name, admin_name)
+     |> assign(:linguagens, linguagens)
+     |> assign(:disciplinas, disciplinas)
+     |> assign(:anos, anos)
+     |> assign(:categorias, categorias)
      |> assign(:page_title, "New Learning Resource")}
   end
 
@@ -79,14 +88,12 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                            x-transition
                            class="mt-2 w-48 bg-white border rounded shadow z-10">
                         <form class="p-2 space-y-2 text-sm">
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 1" />
-                            <span>Option 1</span>
-                          </label>
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 2" />
-                            <span>Option 2</span>
-                          </label>
+                          <%= for categoria <- @categorias do %>
+                            <label class="flex items-center space-x-2">
+                              <input type="checkbox" name="categoria" value={categoria.nome} />
+                              <%= categoria.nome %>
+                            </label>
+                          <% end %>
                         </form>
                       </div>
                     </div>
@@ -115,14 +122,12 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                            x-transition
                            class="mt-2 w-48 bg-white border rounded shadow z-10">
                         <form class="p-2 space-y-2 text-sm">
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 1" />
-                            <span>Option 1</span>
-                          </label>
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 2" />
-                            <span>Option 2</span>
-                          </label>
+                          <%= for disciplina <- @disciplinas do %>
+                            <label class="flex items-center space-x-2">
+                              <input type="checkbox" name="disciplina" value={disciplina.nome} />
+                              <%= disciplina.nome %>
+                            </label>
+                          <% end %>
                         </form>
                       </div>
                     </div>
@@ -152,14 +157,12 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                            x-transition
                            class="mt-2 w-48 bg-white border rounded shadow z-10">
                         <form class="p-2 space-y-2 text-sm">
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 1" />
-                            <span>Option 1</span>
-                          </label>
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 2" />
-                            <span>Option 2</span>
-                          </label>
+                          <%= for linguagem <- @linguagens do %>
+                            <label class="flex items-center space-x-2">
+                              <input type="checkbox" name="linguagem" value={linguagem.nome} />
+                              <%= linguagem.nome %>
+                            </label>
+                          <% end %>
                         </form>
                       </div>
                     </div>
@@ -189,14 +192,12 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                            x-transition
                            class="mt-2 w-48 bg-white border rounded shadow z-10">
                         <form class="p-2 space-y-2 text-sm">
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 1" />
-                            <span>Option 1</span>
-                          </label>
-                          <label class="flex items-center space-x-2">
-                            <input type="checkbox" name="category[]" value="Option 2" />
-                            <span>Option 2</span>
-                          </label>
+                          <%= for ano <- @anos do %>
+                            <label class="flex items-center space-x-2">
+                              <input type="checkbox" name="ano" value={ano.nome} />
+                              <%= ano.nome %>
+                            </label>
+                          <% end %>
                         </form>
                       </div>
                     </div>

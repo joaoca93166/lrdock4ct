@@ -16,10 +16,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         <div class="text-2xl font-bold mb-6">Logo</div>
         <nav class="space-y-4">
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
-          <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></a>
-          <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Courses</span></a>
-          <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></a>
-          <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></a>
+          <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
+          <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Courses</span></.link>
+          <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
+          <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
           <.link navigate={~p"/admin/dashboard/relations"} class="flex items-center space-x-2 hover:underline"><Heroicons.link class="w-5 y-5"/><span>Relations</span></.link>
           <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.academic_cap class="w-5 y-5"/><span>Curriculum</span></a>
@@ -31,7 +31,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         <div class="overflow-x-auto shadow rounded-b">
           <div style="background-color: #657094;" class="text-white px-6 py-4 flex justify-between items-center rounded-t-md shadow">
             <!-- Título -->
-            <h2 class="text-lg font-semibold">Relations</h2>
+            <h2 class="text-lg font-semibold">Triples</h2>
             <div class="flex items-center space-x-6">
               <button class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition">
                 <Heroicons.bars_3 mini class="w-5 h-5" />
@@ -39,7 +39,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               </button>
               <.link navigate={~p"/resources"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Relation</span>
+                <span>Add Triple</span>
               </.link>
             </div>
           </div>
