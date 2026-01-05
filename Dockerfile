@@ -21,13 +21,16 @@ COPY lib lib
 COPY priv priv
 COPY assets assets
 
+# Compila a app
+RUN mix compile
+
 # Build dos assets e digest
 RUN npm install --prefix ./assets && \
     npm run deploy --prefix ./assets && \
     mix phx.digest
 
-# Compila e gera release
-RUN mix compile && mix release
+# Gera release
+RUN mix release
 
 # ==============================
 
