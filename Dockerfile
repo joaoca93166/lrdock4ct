@@ -24,10 +24,9 @@ COPY assets assets
 # Compila a app
 RUN mix compile
 
-# Build dos assets e digest
-RUN npm install --prefix ./assets && \
-    npm run deploy --prefix ./assets && \
-    mix phx.digest
+# Build dos assets
+RUN mix assets.deploy
+
 
 # Gera release
 RUN mix release
