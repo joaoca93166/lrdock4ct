@@ -19,5 +19,13 @@ services:
       - "50781:50781"
     restart: always
 
+  ontology-loader:
+    build: ./priv/scripts
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_prod
+    restart: "no"
+
 volumes:
   lrdock4ctdata_prod:

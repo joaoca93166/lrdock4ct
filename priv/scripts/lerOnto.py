@@ -263,7 +263,7 @@ def inserir_ontologia(dados, session):
             continue
 
         for verbo, objeto in predicados:
-            print(verbo)
+            #print(verbo)
             rel = session.query(Relacao).filter_by(nome=verbo).first()
             objeto_obj = session.query(Conceito).filter_by(nome=objeto).first()
 
