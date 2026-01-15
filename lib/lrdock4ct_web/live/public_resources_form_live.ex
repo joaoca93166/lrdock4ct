@@ -25,6 +25,8 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
       [x-cloak] { display: none !important; }
     </style>
 
+
+
     <div class="min-h-screen bg-[#f4f5fb]">
       <main class="p-8">
         <div style="background-color:rgb(255, 255, 255);" class="space-y-6 text-black justify-center px-6 py-10 items-center rounded-t-md shadow">
@@ -67,103 +69,168 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               </tr>
 
               <tr>
-                <td class="p-2 font-semibold">Categories</td>
-                <td class="p-2">
-                  <!-- Dropdown com múltiplas opções -->
-                  <div id="dropdown-categories" phx-update="ignore">
-                    <div x-data="{ open: false }" class="relative inline-block text-left">
-                      <!-- Botão -->
-                      <button type="button" @click="open = !open"
-                        class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                        Select Options
-                        <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                        </svg>
-                      </button>
-
-                      <!-- Dropdown -->
-                      <div x-show="open"
-                           x-cloak
-                           @click.outside="open = false"
-                           x-transition
-                           class="mt-2 w-48 bg-white border rounded shadow z-10">
-                        <form class="p-2 space-y-2 text-sm">
-                          <%= for categoria <- @categorias do %>
-                            <label class="flex items-center space-x-2">
-                              <input type="checkbox" name="categoria" value={categoria.nome} />
-                              <%= categoria.nome %>
-                            </label>
-                          <% end %>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-              <tr>
                 <td class="p-2 font-semibold">Subjects</td>
                 <td class="p-2">
-                  <!-- Dropdown com múltiplas opções -->
                   <div id="dropdown-subjects" phx-update="ignore">
-                    <div x-data="{ open: false }" class="relative inline-block text-left">
-                      <!-- Botão -->
-                      <button type="button" @click="open = !open"
-                              class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                        Select Options
-                        <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                        </svg>
-                      </button>
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select subjects'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
 
-                      <!-- Dropdown -->
-                      <div x-show="open"
-                           x-cloak
-                           @click.outside="open = false"
-                           x-transition
-                           class="mt-2 w-48 bg-white border rounded shadow z-10">
-                        <form class="p-2 space-y-2 text-sm">
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search subjects..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
                           <%= for disciplina <- @disciplinas do %>
-                            <label class="flex items-center space-x-2">
-                              <input type="checkbox" name="disciplina" value={disciplina.nome} />
-                              <%= disciplina.nome %>
+                            <label
+                              x-show="matches($el)"
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                name="subjects[]"
+                                value={disciplina.nome}
+                                @change={"toggle('#{disciplina.nome}')"}
+                                class="rounded border-gray-300"
+                              />
+                              <span><%= disciplina.nome %></span>
                             </label>
                           <% end %>
-                        </form>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </td>
               </tr>
-
               <tr>
                 <td class="p-2 font-semibold">Languages</td>
                 <td class="p-2">
-                  <!-- Dropdown com múltiplas opções -->
-                  <div id="dropdown-languages" phx-update="ignore">
-                    <div x-data="{ open: false }" class="relative inline-block text-left">
-                      <!-- Botão -->
-                      <button type="button" @click="open = !open"
-                              class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                        Select Options
-                        <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                        </svg>
-                      </button>
+                  <div id="dropdown-language" phx-update="ignore">
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select subjects'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
 
-                      <!-- Dropdown -->
-                      <div x-show="open"
-                           x-cloak
-                           @click.outside="open = false"
-                           x-transition
-                           class="mt-2 w-48 bg-white border rounded shadow z-10">
-                        <form class="p-2 space-y-2 text-sm">
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search subjects..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
                           <%= for linguagem <- @linguagens do %>
-                            <label class="flex items-center space-x-2">
-                              <input type="checkbox" name="linguagem" value={linguagem.nome} />
-                              <%= linguagem.nome %>
+                            <label
+                              x-show="matches($el)"
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                name="languages[]"
+                                value={linguagem.nome}
+                                @change={"toggle('#{linguagem.nome}')"}
+                                class="rounded border-gray-300"
+                              />
+                              <span><%= linguagem.nome %></span>
                             </label>
                           <% end %>
-                        </form>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -173,32 +240,82 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Scholar Years</td>
                 <td class="p-2">
-                  <!-- Dropdown com múltiplas opções -->
                   <div id="dropdown-years" phx-update="ignore">
-                    <div x-data="{ open: false }" class="relative inline-block text-left">
-                      <!-- Botão -->
-                      <button type="button" @click="open = !open"
-                              class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                        Select Options
-                        <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                        </svg>
-                      </button>
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select subjects'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
 
-                      <!-- Dropdown -->
-                      <div x-show="open"
-                           x-cloak
-                           @click.outside="open = false"
-                           x-transition
-                           class="mt-2 w-48 bg-white border rounded shadow z-10">
-                        <form class="p-2 space-y-2 text-sm">
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search subjects..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
                           <%= for ano <- @anos do %>
-                            <label class="flex items-center space-x-2">
-                              <input type="checkbox" name="ano" value={ano.nome} />
-                              <%= ano.nome %>
+                            <label
+                              x-show="matches($el)"
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                name="years[]"
+                                value={ano.nome}
+                                @change={"toggle('#{ano.nome}')"}
+                                class="rounded border-gray-300"
+                              />
+                              <span><%= ano.nome %></span>
                             </label>
                           <% end %>
-                        </form>
+                        </div>
                       </div>
                     </div>
                   </div>

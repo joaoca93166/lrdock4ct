@@ -3,29 +3,84 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
   alias Lrdock4ct.Ontology
 
   def mount(_params, _session, socket) do
-    relacoes = Ontology.list_relacao()
+    page = 1
+    per_page = 10
+
+    {relacoes, total_pages} =
+      Ontology.list_relacao_paginated(page, per_page)
 
     {:ok,
      assign(socket,
        relacoes: relacoes,
+       page: page,
+       per_page: per_page,
+       total_pages: total_pages,
        editing_id: nil,
        edited_nome: nil,
+       adding: false,
        username: "Admin"
      )}
   end
 
-  # Quando clicas "Edit"
+  defp reload_page(socket) do
+    {relacoes, total_pages} =
+      Ontology.list_relacao_paginated(
+        socket.assigns.page,
+        socket.assigns.per_page
+      )
+
+    assign(socket, relacoes: relacoes, total_pages: total_pages)
+  end
+
+  def handle_event("change_page", %{"page" => page}, socket) do
+    page = String.to_integer(page)
+
+    {relacoes, total_pages} =
+      Ontology.list_relacao_paginated(page, socket.assigns.per_page)
+
+    {:noreply,
+    assign(socket,
+      relacoes: relacoes,
+      page: page,
+      total_pages: total_pages
+    )}
+  end
+
+  def handle_event("show_add", _, socket) do
+    {:noreply, assign(socket, :adding, true)}
+  end
+
+  def handle_event("cancel_add", _, socket) do
+    {:noreply, assign(socket, :adding, false)}
+  end
+
+  def handle_event("save_relacao", %{"nome" => nome, "camada" => camada}, socket) do
+    IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
+    case Ontology.create_relacao(%{"nome" => nome, "camada" => camada}) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> reload_page()
+        |> assign(:adding, false)
+        |> put_flash(:info, "Relação adicionada com sucesso!")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
+    end
+  end
+
+  # edit relacao
   def handle_event("edit", %{"id" => id}, socket) do
     relacao = Enum.find(socket.assigns.relacoes, &("#{&1.id}" == id))
     {:noreply, assign(socket, editing_id: relacao.id, edited_nome: relacao.nome)}
   end
 
-  # Quando clicas "Cancel"
+  # Cancelar edição
   def handle_event("cancel_edit", _, socket) do
     {:noreply, assign(socket, editing_id: nil, edited_nome: nil)}
   end
 
-  # Quando clicas "Save"
+  # Guardar eedição
   def handle_event("save_edit", %{"_id" => id, "nome" => nome}, socket) do
     IO.inspect(%{id: id, nome: nome}, label: "🟢 save_edit params")
 
@@ -35,7 +90,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
       {:ok, _} ->
         {:noreply,
          socket
-         |> assign(:relacoes, Ontology.list_relacao())
+         |> reload_page()
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
          |> put_flash(:info, "Relação atualizada com sucesso!")}
@@ -49,12 +104,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
     {:noreply, assign(socket, :edited_nome, nome)}
   end
 
-  # Quando clicas "Delete"
+  # Apagar relação
   def handle_event("delete", %{"id" => id}, socket) do
     relacao = Ontology.get_relacao(id)
     {:ok, _} = Ontology.delete_relacao(relacao)
-    relacoes = Enum.reject(socket.assigns.relacoes, &(&1.id == relacao.id))
-    {:noreply, assign(socket, relacoes: relacoes)}
+    #relacoes = Enum.reject(socket.assigns.relacoes, &(&1.id == relacao.id))
+    {:noreply, reload_page(socket)}
   end
 
   def render(assigns) do
@@ -88,10 +143,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
                 <Heroicons.bars_3 mini class="w-5 h-5" />
                 <span>Filter</span>
               </button>
-              <.link navigate={~p"/resources"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
+              <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
                 <span>Add Relation</span>
-              </.link>
+              </button>
             </div>
           </div>
 
@@ -100,9 +155,38 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
             <thead style="background-color: #dbe1f5;">
               <tr class="text-gray-700">
                 <th class="p-3">Relation</th>
+                <th class="p-3">Layer</th>
                 <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
+            <%= if @adding do %>
+              <tr class="bg-gray-100">
+                <td colspan="3" class="p-3">
+                  <form phx-submit="save_relacao" class="flex justify-between items-center gap-3">
+                    <input
+                      type="text"
+                      name="nome"
+                      placeholder="Relation..."
+                      class="border rounded px-2 py-1 flex-1"
+                      required
+                    />
+                    <select name="camada" id="camada" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <%= for camada <- 1..4 do %>
+                        <option value={camada}><%= camada %></option>
+                      <% end %>
+                    </select>
+
+                    <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
+                      Guardar
+                    </button>
+
+                    <button type="button" phx-click="cancel_add" class="text-gray-600">
+                      Cancelar
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            <% end %>
             <tbody>
               <%= for relacao <- @relacoes do %>
                 <tr class="border-b hover:bg-gray-100 transition">
@@ -117,6 +201,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
                           class="border rounded px-2 py-1 flex-1"
                           phx-debounce="300"
                         />
+                        <div class="p-3 font-medium"><%= relacao.camada %></div>
                         <div class="flex gap-2">
                           <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
                             Save
@@ -129,6 +214,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
                     </td>
                   <% else %>
                     <td class="p-3 font-medium"><%= relacao.nome %></td>
+                    <td class="p-3 font-medium"><%= relacao.camada %></td>
                     <td class="p-3 flex justify-center gap-3">
                       <button
                         phx-click="edit"
@@ -153,6 +239,29 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
               <% end %>
             </tbody>
           </table>
+          <div class="flex justify-between items-center px-4 py-3 bg-white border-t">
+            <button
+              phx-click="change_page"
+              phx-value-page={@page - 1}
+              disabled={@page == 1}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+
+            <span class="text-sm text-gray-600">
+              Página <%= @page %> de <%= @total_pages %>
+            </span>
+
+            <button
+              phx-click="change_page"
+              phx-value-page={@page + 1}
+              disabled={@page >= @total_pages}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Seguinte
+            </button>
+          </div>
         </div>
       </main>
     </div>

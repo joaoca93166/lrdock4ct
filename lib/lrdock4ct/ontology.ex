@@ -25,6 +25,31 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.update()
   end
 
+  def create_conceito(attrs) do
+    %Conceito{}
+    |> Conceito.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def list_conceito_paginated(page \\ 1, per_page \\ 10) do
+    import Ecto.Query
+
+    query =
+      from c in Conceito,
+        order_by: c.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+    conceitos = Repo.all(query)
+
+    total =
+      Repo.one(from c in Conceito, select: count(c.id))
+
+    total_pages = ceil(total / per_page)
+
+    {conceitos, total_pages}
+  end
+
   #------------------- RELACOES ---------------------------------
 
   def list_relacao do
@@ -41,10 +66,35 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.update()
   end
 
+  def create_relacao(attrs) do
+    %Relacao{}
+    |> Relacao.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def list_relacao_paginated(page \\ 1, per_page \\ 10) do
+    import Ecto.Query
+
+    query =
+      from r in Relacao,
+        order_by: r.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+    relacoes = Repo.all(query)
+
+    total =
+      Repo.one(from r in Relacao, select: count(r.id))
+
+    total_pages = ceil(total / per_page)
+
+    {relacoes, total_pages}
+  end
+
   #------------------- LINGUAGEM ------------------------------
 
   def list_linguagem do
-    Repo.all(from l in Linguagem, order_by: [asc: l.id])
+    Repo.all(from l in Linguagem, order_by: [asc: l.nome])
   end
 
   def get_linguagem(id), do: Repo.get!(Linguagem, id)
@@ -144,4 +194,43 @@ defmodule Lrdock4ct.Ontology do
     )
     |> Lrdock4ct.Repo.all()
   end
+
+  def get_triplo(id), do: Repo.get!(Triplo, id)
+
+  def delete_triplo(%Triplo{} = triplo), do: Repo.delete(triplo)
+
+  def list_triplo_paginated(page \\ 1, per_page \\ 10) do
+    import Ecto.Query
+
+    query =
+      from t in Triplo,
+        join: s in assoc(t, :sujeito),
+        join: r in assoc(t, :relacao),
+        join: o in assoc(t, :objeto),
+        select: %{
+          id: t.id,
+          subject: s.nome,
+          relation: r.nome,
+          object: o.nome
+        },
+        order_by: s.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+    triplos = Repo.all(query)
+
+    total =
+      Repo.one(from t in Triplo, select: count(t.id))
+
+    total_pages = ceil(total / per_page)
+
+    {triplos, total_pages}
+  end
+
+  def create_triplo(attrs) do
+    %Triplo{}
+    |> Triplo.changeset(attrs)
+    |> Repo.insert()
+  end
+
 end

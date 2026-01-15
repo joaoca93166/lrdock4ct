@@ -3,15 +3,73 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   alias Lrdock4ct.Ontology
 
   def mount(_params, _session, socket) do
-    conceitos = Ontology.list_concepts()
+    page = 1
+    per_page = 10
+
+    {conceitos, total_pages} =
+      Ontology.list_conceito_paginated(page, per_page)
+
 
     {:ok,
      assign(socket,
        conceitos: conceitos,
+       page: page,
+       per_page: per_page,
+       total_pages: total_pages,
        editing_id: nil,
        edited_nome: nil,
+       adding: false,
        username: "Admin"
      )}
+  end
+
+
+  defp reload_page(socket) do
+    {conceitos, total_pages} =
+      Ontology.list_conceito_paginated(
+        socket.assigns.page,
+        socket.assigns.per_page
+      )
+
+    assign(socket, conceitos: conceitos, total_pages: total_pages)
+  end
+
+  def handle_event("change_page", %{"page" => page}, socket) do
+    page = String.to_integer(page)
+
+    {conceitos, total_pages} =
+      Ontology.list_conceito_paginated(page, socket.assigns.per_page)
+
+    {:noreply,
+    assign(socket,
+      conceitos: conceitos,
+      page: page,
+      total_pages: total_pages
+    )}
+  end
+
+
+  def handle_event("show_add", _, socket) do
+    {:noreply, assign(socket, :adding, true)}
+  end
+
+  def handle_event("cancel_add", _, socket) do
+    {:noreply, assign(socket, :adding, false)}
+  end
+
+  def handle_event("save_conceito", %{"nome" => nome, "camada" => camada}, socket) do
+    IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
+    case Ontology.create_conceito(%{"nome" => nome, "camada" => camada}) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> reload_page()
+        |> assign(:adding, false)
+        |> put_flash(:info, "Relação adicionada com sucesso!")}
+
+      {:error, _changeset} ->
+        {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
+    end
   end
 
   # Quando clicas "Edit"
@@ -35,7 +93,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
       {:ok, _} ->
         {:noreply,
          socket
-         |> assign(:conceitos, Ontology.list_concepts())
+         |> reload_page()
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
          |> put_flash(:info, "Conceito atualizado com sucesso!")}
@@ -49,8 +107,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   def handle_event("delete", %{"id" => id}, socket) do
     conceito = Ontology.get_concept(id)
     {:ok, _} = Ontology.delete_concept(conceito)
-    conceitos = Enum.reject(socket.assigns.conceitos, &(&1.id == conceito.id))
-    {:noreply, assign(socket, conceitos: conceitos)}
+    #conceitos = Enum.reject(socket.assigns.conceitos, &(&1.id == conceito.id))
+    {:noreply, reload_page(socket)}
   end
 
   def handle_event("update_nome", %{"nome" => nome}, socket) do
@@ -85,10 +143,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                 <Heroicons.bars_3 mini class="w-5 h-5" />
                 <span>Filter</span>
               </button>
-              <.link navigate={~p"/resources"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
+              <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Concept</span>
-              </.link>
+                <span>Add Relation</span>
+              </button>
             </div>
           </div>
           <table class="w-full  bg-white table-auto text-left">
@@ -99,6 +157,34 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                 <th class="p-3">Actions</th>
               </tr>
             </thead>
+            <%= if @adding do %>
+              <tr class="bg-gray-100">
+                <td colspan="3" class="p-3">
+                  <form phx-submit="save_conceito" class="flex justify-between items-center gap-3">
+                    <input
+                      type="text"
+                      name="nome"
+                      placeholder="Concept..."
+                      class="border rounded px-2 py-1 flex-1"
+                      required
+                    />
+                    <select name="camada" id="camada" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <%= for camada <- 1..4 do %>
+                        <option value={camada}><%= camada %></option>
+                      <% end %>
+                    </select>
+
+                    <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
+                      Guardar
+                    </button>
+
+                    <button type="button" phx-click="cancel_add" class="text-gray-600">
+                      Cancelar
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            <% end %>
             <tbody>
               <%= for conceito <- @conceitos do %>
                 <tr class="border-b hover:bg-gray-100 transition">
@@ -113,6 +199,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                           class="border rounded px-2 py-1 flex-1"
                           phx-debounce="300"
                         />
+                        <div class="p-3 font-medium"><%= conceito.camada %></div>
                         <div class="flex gap-2">
                           <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
                             Save
@@ -150,6 +237,29 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               <% end %>
             </tbody>
           </table>
+          <div class="flex justify-between items-center px-4 py-3 bg-white border-t">
+            <button
+              phx-click="change_page"
+              phx-value-page={@page - 1}
+              disabled={@page == 1}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+
+            <span class="text-sm text-gray-600">
+              Página <%= @page %> de <%= @total_pages %>
+            </span>
+
+            <button
+              phx-click="change_page"
+              phx-value-page={@page + 1}
+              disabled={@page >= @total_pages}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Seguinte
+            </button>
+          </div>
         </div>
       </main>
     </div>
