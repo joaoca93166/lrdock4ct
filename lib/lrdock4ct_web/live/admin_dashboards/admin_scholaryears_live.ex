@@ -11,6 +11,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
        editing_id: nil,
        edited_nome: nil,
        adding: false,
+       confirm_delete_id: nil,
        username: "Admin"
      )}
   end
@@ -72,12 +73,23 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
     {:noreply, assign(socket, :edited_nome, nome)}
   end
 
+  def handle_event("ask_delete", %{"id" => id}, socket) do
+    {:noreply, assign(socket, confirm_delete_id: id)}
+  end
+
   # Quando clicas "Delete"
   def handle_event("delete", %{"id" => id}, socket) do
     ano_escolar = Ontology.get_anoescolar(id)
     {:ok, _} = Ontology.delete_anoescolar(ano_escolar)
-    anos_escolares = Enum.reject(socket.assigns.anos_escolares, &(&1.id == ano_escolar.id))
-    {:noreply, assign(socket, anos_escolares: anos_escolares)}
+
+    {:noreply,
+    socket
+    |> assign(confirm_delete_id: nil)
+    |> assign(:anos_escolares, Ontology.list_anoescolar())}
+  end
+
+  def handle_event("cancel_delete", _, socket) do
+    {:noreply, assign(socket, confirm_delete_id: nil)}
   end
 
   def render(assigns) do
@@ -94,7 +106,6 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
           <.link navigate={~p"/admin/dashboard/relations"} class="flex items-center space-x-2 hover:underline"><Heroicons.link class="w-5 y-5"/><span>Relations</span></.link>
-          <a href="#" class="flex items-center space-x-2 hover:underline"><Heroicons.academic_cap class="w-5 y-5"/><span>Curriculum</span></a>
           <.link navigate={~p"/admin/dashboard/triples"} class="flex items-center space-x-2 hover:underline"><Heroicons.cube class="w-5 y-5"/><span>Triples</span></.link>
         </nav>
       </aside>
@@ -179,14 +190,15 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
                       <button
                         phx-click="edit"
                         phx-value-id={ano_escolar.id}
-                        class="ml-2 bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded"
+                        class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                        style="background-color: #1F9149;"
                       >
+                        <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
                         Edit
                       </button>
                       <button
-                        phx-click="delete"
+                        phx-click="ask_delete"
                         phx-value-id={ano_escolar.id}
-                        data-confirm="Are you sure?"
                         class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
                         style="background-color: rgb(217,45,32)"
                       >
@@ -202,6 +214,60 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
         </div>
       </main>
     </div>
+    <%= if @confirm_delete_id do %>
+      <div class="fixed inset-0 z-50 bg-black/50"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close (X) -->
+          <button
+            phx-click="cancel_delete"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class="flex items-center justify-center w-12 h-12 rounded-full bg-red-100">
+              <Heroicons.trash class="w-6 h-6 text-red-600" />
+            </div>
+
+            <!-- Text -->
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                Delete Scholar Year?
+              </h3>
+              <p class="mt-1 text-sm text-gray-500">
+                Are you sure you want to delete this Scholar Year?
+                This action cannot be undone.
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-6 flex justify-end gap-3">
+            <button
+              phx-click="cancel_delete"
+              class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+            >
+              Cancel
+            </button>
+
+            <button
+              phx-click="delete"
+              phx-value-id={@confirm_delete_id}
+              class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
     """
   end
 end
