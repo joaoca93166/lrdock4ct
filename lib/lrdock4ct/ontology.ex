@@ -189,13 +189,17 @@ defmodule Lrdock4ct.Ontology do
         id: t.id,
         subject: s.nome,
         relation: r.nome,
-        object: o.nome
+        object: o.nome,
+        layer: t.camada
       }
     )
     |> Lrdock4ct.Repo.all()
   end
 
-  def get_triplo(id), do: Repo.get!(Triplo, id)
+  def get_triplo(id) do
+    Repo.get!(Triplo, id)
+    |> Repo.preload([:sujeito, :relacao, :objeto])
+  end
 
   def delete_triplo(%Triplo{} = triplo), do: Repo.delete(triplo)
 
@@ -211,7 +215,8 @@ defmodule Lrdock4ct.Ontology do
           id: t.id,
           subject: s.nome,
           relation: r.nome,
-          object: o.nome
+          object: o.nome,
+          layer: t.camada
         },
         order_by: s.nome,
         limit: ^per_page,
@@ -231,6 +236,12 @@ defmodule Lrdock4ct.Ontology do
     %Triplo{}
     |> Triplo.changeset(attrs)
     |> Repo.insert()
+  end
+
+  def update_triplo(%Triplo{} = triplo, attrs) do
+    triplo
+    |> Triplo.changeset(attrs)
+    |> Repo.update()
   end
 
 end

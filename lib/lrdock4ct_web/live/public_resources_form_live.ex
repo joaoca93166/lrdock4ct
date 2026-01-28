@@ -8,6 +8,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
     disciplinas = Ontology.list_disciplina()
     anos = Ontology.list_anoescolar()
     categorias = Ontology.list_categoria()
+    concepts = Ontology.list_concepts()
 
     {:ok,
      socket
@@ -16,6 +17,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
      |> assign(:disciplinas, disciplinas)
      |> assign(:anos, anos)
      |> assign(:categorias, categorias)
+     |> assign(:conceitos, concepts)
      |> assign(:page_title, "New Learning Resource")}
   end
 
@@ -171,7 +173,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                         label() {
                           return this.selected.length
                             ? this.selected.join(', ')
-                            : 'Select subjects'
+                            : 'Select Languages'
                         },
                         matches(el) {
                           return el.textContent
@@ -256,7 +258,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                         label() {
                           return this.selected.length
                             ? this.selected.join(', ')
-                            : 'Select subjects'
+                            : 'Select scholar years'
                         },
                         matches(el) {
                           return el.textContent
@@ -419,6 +421,91 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                   </div>
                 </td>
               </tr>
+              <tr>
+                <td class="p-2 font-semibold">Trains</td>
+                <td class="p-2">
+                  <div id="dropdown-concepts" phx-update="ignore">
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select concepts'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
+
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search concepts..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                          <%= for conceito <- @conceitos do %>
+                            <label
+                              x-show="matches($el)"
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                name="conceitos[]"
+                                value={conceito.nome}
+                                @change={"toggle('#{conceito.nome}')"}
+                                class="rounded border-gray-300"
+                              />
+                              <span><%= conceito.nome %></span>
+                            </label>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
             </tbody>
           </table>
         </form>

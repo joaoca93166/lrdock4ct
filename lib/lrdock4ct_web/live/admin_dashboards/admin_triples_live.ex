@@ -21,6 +21,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         total_pages: total_pages,
         adding: false,
         confirm_delete_id: nil,
+        editing: false,
+        editing_triple: nil,
         username: "Admin")}
   end
 
@@ -51,10 +53,6 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
 
   def handle_event("show_add", _, socket) do
     {:noreply, assign(socket, :adding, true)}
-  end
-
-  def handle_event("cancel_add", _, socket) do
-    {:noreply, assign(socket, :adding, false)}
   end
 
   def handle_event("save_triplo", %{"sujeito" => sujeito, "relacao" => relacao, "objeto" => objeto, "camada" => camada}, socket) do
@@ -93,6 +91,41 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
 
   def handle_event("cancel_delete", _, socket) do
     {:noreply, assign(socket, confirm_delete_id: nil)}
+  end
+
+  def handle_event("edit_triplo", %{"id" => id}, socket) do
+    triple = Ontology.get_triplo(id)
+
+    {:noreply,
+    assign(socket,
+      editing: true,
+      editing_triple: triple
+    )}
+  end
+
+  def handle_event("update_triplo", %{"_id" => id} = params, socket) do
+    triplo = Ontology.get_triplo(id)
+
+    case Ontology.update_triplo(triplo, %{
+          "sujeito_id" => params["sujeito"],
+          "relacao_id" => params["relacao"],
+          "objeto_id" => params["objeto"],
+          "camada" => params["camada"]
+        }) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> reload_page()
+        |> assign(editing: false, editing_triple: nil)
+        |> put_flash(:info, "Triple updated!")}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "Error updating triple")}
+    end
+  end
+
+  def handle_event("cancel_add", _, socket) do
+    {:noreply, assign(socket, adding: false, editing: false, editing_triple: nil)}
   end
 
   def render(assigns) do
@@ -134,182 +167,28 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 <th class="p-3">Subject</th>
                 <th class="p-3">Relation</th>
                 <th class="p-3">Object</th>
-                <th class="p-3">Actions</th>
+                <th class="p-3">Layer</th>
+                <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
-            <%= if @adding do %>
-              <tr class="bg-gray-100">
-                <td colspan="3" class="p-3">
-                  <form phx-submit="save_triplo" class="flex justify-between items-center gap-3">
-                    <div id="dropdown-sujeito" phx-update="ignore">
-                      <div
-                        x-data="{
-                          open: false,
-                          selectedId: null,
-                          selectedLabel: 'Select subject'
-                        }"
-                        class="relative"
-                      >
-                        <label class="block text-sm font-medium mb-1">Subject</label>
-
-                        <button
-                          type="button"
-                          @click="open = !open"
-                          class="w-full border rounded px-3 py-2 bg-white text-left"
-                        >
-                          <span x-text="selectedLabel"></span>
-                        </button>
-
-                        <input type="hidden" name="sujeito" x-ref="hidden" />
-
-                        <div
-                          x-show="open"
-                          x-cloak
-                          @click.outside="open = false"
-                          class="absolute z-10 mt-1 w-full bg-white border rounded shadow max-h-48 overflow-auto"
-                        >
-                          <%= for c <- @conceitos do %>
-                            <div
-                              data-id={c.id}
-                              data-label={c.nome}
-                              @click="
-                                selectedId = $el.dataset.id;
-                                selectedLabel = $el.dataset.label;
-                                $refs.hidden.value = selectedId;
-                                open = false
-                              "
-                              class="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                            >
-                              <%= c.nome %>
-                            </div>
-                          <% end %>
-                        </div>
-                      </div>
-                    </div>
-                    <div id="dropdown-relacao" phx-update="ignore">
-                      <div
-                        x-data="{
-                          open: false,
-                          selectedId: null,
-                          selectedLabel: 'Select relation'
-                        }"
-                        class="relative"
-                      >
-                        <label class="block text-sm font-medium mb-1">Relation</label>
-
-                        <button
-                          type="button"
-                          @click="open = !open"
-                          class="w-full border rounded px-3 py-2 bg-white text-left"
-                        >
-                          <span x-text="selectedLabel"></span>
-                        </button>
-
-                        <input type="hidden" name="relacao" x-ref="hidden" />
-
-                        <div
-                          x-show="open"
-                          x-cloak
-                          @click.outside="open = false"
-                          class="absolute z-10 mt-1 w-full bg-white border rounded shadow max-h-48 overflow-auto"
-                        >
-                          <%= for r <- @relacoes do %>
-                            <div
-                              data-id={r.id}
-                              data-label={r.nome}
-                              @click="
-                                selectedId = $el.dataset.id;
-                                selectedLabel = $el.dataset.label;
-                                $refs.hidden.value = selectedId;
-                                open = false
-                              "
-                              class="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                            >
-                              <%= r.nome %>
-                            </div>
-                          <% end %>
-                        </div>
-                      </div>
-                    </div>
-                    <div id="dropdown-objeto" phx-update="ignore">
-                      <div
-                        x-data="{
-                          open: false,
-                          selectedId: null,
-                          selectedLabel: 'Select object'
-                        }"
-                        class="relative"
-                      >
-                        <label class="block text-sm font-medium mb-1">Subject</label>
-
-                        <button
-                          type="button"
-                          @click="open = !open"
-                          class="w-full border rounded px-3 py-2 bg-white text-left"
-                        >
-                          <span x-text="selectedLabel"></span>
-                        </button>
-
-                        <input type="hidden" name="objeto" x-ref="hidden" />
-
-                        <div
-                          x-show="open"
-                          x-cloak
-                          @click.outside="open = false"
-                          class="absolute z-10 mt-1 w-full bg-white border rounded shadow max-h-48 overflow-auto"
-                        >
-                          <%= for c <- @conceitos do %>
-                            <div
-                              data-id={c.id}
-                              data-label={c.nome}
-                              @click="
-                                selectedId = $el.dataset.id;
-                                selectedLabel = $el.dataset.label;
-                                $refs.hidden.value = selectedId;
-                                open = false
-                              "
-                              class="px-3 py-2 hover:bg-gray-100 cursor-pointer"
-                            >
-                              <%= c.nome %>
-                            </div>
-                          <% end %>
-                        </div>
-                      </div>
-                    </div>
-                    <select name="camada" id="camada" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
-                      <%= for camada <- 1..4 do %>
-                        <option value={camada}><%= camada %></option>
-                      <% end %>
-                    </select>
-
-                    <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
-                      Guardar
-                    </button>
-
-                    <button type="button" phx-click="cancel_add" class="text-gray-600">
-                      Cancelar
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <% end %>
             <tbody>
               <%= for triplo <- @triplos do %>
                 <tr class="border-b hover:bg-gray-100 transition">
                   <td class="p-3 font-medium"><%= triplo.subject %></td>
                   <td class="p-3 font-medium"><%= triplo.relation %></td>
                   <td class="p-3 font-medium"><%= triplo.object %></td>
+                  <td class="p-3 font-medium"><%= triplo.layer %></td>
                   <td class="p-3 flex justify-center gap-3">
                     <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
-                    <.link
-                      navigate={"#"}
+                    <button
+                      phx-click="edit_triplo"
+                      phx-value-id={triplo.id}
                       class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
                       style="background-color: #1F9149;"
                     >
-                      <!-- Assegura que o SVG usa a cor de texto -->
                       <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
-                      <span>Edit</span>
-                    </.link>
+                      Edit
+                    </button>
 
                     <!-- Botão Remove -->
                     <button
@@ -325,7 +204,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 </tr>
               <% end %>
             </tbody>
-          </table>~
+          </table>
           <div class="flex justify-between items-center px-4 py-3 bg-white border-t">
             <button
               phx-click="change_page"
@@ -403,6 +282,273 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               Delete
             </button>
           </div>
+        </div>
+      </div>
+    <% end %>
+    <%= if @adding or @editing do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="cancel_add"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            <%= if @editing, do: "Edit Triple", else: "Add Triple" %>
+          </h3>
+
+          <!-- FORM -->
+          <form
+            phx-submit={if @editing, do: "update_triplo", else: "save_triplo"}
+            class="grid grid-cols-4 gap-4 items-end"
+          >
+            <input type="hidden" name="_id" value={@editing && @editing_triple.id} />
+
+            <!-- SUBJECT -->
+            <div id="dropdown-sujeito" phx-update="ignore">
+              <div
+                x-data="{
+                  open: false,
+                  search: '',
+                  selectedId: $el.dataset.selectedId || null,
+                  selectedLabel: $el.dataset.selectedLabel || 'Select subject',
+                  matches(el) {
+                    return el.textContent
+                      .toLowerCase()
+                      .includes(this.search.toLowerCase())
+                  }
+                }"
+                data-selected-id={@editing && @editing_triple.sujeito_id}
+                data-selected-label={@editing && @editing_triple.sujeito.nome}
+                class="relative"
+              >
+                <button
+                  type="button"
+                  @click="open = !open"
+                  class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                >
+                  <span x-text="selectedLabel"></span>
+                </button>
+
+                <input type="hidden" name="sujeito"
+                  value={@editing && @editing_triple.sujeito_id}
+                  x-ref="hidden"
+                  x-bind:value="selectedId" />
+
+                <div
+                  x-show="open"
+                  x-cloak
+                  @click.outside="open = false"
+                  class="absolute z-50 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                >
+                  <input
+                    type="text"
+                    placeholder="Search subject..."
+                    x-model="search"
+                    class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                  />
+                  <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                    <%= for c <- @conceitos do %>
+                      <label
+                        x-show="matches($el)"
+                        class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                      >
+                        <div
+                          data-id={c.id}
+                          data-label={c.nome}
+                          @click="
+                            selectedId = $el.dataset.id;
+                            selectedLabel = $el.dataset.label;
+                            $refs.hidden.value = selectedId;
+                            open = false
+                          "
+                          class="w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                        >
+                          <%= c.nome %>
+                        </div>
+                      </label>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RELATION -->
+            <div id="dropdown-relacao" phx-update="ignore">
+              <div
+                x-data="{
+                  open: false,
+                  search: '',
+                  selectedId: $el.dataset.selectedId || null,
+                  selectedLabel: $el.dataset.selectedLabel || 'Select subject',
+                  matches(el) {
+                    return el.textContent
+                      .toLowerCase()
+                      .includes(this.search.toLowerCase())
+                  }
+                }"
+                data-selected-id={@editing && @editing_triple.relacao_id}
+                data-selected-label={@editing && @editing_triple.relacao.nome}
+                class="relative"
+              >
+                <button
+                  type="button"
+                  @click="open = !open"
+                  class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                >
+                  <span x-text="selectedLabel"></span>
+                </button>
+
+                <input type="hidden" name="relacao"
+                  value={@editing && @editing_triple.relacao_id}
+                  x-ref="hidden"
+                  x-bind:value="selectedId" />
+
+                <div
+                  x-show="open"
+                  x-cloak
+                  @click.outside="open = false"
+                  class="absolute z-50 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                >
+                  <input
+                    type="text"
+                    placeholder="Search relation..."
+                    x-model="search"
+                    class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                  />
+                  <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                    <%= for r <- @relacoes do %>
+                      <label
+                        x-show="matches($el)"
+                        class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                      >
+                        <div
+                          data-id={r.id}
+                          data-label={r.nome}
+                          @click.stop="
+                            selectedId = $el.dataset.id;
+                            selectedLabel = $el.dataset.label;
+                            $refs.hidden.value = selectedId;
+                            open = false
+                          "
+                          class="w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                        >
+                          <%= r.nome %>
+                        </div>
+                      </label>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- OBJECT -->
+            <div id="dropdown-objeto" phx-update="ignore">
+              <div
+                x-data="{
+                  open: false,
+                  search: '',
+                  selectedId: $el.dataset.selectedId || null,
+                  selectedLabel: $el.dataset.selectedLabel || 'Select subject',
+                  matches(el) {
+                    return el.textContent
+                      .toLowerCase()
+                      .includes(this.search.toLowerCase())
+                  }
+                }"
+                data-selected-id={@editing && @editing_triple.objeto_id}
+                data-selected-label={@editing && @editing_triple.objeto.nome}
+                class="relative"
+              >
+                <button
+                  type="button"
+                  @click="open = !open"
+                  class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                >
+                  <span x-text="selectedLabel"></span>
+                </button>
+
+                <input type="hidden" name="objeto"
+                  value={@editing && @editing_triple.objeto_id}
+                  x-ref="hidden"
+                  x-bind:value="selectedId" />
+
+                <div
+                  x-show="open"
+                  x-cloak
+                  @click.outside="open = false"
+                  class="absolute z-50 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                >
+                  <input
+                    type="text"
+                    placeholder="Search Object..."
+                    x-model="search"
+                    class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                  />
+                  <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                    <%= for c <- @conceitos do %>
+                      <label
+                        x-show="matches($el)"
+                        class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                      >
+                        <div
+                          data-id={c.id}
+                          data-label={c.nome}
+                          @click="
+                            selectedId = $el.dataset.id;
+                            selectedLabel = $el.dataset.label;
+                            $refs.hidden.value = selectedId;
+                            open = false
+                          "
+                          class="w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
+                        >
+                          <%= c.nome %>
+                        </div>
+                      </label>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAYER -->
+            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+              <%= for camada <- 1..4 do %>
+                <option value={camada}
+                  selected={@editing && @editing_triple.camada == camada}>
+                  <%= camada %>
+                </option>
+              <% end %>
+            </select>
+
+            <!-- BUTTONS -->
+            <div class="col-span-4 flex justify-end gap-3 mt-4">
+              <button
+                type="button"
+                phx-click="cancel_add"
+                class="px-4 py-2 rounded border"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="px-4 py-2 rounded bg-green-700 text-white"
+              >
+                Save
+              </button>
+            </div>
+
+          </form>
         </div>
       </div>
     <% end %>
