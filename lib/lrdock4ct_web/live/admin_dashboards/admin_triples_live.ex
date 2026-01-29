@@ -21,6 +21,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         total_pages: total_pages,
         adding: false,
         confirm_delete_id: nil,
+        confirm_delete_triple: nil,
         editing: false,
         editing_triple: nil,
         username: "Admin")}
@@ -76,7 +77,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
   end
 
    def handle_event("ask_delete", %{"id" => id}, socket) do
-    {:noreply, assign(socket, confirm_delete_id: id)}
+    triple = Ontology.get_triplo(id)
+    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_triple: triple)}
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
@@ -85,12 +87,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
 
     {:noreply,
     socket
-    |> assign(confirm_delete_id: nil)
+    |> assign(confirm_delete_id: nil, confirm_delete_triple: nil)
     |> reload_page()}
   end
 
   def handle_event("cancel_delete", _, socket) do
-    {:noreply, assign(socket, confirm_delete_id: nil)}
+    {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_triple: nil)}
   end
 
   def handle_event("edit_triplo", %{"id" => id}, socket) do
@@ -259,7 +261,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 Delete Triple?
               </h3>
               <p class="mt-1 text-sm text-gray-500">
-                Are you sure you want to delete this Triple?
+                Are you sure you want to delete the Triple
+                <b><%= @confirm_delete_triple.sujeito.nome %> -> <%= @confirm_delete_triple.relacao.nome %> -> <%= @confirm_delete_triple.objeto.nome %></b>?
                 This action cannot be undone.
               </p>
             </div>
@@ -314,7 +317,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
             <input type="hidden" name="_id" value={@editing && @editing_triple.id} />
 
             <!-- SUBJECT -->
-            <div id="dropdown-sujeito" phx-update="ignore">
+            <div class="flex flex-col gap-1" id="dropdown-sujeito" phx-update="ignore">
+              <label class="text-sm font-medium text-gray-700">
+                Subject
+              </label>
               <div
                 x-data="{
                   open: false,
@@ -383,7 +389,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
             </div>
 
             <!-- RELATION -->
-            <div id="dropdown-relacao" phx-update="ignore">
+            <div class="flex flex-col gap-1" id="dropdown-relacao" phx-update="ignore">
+              <label class="text-sm font-medium text-gray-700">
+                Relation
+              </label>
               <div
                 x-data="{
                   open: false,
@@ -452,7 +461,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
             </div>
 
             <!-- OBJECT -->
-            <div id="dropdown-objeto" phx-update="ignore">
+            <div class="flex flex-col gap-1" id="dropdown-objeto" phx-update="ignore">
+              <label class="text-sm font-medium text-gray-700">
+                Object
+              </label>
               <div
                 x-data="{
                   open: false,
@@ -521,14 +533,19 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
             </div>
 
             <!-- LAYER -->
-            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
-              <%= for camada <- 1..4 do %>
-                <option value={camada}
-                  selected={@editing && @editing_triple.camada == camada}>
-                  <%= camada %>
-                </option>
-              <% end %>
-            </select>
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-700">
+                Layer
+              </label>
+              <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+                <%= for camada <- 1..4 do %>
+                  <option value={camada}
+                    selected={@editing && @editing_triple.camada == camada}>
+                    <%= camada %>
+                  </option>
+                <% end %>
+              </select>
+            </div>
 
             <!-- BUTTONS -->
             <div class="col-span-4 flex justify-end gap-3 mt-4">

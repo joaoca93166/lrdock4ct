@@ -12,6 +12,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
        edited_nome: nil,
        adding: false,
        confirm_delete_id: nil,
+       confirm_delete_name: nil,
        username: "Admin"
      )}
   end
@@ -73,7 +74,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
   end
 
    def handle_event("ask_delete", %{"id" => id}, socket) do
-    {:noreply, assign(socket, confirm_delete_id: id)}
+    disciplina = Enum.find(socket.assigns.disciplinas, &("#{&1.id}" == id))
+    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_name: disciplina.nome)}
   end
 
   def handle_event("delete", %{"id" => id}, socket) do
@@ -82,12 +84,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
 
     {:noreply,
     socket
-    |> assign(confirm_delete_id: nil)
+    |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
     |> assign(:disciplinas, Ontology.list_disciplina())}
   end
 
   def handle_event("cancel_delete", _, socket) do
-    {:noreply, assign(socket, confirm_delete_id: nil)}
+    {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
   end
 
   def render(assigns) do
@@ -144,92 +146,33 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
             <tbody>
               <%= for disciplina <- @disciplinas do %>
                 <!-- Edit Row (outside table, but positioned visually below the row) -->
-                <%= if @editing_id == disciplina.id do %>
-                  <tr class="bg-gray-100">
-                    <td colspan="2" class="p-3">
-                      <form phx-submit="save_edit"
-                            phx-change="update_nome"
-                            class="flex justify-between items-center gap-3">
 
-                        <input type="hidden" name="_id" value={disciplina.id} />
+                <tr class="border-b hover:bg-gray-100 transition">
+                  <!-- Normal row -->
+                  <td class="p-3 font-medium"><%= disciplina.nome %></td>
 
-                        <input
-                          type="text"
-                          name="nome"
-                          value={@edited_nome || disciplina.nome}
-                          class="border rounded px-2 py-1 flex-1"
-                          phx-debounce="300"
-                        />
-
-                        <div class="flex gap-2">
-                          <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
-                            Save
-                          </button>
-
-                          <button type="button" phx-click="cancel_edit" class="text-gray-600">
-                            Cancel
-                          </button>
-                        </div>
-                      </form>
-                    </td>
-                  </tr>
-                <% else %>
-                  <tr class="border-b hover:bg-gray-100 transition">
-                    <!-- Normal row -->
-                    <td class="p-3 font-medium"><%= disciplina.nome %></td>
-
-                    <td class="p-3 flex justify-center gap-3">
-                      <button
-                        phx-click="edit"
-                        phx-value-id={disciplina.id}
-                        class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
-                        style="background-color: #1F9149;"
-                      >
-                        <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
-                        Edit
-                      </button>
-                      <button
-                        phx-click="ask_delete"
-                        phx-value-id={disciplina.id}
-                        class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
-                        style="background-color: rgb(217,45,32)"
-                      >
-                        <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
-                        <span>Remove</span>
-                      </button>
-                    </td>
-                  </tr>
-                <% end %>
-
-              <% end %>
-
-              <!-- Add new row -->
-              <%= if @adding do %>
-                <tr class="bg-gray-100">
-                  <td colspan="2" class="p-3">
-                    <form phx-submit="save_disciplina"
-                          class="flex justify-between items-center gap-3">
-
-                      <input
-                        type="text"
-                        name="nome"
-                        placeholder="Nome da disciplina..."
-                        class="border rounded px-2 py-1 flex-1"
-                        required
-                      />
-
-                      <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
-                        Guardar
-                      </button>
-
-                      <button type="button" phx-click="cancel_add" class="text-gray-600">
-                        Cancelar
-                      </button>
-                    </form>
+                  <td class="p-3 flex justify-center gap-3">
+                    <button
+                      phx-click="edit"
+                      phx-value-id={disciplina.id}
+                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                      style="background-color: #1F9149;"
+                    >
+                      <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
+                      Edit
+                    </button>
+                    <button
+                      phx-click="ask_delete"
+                      phx-value-id={disciplina.id}
+                      class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
+                      style="background-color: rgb(217,45,32)"
+                    >
+                      <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
+                      <span>Remove</span>
+                    </button>
                   </td>
                 </tr>
               <% end %>
-
             </tbody>
           </table>
         </div>
@@ -263,7 +206,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
                 Delete Course?
               </h3>
               <p class="mt-1 text-sm text-gray-500">
-                Are you sure you want to delete this Course?
+                Are you sure you want to delete the Course <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.
               </p>
             </div>
@@ -286,6 +229,64 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
               Delete
             </button>
           </div>
+        </div>
+      </div>
+    <% end %>
+    <%= if @adding or @editing_id do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="cancel_add"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            <%= if @editing_id, do: "Edit Course", else: "Add Course" %>
+          </h3>
+
+          <!-- FORM -->
+          <form
+            phx-submit={if @editing_id, do: "save_edit", else: "save_disciplina"}
+            class="grid grid-cols-1 gap-4 items-end"
+          >
+            <input type="hidden" name="_id" value={@editing_id} />
+
+            <input
+              type="text"
+              name="nome"
+              value={@edited_nome}
+              class="border rounded px-2 py-1 flex-1"
+              phx-debounce="300"
+              placeholder="Course..."
+            />
+
+            <!-- BUTTONS -->
+            <div class="col-span-4 flex justify-end gap-3 mt-4">
+              <button
+                type="button"
+                phx-click={if @editing_id, do: "cancel_edit", else: "cancel_add"}
+                class="px-4 py-2 rounded border"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="px-4 py-2 rounded bg-green-700 text-white"
+              >
+                Save
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     <% end %>

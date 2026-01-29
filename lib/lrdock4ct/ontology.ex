@@ -115,7 +115,7 @@ defmodule Lrdock4ct.Ontology do
 
   #------------------- DISCIPLINAS ------------------------------
   def list_disciplina do
-    Repo.all(from d in Disciplina, order_by: [asc: d.id])
+    Repo.all(from d in Disciplina, order_by: [asc: d.nome])
   end
 
   def get_disciplina(id), do: Repo.get!(Disciplina, id)
@@ -138,7 +138,7 @@ defmodule Lrdock4ct.Ontology do
 
 
   def list_categoria do
-    Repo.all(from c in Categoria, order_by: [asc: c.id])
+    Repo.all(from c in Categoria, order_by: [asc: c.nome])
   end
 
   def get_categoria(id), do: Repo.get!(Categoria, id)
@@ -160,7 +160,7 @@ defmodule Lrdock4ct.Ontology do
   #------------------- Ano Escolar ------------------------------
 
   def list_anoescolar do
-    Repo.all(from a in AnoEscolar, order_by: [asc: a.id])
+    Repo.all(from a in AnoEscolar, order_by: [asc: a.nome])
   end
 
   def get_anoescolar(id), do: Repo.get!(AnoEscolar, id)

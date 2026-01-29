@@ -70,6 +70,92 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 </td>
               </tr>
 
+
+              <tr>
+                <td class="p-2 font-semibold">Category</td>
+                <td class="p-2">
+                  <div id="dropdown-category" phx-update="ignore">
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select Category'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
+
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search Category..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                          <%= for categoria <- @categorias do %>
+                            <label
+                              x-show="matches($el)"
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                name="categories[]"
+                                value={categoria.nome}
+                                @change={"toggle('#{categoria.nome}')"}
+                                class="rounded border-gray-300"
+                              />
+                              <span><%= categoria.nome %></span>
+                            </label>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
               <tr>
                 <td class="p-2 font-semibold">Subjects</td>
                 <td class="p-2">
@@ -324,6 +410,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 </td>
               </tr>
 
+
               <tr>
                 <td class="p-2 font-semibold">Materials</td>
                 <td class="p-2">
@@ -506,6 +593,19 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 </td>
               </tr>
 
+              <tr>
+                <td class="p-2 font-semibold">Duration</td>
+                <td class="p-2">
+                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-4" />
+                </td>
+              </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">Author</td>
+                <td class="p-2">
+                  <textarea type="text" name="author" class="w-full border rounded px-2 py-4" />
+                </td>
+              </tr>
             </tbody>
           </table>
         </form>

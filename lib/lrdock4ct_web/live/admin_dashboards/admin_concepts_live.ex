@@ -18,8 +18,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
        total_pages: total_pages,
        editing_id: nil,
        edited_nome: nil,
+       editing_concept: nil,
        adding: false,
        confirm_delete_id: nil,
+       confirm_delete_name: nil,
        username: "Admin"
      )}
   end
@@ -76,26 +78,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   # Quando clicas "Edit"
   def handle_event("edit", %{"id" => id}, socket) do
     conceito = Enum.find(socket.assigns.conceitos, &("#{&1.id}" == id))
-    {:noreply, assign(socket, editing_id: conceito.id, edited_nome: conceito.nome)}
+    {:noreply, assign(socket, editing_id: conceito.id, edited_nome: conceito.nome, editing_concept: conceito)}
   end
 
   # Quando clicas "Cancel"
   def handle_event("cancel_edit", _, socket) do
-    {:noreply, assign(socket, editing_id: nil, edited_nome: nil)}
+    {:noreply, assign(socket, editing_id: nil, edited_nome: nil, editing_concept: nil)}
   end
 
-  # Quando clicas "Save"
-  def handle_event("save_edit", %{"_id" => id, "nome" => nome}, socket) do
+  def handle_event("save_edit", %{"_id" => id, "nome" => nome, "camada" => camada}, socket) do
     IO.inspect(%{id: id, nome: nome}, label: "🟢 save_edit params")
 
     conceito = Ontology.get_concept(id)
 
-    case Ontology.update_concept(conceito, %{nome: nome}) do
+    case Ontology.update_concept(conceito, %{nome: nome, camada: camada}) do
       {:ok, _} ->
         {:noreply,
          socket
          |> reload_page()
          |> assign(:editing_id, nil)
+         |> assign(:editing_concept, nil)
          |> assign(:edited_nome, nil)
          |> put_flash(:info, "Conceito atualizado com sucesso!")}
 
@@ -105,7 +107,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   end
 
    def handle_event("ask_delete", %{"id" => id}, socket) do
-    {:noreply, assign(socket, confirm_delete_id: id)}
+    conceito = Enum.find(socket.assigns.conceitos, &("#{&1.id}" == id))
+    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_name: conceito.nome)}
   end
 
   # Quando clicas "Delete"
@@ -114,7 +117,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     {:ok, _} = Ontology.delete_concept(conceito)
     {:noreply,
     socket
-    |> assign(confirm_delete_id: nil)
+    |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
     |> reload_page()}
   end
 
@@ -123,7 +126,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   end
 
   def handle_event("cancel_delete", _, socket) do
-    {:noreply, assign(socket, confirm_delete_id: nil)}
+    {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
   end
 
   def render(assigns) do
@@ -167,83 +170,31 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                 <th class="p-3">Actions</th>
               </tr>
             </thead>
-            <%= if @adding do %>
-              <tr class="bg-gray-100">
-                <td colspan="3" class="p-3">
-                  <form phx-submit="save_conceito" class="flex justify-between items-center gap-3">
-                    <input
-                      type="text"
-                      name="nome"
-                      placeholder="Concept..."
-                      class="border rounded px-2 py-1 flex-1"
-                      required
-                    />
-                    <select name="camada" id="camada" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
-                      <%= for camada <- 1..4 do %>
-                        <option value={camada}><%= camada %></option>
-                      <% end %>
-                    </select>
-
-                    <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
-                      Guardar
-                    </button>
-
-                    <button type="button" phx-click="cancel_add" class="text-gray-600">
-                      Cancelar
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            <% end %>
             <tbody>
               <%= for conceito <- @conceitos do %>
                 <tr class="border-b hover:bg-gray-100 transition">
-                  <%= if @editing_id == conceito.id do %>
-                    <td colspan="2" class="p-3">
-                      <form phx-submit="save_edit" phx-change="update_nome" class="flex justify-between items-center gap-3">
-                        <input type="hidden" name="_id" value={conceito.id} />
-                        <input
-                          type="text"
-                          name="nome"
-                          value={@edited_nome || conceito.nome}
-                          class="border rounded px-2 py-1 flex-1"
-                          phx-debounce="300"
-                        />
-                        <div class="p-3 font-medium"><%= conceito.camada %></div>
-                        <div class="flex gap-2">
-                          <button type="submit" class="bg-green-700 hover:bg-green-800 text-white px-3 py-1 rounded">
-                            Save
-                          </button>
-                          <button type="button" phx-click="cancel_edit" class="text-gray-600">
-                            Cancel
-                          </button>
-                        </div>
-                      </form>
-                    </td>
-                  <% else %>
-                    <td class="p-3 font-medium"><%= conceito.nome %></td>
-                    <td class="p-3 font-medium"><%= conceito.camada %></td>
-                    <td class="p-3 flex gap-3">
-                      <button
-                        phx-click="edit"
-                        phx-value-id={conceito.id}
-                        class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
-                        style="background-color: #1F9149;"
-                      >
-                        <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
-                        Edit
-                      </button>
-                      <button
-                        phx-click="ask_delete"
-                        phx-value-id={conceito.id}
-                        class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
-                        style="background-color: rgb(217,45,32)"
-                      >
-                        <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
-                        <span>Remove</span>
-                      </button>
-                    </td>
-                  <% end %>
+                  <td class="p-3 font-medium"><%= conceito.nome %></td>
+                  <td class="p-3 font-medium"><%= conceito.camada %></td>
+                  <td class="p-3 flex gap-3">
+                    <button
+                      phx-click="edit"
+                      phx-value-id={conceito.id}
+                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                      style="background-color: #1F9149;"
+                    >
+                      <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
+                      Edit
+                    </button>
+                    <button
+                      phx-click="ask_delete"
+                      phx-value-id={conceito.id}
+                      class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
+                      style="background-color: rgb(217,45,32)"
+                    >
+                      <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
+                      <span>Remove</span>
+                    </button>
+                  </td>
                 </tr>
               <% end %>
             </tbody>
@@ -302,7 +253,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                 Delete Concept?
               </h3>
               <p class="mt-1 text-sm text-gray-500">
-                Are you sure you want to delete this Concept?
+                Are you sure you want to delete the Concept <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.
               </p>
             </div>
@@ -325,6 +276,74 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               Delete
             </button>
           </div>
+        </div>
+      </div>
+    <% end %>
+    <%= if @adding or @editing_id do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="cancel_add"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            <%= if @editing_id, do: "Edit Concept", else: "Add Concept" %>
+          </h3>
+
+          <!-- FORM -->
+          <form
+            phx-submit={if @editing_id, do: "save_edit", else: "save_conceito"}
+            class="grid grid-cols-2 gap-4 items-end"
+          >
+            <input type="hidden" name="_id" value={@editing_id} />
+
+            <input
+              type="text"
+              name="nome"
+              value={@edited_nome}
+              class="border rounded px-2 py-1 flex-1"
+              phx-debounce="300"
+              placeholder="Concept..."
+            />
+
+            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+              <%= for camada <- 1..4 do %>
+                <option value={camada}
+                  selected={@editing_id && @editing_concept.camada == camada}>
+                  <%= camada %>
+                </option>
+              <% end %>
+            </select>
+
+            <!-- BUTTONS -->
+            <div class="col-span-4 flex justify-end gap-3 mt-4">
+              <button
+                type="button"
+                phx-click={if @editing_id, do: "cancel_edit", else: "cancel_add"}
+                class="px-4 py-2 rounded border"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="px-4 py-2 rounded bg-green-700 text-white"
+              >
+                Save
+              </button>
+            </div>
+
+          </form>
         </div>
       </div>
     <% end %>
