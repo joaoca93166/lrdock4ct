@@ -59,6 +59,7 @@ defmodule Lrdock4ctWeb.Router do
     get "/", HomePageController, :index
     live "/resources", PublicResourcesLive
     live "/resources/new", PublicResourcesLiveForm
+    live "/resources/:id", LearningResourceLive
   end
 
   scope "/admin", Lrdock4ctWeb do

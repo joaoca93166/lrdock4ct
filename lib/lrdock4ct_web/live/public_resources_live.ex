@@ -1,14 +1,15 @@
 defmodule Lrdock4ctWeb.PublicResourcesLive do
   use Lrdock4ctWeb, :live_view
-  #alias Lrdock4ct.Resources
+  alias Lrdock4ct.Ontology
 
-  IO.inspect(__MODULE__, label: "LiveView carregado:")
   def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
+    recursos = Ontology.list_recurso()
 
     {:ok,
      socket
      |> assign(:admin_name, admin_name)
+     |> assign(:recursos, recursos)
      |> assign(:page_title, "Learning Resources")}
   end
 
@@ -51,17 +52,44 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
           <thead>
             <tr>
               <th class="p-3">Title</th>
-              <th class="p-3">Categories</th>
-              <th class="p-3">Language</th>
+              <th class="p-3">Category</th>
+              <th class="p-3">Subjects</th>
               <th class="p-3">Scholar Years</th>
               <th class="p-3">View Details</th>
             </tr>
           </thead>
+          <tbody>
+              <%= for recurso <- @recursos do %>
+                <tr class="border-b hover:bg-gray-100 transition">
+                  <td class="p-3 font-medium"><%= recurso.title %></td>
+                  <td class="p-3 font-medium"><%= recurso.category.nome %></td>
+                  <td class="p-3 font-medium">
+                    <%= for subject <- recurso.subjects do %>
+                      <span><%= subject.nome %></span><%= unless subject == List.last(recurso.subjects), do: ", " %>
+                    <% end %>
+                  </td>
+                  <td class="p-3 font-medium">
+                    <%= for year <- recurso.years do %>
+                      <span><%= year.nome %></span><%= unless year == List.last(recurso.years), do: ", " %>
+                    <% end %>
+                  </td>
+                  <td class="p-3 flex justify-center gap-3">
+                    <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
+                    <.link
+                      navigate={~p"/resources/#{recurso.id}"}
+                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                      style="background-color: #1F9149;"
+                    >
+                      <Heroicons.plus_circle mini class="w-4 h-4 mr-1 text-white" />
+                      More Info
+                    </.link>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
         </table>
       </div>
     </div>
     """
   end
 end
-
-#{:ok, assign(socket, resources: resources, page_title: "Learning Resources")}

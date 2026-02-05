@@ -8,6 +8,7 @@ defmodule Lrdock4ct.Ontology do
   alias Lrdock4ct.Ontology.Disciplina
   alias Lrdock4ct.Ontology.Categoria
   alias Lrdock4ct.Ontology.AnoEscolar
+  alias Lrdock4ct.Ontology.Recurso
 
   #------------------- CONCEITOS ------------------------------
   def list_concepts do
@@ -244,4 +245,32 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.update()
   end
 
+
+#------------------- Recursos ------------------------------
+
+  def create_recurso(attrs) do
+    %Recurso{}
+    |> Recurso.changeset(attrs)
+    |> Repo.insert()
+  end
+
+  def get_recurso(id), do: Repo.get!(Recurso, id)
+
+  def get_recurso!(id) do
+    Repo.get!(Recurso, id)
+    |> Repo.preload([
+      :category,
+      :years,
+      :subjects,
+      :languages,
+      :concepts,
+      :guidelines
+    ])
+  end
+
+  def list_recurso do
+    Repo.all(Recurso) |> Repo.preload([:category, :years, :subjects])
+  end
+
+  def delete_recurso(%Recurso{} = recurso), do: Repo.delete(recurso)
 end

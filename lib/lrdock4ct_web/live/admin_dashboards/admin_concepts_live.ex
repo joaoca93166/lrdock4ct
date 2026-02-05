@@ -158,7 +158,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               </button>
               <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Relation</span>
+                <span>Add Concept</span>
               </button>
             </div>
           </div>

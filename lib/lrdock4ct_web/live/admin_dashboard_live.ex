@@ -1,6 +1,6 @@
 defmodule Lrdock4ctWeb.AdminDashboardLive do
   use Lrdock4ctWeb, :live_view
-
+  alias Lrdock4ct.Ontology
 
   def mount(%{"admin_name" => name}, _session, socket) do
     {:ok, assign(socket, username: name)}
@@ -8,7 +8,34 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
 
   # Fallback se não for passado
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, username: "Admin")}
+    recursos = Ontology.list_recurso()
+
+    {:ok,
+      assign(socket,
+        username: "Admin",
+        recursos: recursos,
+        confirm_delete_id: nil,
+        confirm_delete_resource: nil)}
+  end
+
+
+  def handle_event("ask_delete", %{"id" => id}, socket) do
+    recurso = Ontology.get_recurso(id)
+    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_resource: recurso)}
+  end
+
+  def handle_event("delete", %{"id" => id}, socket) do
+    recurso = Ontology.get_recurso(id)
+    {:ok, _} = Ontology.delete_recurso(recurso)
+
+    {:noreply,
+    socket
+    |> assign(confirm_delete_id: nil, confirm_delete_resource: nil)
+    |> assign(:recursos, Ontology.list_recurso())}
+  end
+
+  def handle_event("cancel_delete", _, socket) do
+    {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_resource: nil)}
   end
 
   def render(assigns) do
@@ -48,15 +75,104 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
             <thead style="background-color: #dbe1f5;">
               <tr>
                 <th class="p-3">Title</th>
-                <th class="p-3">Categories</th>
+                <th class="p-3">Category</th>
                 <th class="p-3">Scholar Years</th>
-                <th class="p-3">Actions</th>
+                <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
+            <tbody>
+              <%= for recurso <- @recursos do %>
+                <tr class="border-b hover:bg-gray-100 transition">
+                  <td class="p-3 font-medium"><%= recurso.title %></td>
+                  <td class="p-3 font-medium"><%= recurso.category.nome %></td>
+                  <td class="p-3 font-medium">
+                    <%= for year <- recurso.years do %>
+                      <span><%= year.nome %></span><%= unless year == List.last(recurso.years), do: ", " %>
+                    <% end %>
+                  </td>
+                  <td class="p-3 flex justify-center gap-3">
+                    <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
+                    <button
+                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                      style="background-color: #1F9149;"
+                    >
+                      <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
+                      Edit
+                    </button>
+
+                    <!-- Botão Remove -->
+                    <button
+                      phx-click="ask_delete"
+                      phx-value-id={recurso.id}
+                      class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
+                      style="background-color: rgb(217,45,32)"
+                    >
+                      <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
+                      <span>Remove</span>
+                    </button>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
           </table>
         </div>
       </main>
     </div>
+    <%= if @confirm_delete_id do %>
+      <div class="fixed inset-0 z-50 bg-black/50"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close (X) -->
+          <button
+            phx-click="cancel_delete"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class="flex items-center justify-center w-12 h-12 rounded-full bg-red-100">
+              <Heroicons.trash class="w-6 h-6 text-red-600" />
+            </div>
+
+            <!-- Text -->
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                Delete Learniing Resource?
+              </h3>
+              <p class="mt-1 text-sm text-gray-500">
+                Are you sure you want to delete the Learning Resource
+                <b><%= @confirm_delete_resource.title %></b>?
+                This action cannot be undone.
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-6 flex justify-end gap-3">
+            <button
+              phx-click="cancel_delete"
+              class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
+            >
+              Cancel
+            </button>
+
+            <button
+              phx-click="delete"
+              phx-value-id={@confirm_delete_id}
+              class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
     """
   end
 end

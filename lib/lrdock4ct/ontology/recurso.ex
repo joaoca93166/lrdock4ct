@@ -2,29 +2,99 @@ defmodule Lrdock4ct.Ontology.Recurso do
 
   use Ecto.Schema
   import Ecto.Changeset
+  import Ecto.Query
+  alias Lrdock4ct.Repo
 
-  schema "recursos" do
+  schema "resources" do
     field :title, :string
-    field :l_objective, :string
+    field :objective, :string
     field :description, :string
-    #field :type, :enum
-    #field :category, :enum
-    field :material, :string
-    field :usage_rules, :string
-    field :evaluation, :string
-    field :age, :string
-    field :duration, :string
-    #has_many :subjects, Lrdock4ct.Ontology.Disciplina
-    #has_many :language, Lrdock4ct.Ontology.Linguagem
+    field :type, :string
+    field :materials, :string
     field :requirements, :string
+    field :usage_rules, :string
+    field :evaluation_method, :string
+    field :min_age, :integer
+    field :max_age, :integer
+    field :duration, :string
     field :author, :string
+    field :link, :string
+    field :file_path, :string
+
+    belongs_to :category, Lrdock4ct.Ontology.Categoria
+
+    many_to_many :subjects, Lrdock4ct.Ontology.Disciplina,
+      join_through: "resources_subjects",
+      join_keys: [resource_id: :id, subject_id: :id]
+    many_to_many :languages, Lrdock4ct.Ontology.Linguagem,
+      join_through: "resources_languages",
+      join_keys: [resource_id: :id, language_id: :id]
+    many_to_many :years, Lrdock4ct.Ontology.AnoEscolar,
+      join_through: "resources_years",
+      join_keys: [resource_id: :id, year_id: :id]
+    many_to_many :concepts, Lrdock4ct.Ontology.Conceito,
+      join_through: "resources_concepts",
+      join_keys: [resource_id: :id, concept_id: :id]
+    many_to_many :guidelines, Lrdock4ct.Ontology.Conceito,
+      join_through: "resources_guidelines",
+      join_keys: [resource_id: :id, guideline_id: :id]
+
     timestamps()
   end
 
+  defp put_assoc_from_ids(changeset, _assoc, nil), do: changeset
+  defp put_assoc_from_ids(changeset, _assoc, []), do: changeset
+
+  defp put_assoc_from_ids(changeset, assoc, ids) do
+    schema = assoc_schema(assoc)
+
+    ids =
+      ids
+      |> Enum.map(fn
+        id when is_binary(id) -> String.to_integer(id)
+        id when is_integer(id) -> id
+      end)
+
+    records =
+      Repo.all(
+        from r in schema,
+        where: r.id in ^ids
+      )
+
+    Ecto.Changeset.put_assoc(changeset, assoc, records)
+  end
+
+  defp assoc_schema(:subjects), do: Lrdock4ct.Ontology.Disciplina
+  defp assoc_schema(:languages), do: Lrdock4ct.Ontology.Linguagem
+  defp assoc_schema(:years), do: Lrdock4ct.Ontology.AnoEscolar
+  defp assoc_schema(:concepts), do: Lrdock4ct.Ontology.Conceito
+  defp assoc_schema(:guidelines), do: Lrdock4ct.Ontology.Conceito
+
   @doc false
-  def changeset(linguagem, attrs) do
-    linguagem
-    |> cast(attrs, [:nome])
-    |> validate_required([:nome])
+  def changeset(recurso, attrs) do
+    recurso
+    |> cast(attrs, [
+      :title,
+      :objective,
+      :description,
+      :type,
+      :materials,
+      :requirements,
+      :usage_rules,
+      :evaluation_method,
+      :duration,
+      :author,
+      :min_age,
+      :max_age,
+      :link,
+      :file_path,
+      :category_id
+    ])
+    |> put_assoc_from_ids(:subjects, attrs["subjects"])
+    |> put_assoc_from_ids(:languages, attrs["languages"])
+    |> put_assoc_from_ids(:years, attrs["years"])
+    |> put_assoc_from_ids(:concepts, attrs["concepts"])
+    |> put_assoc_from_ids(:guidelines, attrs["guidelines"])
+    |> validate_required([:title, :category_id])
   end
 end

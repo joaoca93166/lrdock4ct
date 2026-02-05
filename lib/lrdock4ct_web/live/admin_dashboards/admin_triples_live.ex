@@ -76,7 +76,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     end
   end
 
-   def handle_event("ask_delete", %{"id" => id}, socket) do
+  def handle_event("ask_delete", %{"id" => id}, socket) do
     triple = Ontology.get_triplo(id)
     {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_triple: triple)}
   end

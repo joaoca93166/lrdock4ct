@@ -21,6 +21,54 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
      |> assign(:page_title, "New Learning Resource")}
   end
 
+
+  def handle_event("save", params, socket) do
+    # Converte strings de inteiros
+    params =
+      params
+      |> convert_to_integer("min_age")
+      |> convert_to_integer("max_age")
+      |> convert_to_integer("category_id")
+
+    # Converte listas de strings em listas de inteiros
+    params =
+      convert_id_lists(params, ["concepts", "subjects", "languages", "years", "guidelines"])
+
+    case Lrdock4ct.Ontology.create_recurso(params) do
+      {:ok, _recurso} ->
+        {:noreply,
+        socket
+        |> put_flash(:info, "Resource created successfully")
+        |> push_navigate(to: "/resources")}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+
+        {:noreply,
+        socket
+        |> put_flash(:error, "Error creating resource")
+        |> assign(:changeset, changeset)}
+    end
+  end
+  # Função auxiliar para converter strings para inteiros
+  defp convert_to_integer(params, key) do
+    case Map.get(params, key) do
+      nil -> params
+      "" -> Map.put(params, key, nil)
+      value -> Map.put(params, key, String.to_integer(value))
+    end
+  end
+
+  # Função auxiliar para converter listas de strings para listas de inteiros
+  defp convert_id_lists(params, keys) do
+    Enum.reduce(keys, params, fn key, acc ->
+      case Map.get(acc, key) do
+        nil -> Map.put(acc, key, [])  # Se não houver seleção, retorna lista vazia
+        list when is_list(list) -> Map.put(acc, key, Enum.map(list, &String.to_integer/1))
+        value -> Map.put(acc, key, [String.to_integer(value)])
+      end
+    end)
+  end
+
   def render(assigns) do
     ~H"""
     <style>
@@ -53,7 +101,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
         </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <form class="bg-[#f4f5fb]">
+        <form phx-submit="save" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
@@ -64,12 +112,18 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               </tr>
 
               <tr>
-                <td class="p-2 font-semibold">Description</td>
+                <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
-                  <textarea type="text" name="Description" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
 
+              <tr>
+                <td class="p-2 font-semibold">Description</td>
+                <td class="p-2">
+                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" />
+                </td>
+              </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Category</td>
@@ -79,18 +133,13 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                       x-data="{
                         open: false,
                         search: '',
-                        selected: [],
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
+                        selected: null,
+                        select(value) {
+                          this.selected = value
+                          this.open = false
                         },
                         label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select Category'
+                          return this.selected || 'Select Category'
                         },
                         matches(el) {
                           return el.textContent
@@ -140,11 +189,11 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                               class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
                             >
                               <input
-                                type="checkbox"
-                                name="categories[]"
-                                value={categoria.nome}
-                                @change={"toggle('#{categoria.nome}')"}
-                                class="rounded border-gray-300"
+                                type="radio"
+                                name="category_id"
+                                value={categoria.id}
+                                @change={"select('#{categoria.nome}')"}
+                                class="border-gray-300"
                               />
                               <span><%= categoria.nome %></span>
                             </label>
@@ -153,6 +202,52 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                       </div>
                     </div>
                   </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">Type</td>
+                <td class="p-2">
+                  <div id="dropdown-type" x-data="{ open: false, selected: '' }" phx-update="ignore" class="relative inline-block text-left">
+                    <!-- Botão -->
+                    <button @click="open = !open"
+                            type="button"
+                            class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                      <span x-text="selected || 'Select Type'"></span>
+                      <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                      </svg>
+                    </button>
+
+                    <!-- Dropdown -->
+                    <div x-show="open"
+                        x-cloak
+                        @click.outside="open = false"
+                        x-transition
+                        class="mt-2 w-48 bg-white border rounded border-black shadow z-10">
+                      <div class="p-2 space-y-2 text-sm">
+                        <label class="flex items-center space-x-2">
+                          <input type="radio" name="type" value="Plugged" @change="selected = 'Plugged'; open = false" />
+                          <span>Plugged</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                          <input type="radio" name="type" value="Unplugged" @change="selected = 'Unplugged'; open = false" />
+                          <span>Unplugged</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                          <input type="radio" name="type" value="Both" @change="selected = 'Both'; open = false" />
+                          <span>Both</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">Materials</td>
+                <td class="p-2">
+                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
 
@@ -227,7 +322,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                               <input
                                 type="checkbox"
                                 name="subjects[]"
-                                value={disciplina.nome}
+                                value={disciplina.id}
                                 @change={"toggle('#{disciplina.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -311,7 +406,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                               <input
                                 type="checkbox"
                                 name="languages[]"
-                                value={linguagem.nome}
+                                value={linguagem.id}
                                 @change={"toggle('#{linguagem.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -396,7 +491,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                               <input
                                 type="checkbox"
                                 name="years[]"
-                                value={ano.nome}
+                                value={ano.id}
                                 @change={"toggle('#{ano.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -411,12 +506,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               </tr>
 
 
-              <tr>
-                <td class="p-2 font-semibold">Materials</td>
-                <td class="p-2">
-                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1" />
-                </td>
-              </tr>
+
 
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
@@ -426,62 +516,16 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               </tr>
 
               <tr>
-                <td class="p-2 font-semibold">Learning Objective</td>
-                <td class="p-2">
-                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1" />
-                </td>
-              </tr>
-
-              <tr>
-                <td class="p-2 font-semibold">Type</td>
-                <td class="p-2">
-                  <div id="dropdown-type" x-data="{ open: false, selected: '' }" phx-update="ignore" class="relative inline-block text-left">
-                    <!-- Botão -->
-                    <button @click="open = !open"
-                            type="button"
-                            class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
-                      <span x-text="selected || 'Select Type'"></span>
-                      <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                      </svg>
-                    </button>
-
-                    <!-- Dropdown -->
-                    <div x-show="open"
-                        x-cloak
-                        @click.outside="open = false"
-                        x-transition
-                        class="mt-2 w-48 bg-white border rounded border-black shadow z-10">
-                      <form class="p-2 space-y-2 text-sm">
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="Type" value="Plugged" @change="selected = 'Plugged'; open = false" />
-                          <span>Plugged</span>
-                        </label>
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="Type" value="Unplugged" @change="selected = 'Unplugged'; open = false" />
-                          <span>Unplugged</span>
-                        </label>
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="Type" value="Both" @change="selected = 'Both'; open = false" />
-                          <span>Both</span>
-                        </label>
-                      </form>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-
-              <tr>
                 <td class="p-2 font-semibold">Usage Rules</td>
                 <td class="p-2">
-                  <textarea type="text" name="usage rules" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4" />
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Evaluation Method</td>
                 <td class="p-2">
-                  <textarea type="text" name="evaluation method" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4" />
                 </td>
               </tr>
               <tr>
@@ -499,7 +543,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                     <div class="flex items-center gap-2">
                       <label for="max_age" class="text-sm font-medium">Máxima</label>
                       <select name="max_age" id="max_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
-                        <option value="nao_aplicável">None</option>
+                        <option value="">None</option>
                         <%= for age <- 3..30 do %>
                           <option value={age}><%= age %></option>
                         <% end %>
@@ -578,8 +622,8 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             >
                               <input
                                 type="checkbox"
-                                name="conceitos[]"
-                                value={conceito.nome}
+                                name="concepts[]"
+                                value={conceito.id}
                                 @change={"toggle('#{conceito.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -596,16 +640,123 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Duration</td>
                 <td class="p-2">
-                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" />
+                </td>
+              </tr>
+
+
+              <tr>
+                <td class="p-2 font-semibold">Neuroeducation Guidelines</td>
+                <td class="p-2">
+                  <div id="dropdown-guidelines" phx-update="ignore">
+                    <div
+                      x-data="{
+                        open: false,
+                        search: '',
+                        selected: [],
+                        toggle(value) {
+                          if (this.selected.includes(value)) {
+                            this.selected = this.selected.filter(v => v !== value)
+                          } else {
+                            this.selected.push(value)
+                          }
+                        },
+                        label() {
+                          return this.selected.length
+                            ? this.selected.join(', ')
+                            : 'Select Guidelines'
+                        },
+                        matches(el) {
+                          return el.textContent
+                            .toLowerCase()
+                            .includes(this.search.toLowerCase())
+                        }
+                      }"
+                      class="relative w-72"
+                    >
+                      <!-- INPUT PRINCIPAL -->
+                      <input
+                        type="text"
+                        readonly
+                        @click="open = true"
+                        x-bind:value="label()"
+                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      />
+
+                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
+                      <div
+                        x-show="open"
+                        x-cloak
+                        @click="open = false"
+                        class="fixed inset-0 z-0"
+                      ></div>
+
+                      <!-- DROPDOWN -->
+                      <div
+                        x-show="open"
+                        @click.outside="open = false"
+                        x-cloak
+                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
+                      >
+                        <!-- PESQUISA -->
+                        <input
+                          type="text"
+                          placeholder="Search guidelines..."
+                          x-model="search"
+                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
+                        />
+
+                        <!-- LISTA -->
+                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
+                          <%= for conceito <- @conceitos do %>
+                            <%= if conceito.camada == 4 do %>
+                              <label
+                                x-show="matches($el)"
+                                class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  name="guidelines[]"
+                                  value={conceito.id}
+                                  @change={"toggle('#{conceito.nome}')"}
+                                  class="rounded border-gray-300"
+                                />
+                                <span><%= conceito.nome %></span>
+                              </label>
+                            <% end %>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Author</td>
                 <td class="p-2">
-                  <textarea type="text" name="author" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">Link</td>
+                <td class="p-2">
+                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td colspan="2" class="p-4 text-center">
+                  <button
+                    type="submit"
+                    class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded shadow transition"
+                  >
+                    Create Resource
+                  </button>
+                </td>
+              </tr>
+
             </tbody>
           </table>
         </form>
