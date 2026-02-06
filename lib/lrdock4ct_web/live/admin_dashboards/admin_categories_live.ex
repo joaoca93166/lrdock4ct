@@ -13,6 +13,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCategoriesLive do
        adding: false,
        confirm_delete_id: nil,
        confirm_delete_name: nil,
+       show_search: false,
+       search_query: nil,
        username: "Admin"
      )}
   end

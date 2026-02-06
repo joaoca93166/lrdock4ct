@@ -22,6 +22,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
        adding: false,
        confirm_delete_id: nil,
        confirm_delete_name: nil,
+       layer_filter: nil,
+       show_search: false,
+       search_query: nil,
        username: "Admin"
      )}
   end
@@ -31,7 +34,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     {conceitos, total_pages} =
       Ontology.list_conceito_paginated(
         socket.assigns.page,
-        socket.assigns.per_page
+        socket.assigns.per_page,
+        socket.assigns.layer_filter,
+        socket.assigns.search_query
       )
 
     assign(socket, conceitos: conceitos, total_pages: total_pages)
@@ -51,6 +56,25 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     )}
   end
 
+  def handle_event("filter", %{"layer" => ""}, socket) do
+    socket =
+      socket
+      |> assign(layer_filter: nil, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
+
+  def handle_event("filter", %{"layer" => layer}, socket) do
+    layer = String.to_integer(layer)
+
+    socket =
+      socket
+      |> assign(layer_filter: layer, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
 
   def handle_event("show_add", _, socket) do
     {:noreply, assign(socket, :adding, true)}
@@ -129,6 +153,17 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
   end
 
+  def handle_event("toggle_search", _params, socket) do
+    {:noreply, assign(socket, show_search: !socket.assigns.show_search)}
+  end
+
+  def handle_event("search", %{"query" => query}, socket) do
+    {:noreply,
+    socket
+    |> assign(search_query: query, page: 1)
+    |> reload_page()}
+  end
+
   def render(assigns) do
     ~H"""
     <div class="flex h-screen">
@@ -152,15 +187,71 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
             <!-- Título -->
             <h2 class="text-lg font-semibold">Concepts</h2>
             <div class="flex items-center space-x-6">
-              <button class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition">
-                <Heroicons.bars_3 mini class="w-5 h-5" />
-                <span>Filter</span>
+              <button
+                phx-click="toggle_search"
+                class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition"
+              >
+                <Heroicons.magnifying_glass mini class="w-5 h-5" />
+                <span>Search</span>
               </button>
               <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
                 <span>Add Concept</span>
               </button>
             </div>
+          </div>
+          <%= if @show_search do %>
+            <div class="px-6 py-3 bg-white border-b">
+              <form phx-submit="search" class="flex gap-3">
+                <input
+                  type="text"
+                  name="query"
+                  value={@search_query || ""}
+                  placeholder="Search concept by name..."
+                  class="flex-1 border rounded px-3 py-2"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded text-white"
+                  style="background-color: #657094;"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+          <% end %>
+          <div class="flex w-full gap-2 px-4 py-3 bg-white border-b">
+            <button
+              phx-click="filter"
+              phx-value-layer=""
+              class={
+                "flex-1 py-2 rounded font-medium transition " <>
+                if @layer_filter == nil,
+                  do: "bg-blue-600 text-white",
+                  else: "bg-gray-200 hover:bg-gray-300"
+              }
+              style={if @layer_filter == nil,
+                  do: "background-color: #657094;"}
+            >
+              All
+            </button>
+
+            <%= for camada <- 1..4 do %>
+              <button
+                phx-click="filter"
+                phx-value-layer={camada}
+                class={
+                  "flex-1 py-2 rounded font-medium transition " <>
+                  if @layer_filter == camada,
+                    do: "bg-blue-600 text-white",
+                    else: "bg-gray-200 hover:bg-gray-300"
+                }
+                style={if @layer_filter == camada,
+                  do: "background-color: #657094;"}
+              >
+                Layer <%= camada %>
+              </button>
+            <% end %>
           </div>
           <table class="w-full  bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">
@@ -209,9 +300,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               Anterior
             </button>
 
-            <span class="text-sm text-gray-600">
-              Página <%= @page %> de <%= @total_pages %>
-            </span>
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <span>Página <%= @page %> de <%= @total_pages %></span>
+
+              <form phx-submit="change_page" class="flex items-center gap-2">
+                <input
+                  type="number"
+                  name="page"
+                  min="1"
+                  max={@total_pages}
+                  value={@page}
+                  class="w-20 border rounded px-2 py-1 text-sm"
+                />
+                <button
+                  type="submit"
+                  class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  Go
+                </button>
+              </form>
+            </div>
 
             <button
               phx-click="change_page"

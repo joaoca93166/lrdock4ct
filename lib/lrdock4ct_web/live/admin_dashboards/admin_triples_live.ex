@@ -24,6 +24,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         confirm_delete_triple: nil,
         editing: false,
         editing_triple: nil,
+        layer_filter: nil,
+        show_search: false,
+        search_query: nil,
         username: "Admin")}
   end
 
@@ -31,7 +34,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     {triplos, total_pages} =
       Ontology.list_triplo_paginated(
         socket.assigns.page,
-        socket.assigns.per_page
+        socket.assigns.per_page,
+        socket.assigns.layer_filter
       )
 
     assign(socket, triplos: triplos, total_pages: total_pages)
@@ -51,6 +55,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     )}
   end
 
+
+  def handle_event("filter", %{"layer" => ""}, socket) do
+    socket =
+      socket
+      |> assign(layer_filter: nil, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
+
+  def handle_event("filter", %{"layer" => layer}, socket) do
+    layer = String.to_integer(layer)
+
+    socket =
+      socket
+      |> assign(layer_filter: layer, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
 
   def handle_event("show_add", _, socket) do
     {:noreply, assign(socket, :adding, true)}
@@ -162,6 +186,39 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 <span>Add Triple</span>
               </button>
             </div>
+          </div>
+          <div class="flex w-full gap-2 px-4 py-3 bg-white border-b">
+            <button
+              phx-click="filter"
+              phx-value-layer=""
+              class={
+                "flex-1 py-2 rounded font-medium transition " <>
+                if @layer_filter == nil,
+                  do: "bg-blue-600 text-white",
+                  else: "bg-gray-200 hover:bg-gray-300"
+              }
+              style={if @layer_filter == nil,
+                  do: "background-color: #657094;"}
+            >
+              All
+            </button>
+
+            <%= for camada <- 1..4 do %>
+              <button
+                phx-click="filter"
+                phx-value-layer={camada}
+                class={
+                  "flex-1 py-2 rounded font-medium transition " <>
+                  if @layer_filter == camada,
+                    do: "bg-blue-600 text-white",
+                    else: "bg-gray-200 hover:bg-gray-300"
+                }
+                style={if @layer_filter == camada,
+                  do: "background-color: #657094;"}
+              >
+                Layer <%= camada %>
+              </button>
+            <% end %>
           </div>
           <table class="w-full  bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">

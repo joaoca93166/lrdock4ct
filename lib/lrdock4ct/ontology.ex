@@ -32,23 +32,52 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
-  def list_conceito_paginated(page \\ 1, per_page \\ 10) do
+  def list_conceito_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil, search \\ nil) do
     import Ecto.Query
 
+    base_query =
+      from c in Conceito
+
+    base_query =
+      if layer_filter do
+        from c in base_query,
+          where: c.camada == ^layer_filter
+      else
+        base_query
+      end
+
+    base_query =
+      if search && search != "" do
+        from c in base_query,
+          where: ilike(c.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
     query =
-      from c in Conceito,
+      from c in base_query,
         order_by: c.nome,
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 
+
     conceitos = Repo.all(query)
 
     total =
-      Repo.one(from c in Conceito, select: count(c.id))
+      Repo.one(
+        from c in base_query,
+          select: count(c.id)
+      )
 
     total_pages = ceil(total / per_page)
 
     {conceitos, total_pages}
+  end
+
+
+  def list_concepts_by_layer(layer) do
+    from(c in Conceito, where: c.camada == ^layer)
+    |> Repo.all()
   end
 
   #------------------- RELACOES ---------------------------------
@@ -73,19 +102,42 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
-  def list_relacao_paginated(page \\ 1, per_page \\ 10) do
+  def list_relacao_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil, search \\ nil) do
     import Ecto.Query
 
+    base_query =
+      from r in Relacao
+
+    base_query =
+      if layer_filter do
+        from r in base_query,
+          where: r.camada == ^layer_filter
+      else
+        base_query
+      end
+
+    base_query =
+      if search && search != "" do
+        from r in base_query,
+          where: ilike(r.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
     query =
-      from r in Relacao,
+      from r in base_query,
         order_by: r.nome,
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 
+
     relacoes = Repo.all(query)
 
     total =
-      Repo.one(from r in Relacao, select: count(r.id))
+      Repo.one(
+        from r in base_query,
+          select: count(r.id)
+      )
 
     total_pages = ceil(total / per_page)
 
@@ -204,10 +256,10 @@ defmodule Lrdock4ct.Ontology do
 
   def delete_triplo(%Triplo{} = triplo), do: Repo.delete(triplo)
 
-  def list_triplo_paginated(page \\ 1, per_page \\ 10) do
+  def list_triplo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil) do
     import Ecto.Query
 
-    query =
+    base_query =
       from t in Triplo,
         join: s in assoc(t, :sujeito),
         join: r in assoc(t, :relacao),
@@ -219,14 +271,27 @@ defmodule Lrdock4ct.Ontology do
           object: o.nome,
           layer: t.camada
         },
-        order_by: s.nome,
-        limit: ^per_page,
-        offset: ^((page - 1) * per_page)
+        order_by: s.nome
 
+    query =
+      if layer_filter do
+        from t in base_query,
+          where: t.camada == ^layer_filter,
+          limit: ^per_page,
+          offset: ^((page - 1) * per_page)
+      else
+        from t in base_query,
+          limit: ^per_page,
+          offset: ^((page - 1) * per_page)
+      end
     triplos = Repo.all(query)
 
     total =
-      Repo.one(from t in Triplo, select: count(t.id))
+      if layer_filter do
+        Repo.one(from t in Triplo, where: t.camada == ^layer_filter, select: count(t.id))
+      else
+        Repo.one(from t in Triplo, select: count(t.id))
+      end
 
     total_pages = ceil(total / per_page)
 
