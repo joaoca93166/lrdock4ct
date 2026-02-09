@@ -83,7 +83,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
   end
 
   def handle_event("save_relacao", %{"nome" => nome, "camada" => camada}, socket) do
-    IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
+
     case Ontology.create_relacao(%{"nome" => nome, "camada" => camada}) do
       {:ok, _} ->
         {:noreply,

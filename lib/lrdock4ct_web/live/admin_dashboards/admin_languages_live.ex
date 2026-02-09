@@ -3,11 +3,16 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
   alias Lrdock4ct.Ontology
 
   def mount(_params, _session, socket) do
-    linguagens = Ontology.list_linguagem()
+    page = 1
+    per_page = 10
+    {linguagens, total_pages} = Ontology.list_linguagem_paginated(page, per_page)
 
     {:ok,
      assign(socket,
        linguagens: linguagens,
+       page: page,
+       per_page: per_page,
+       total_pages: total_pages,
        editing_id: nil,
        edited_nome: nil,
        adding: false,
@@ -17,6 +22,31 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
        search_query: nil,
        username: "Admin"
      )}
+  end
+
+  defp reload_page(socket) do
+    {linguas, total_pages} =
+      Ontology.list_linguagem_paginated(
+        socket.assigns.page,
+        socket.assigns.per_page,
+        socket.assigns.search_query
+      )
+
+    assign(socket, linguagens: linguas, total_pages: total_pages)
+  end
+
+  def handle_event("change_page", %{"page" => page}, socket) do
+    page = String.to_integer(page)
+
+    {linguas, total_pages} =
+      Ontology.list_linguagem_paginated(page, socket.assigns.per_page)
+
+    {:noreply,
+    assign(socket,
+      linguagens: linguas,
+      page: page,
+      total_pages: total_pages
+    )}
   end
 
 
@@ -35,7 +65,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
         {:noreply,
         socket
         |> assign(:adding, false)
-        |> assign(:linguagens, Ontology.list_linguagem())
+        |> reload_page()
         |> put_flash(:info, "Linguagem adicionada com sucesso!")}
 
       {:error, _changeset} ->
@@ -61,7 +91,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
       {:ok, _} ->
         {:noreply,
          socket
-         |> assign(:linguagens, Ontology.list_linguagem())
+         |> reload_page()
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
          |> assign(:adding, false)
@@ -89,11 +119,22 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
     {:noreply,
     socket
     |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
-    |> assign(:linguagens, Ontology.list_linguagem())}
+    |> reload_page()}
   end
 
   def handle_event("cancel_delete", _, socket) do
     {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
+  end
+
+  def handle_event("toggle_search", _params, socket) do
+    {:noreply, assign(socket, show_search: !socket.assigns.show_search)}
+  end
+
+  def handle_event("search", %{"query" => query}, socket) do
+    {:noreply,
+    socket
+    |> assign(search_query: query, page: 1)
+    |> reload_page()}
   end
 
   def render(assigns) do
@@ -122,9 +163,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
             <!-- Título -->
             <h2 class="text-lg font-semibold">Languages</h2>
             <div class="flex items-center space-x-6">
-              <button class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition">
-                <Heroicons.bars_3 mini class="w-5 h-5" />
-                <span>Filter</span>
+              <button
+                phx-click="toggle_search"
+                class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition"
+              >
+                <Heroicons.magnifying_glass mini class="w-5 h-5" />
+                <span>Search</span>
               </button>
               <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
@@ -132,6 +176,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
               </button>
             </div>
           </div>
+          <%= if @show_search do %>
+            <div class="px-6 py-3 bg-white border-b">
+              <form phx-submit="search" class="flex gap-3">
+                <input
+                  type="text"
+                  name="query"
+                  value={@search_query || ""}
+                  placeholder="Search language by name..."
+                  class="flex-1 border rounded px-3 py-2"
+                />
+                <button
+                  type="submit"
+                  class="px-4 py-2 rounded text-white"
+                  style="background-color: #657094;"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+          <% end %>
 
           <!-- Table -->
           <table class="w-full bg-white table-auto text-left">
@@ -169,6 +233,46 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
               <% end %>
             </tbody>
           </table>
+          <div class="flex justify-between items-center px-4 py-3 bg-white border-t">
+            <button
+              phx-click="change_page"
+              phx-value-page={@page - 1}
+              disabled={@page == 1}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Anterior
+            </button>
+
+            <div class="flex items-center gap-2 text-sm text-gray-600">
+              <span>Página <%= @page %> de <%= @total_pages %></span>
+
+              <form phx-submit="change_page" class="flex items-center gap-2">
+                <input
+                  type="number"
+                  name="page"
+                  min="1"
+                  max={@total_pages}
+                  value={@page}
+                  class="w-20 border rounded px-2 py-1 text-sm"
+                />
+                <button
+                  type="submit"
+                  class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  Go
+                </button>
+              </form>
+            </div>
+
+            <button
+              phx-click="change_page"
+              phx-value-page={@page + 1}
+              disabled={@page >= @total_pages}
+              class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+            >
+              Seguinte
+            </button>
+          </div>
         </div>
       </main>
     </div>

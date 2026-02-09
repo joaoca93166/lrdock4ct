@@ -166,6 +166,42 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
+
+  def list_linguagem_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+    import Ecto.Query
+
+    base_query =
+      from l in Linguagem
+
+
+    base_query =
+      if search && search != "" do
+        from l in base_query,
+          where: ilike(l.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
+    query =
+      from l in base_query,
+        order_by: l.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+
+    linguagens = Repo.all(query)
+
+    total =
+      Repo.one(
+        from l in base_query,
+          select: count(l.id)
+      )
+
+    total_pages = ceil(total / per_page)
+
+    {linguagens, total_pages}
+  end
+
   #------------------- DISCIPLINAS ------------------------------
   def list_disciplina do
     Repo.all(from d in Disciplina, order_by: [asc: d.nome])
@@ -185,6 +221,41 @@ defmodule Lrdock4ct.Ontology do
     %Disciplina{}
     |> Disciplina.changeset(attrs)
     |> Repo.insert()
+  end
+
+  def list_disciplina_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+    import Ecto.Query
+
+    base_query =
+      from d in Disciplina
+
+
+    base_query =
+      if search && search != "" do
+        from d in base_query,
+          where: ilike(d.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
+    query =
+      from d in base_query,
+        order_by: d.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+
+    disciplinas = Repo.all(query)
+
+    total =
+      Repo.one(
+        from d in base_query,
+          select: count(d.id)
+      )
+
+    total_pages = ceil(total / per_page)
+
+    {disciplinas, total_pages}
   end
 
   #------------------- CATEGORIAS ---------------------------
@@ -210,6 +281,40 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
+  def list_categoria_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+    import Ecto.Query
+
+    base_query =
+      from c in Categoria
+
+    base_query =
+      if search && search != "" do
+        from c in base_query,
+          where: ilike(c.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
+    query =
+      from c in base_query,
+        order_by: c.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+
+    categorias = Repo.all(query)
+
+    total =
+      Repo.one(
+        from l in base_query,
+          select: count(l.id)
+      )
+
+    total_pages = ceil(total / per_page)
+
+    {categorias, total_pages}
+  end
+
   #------------------- Ano Escolar ------------------------------
 
   def list_anoescolar do
@@ -230,6 +335,41 @@ defmodule Lrdock4ct.Ontology do
     %AnoEscolar{}
     |> AnoEscolar.changeset(attrs)
     |> Repo.insert()
+  end
+
+def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+    import Ecto.Query
+
+    base_query =
+      from a in AnoEscolar
+
+
+    base_query =
+      if search && search != "" do
+        from a in base_query,
+          where: ilike(a.nome, ^"%#{search}%")
+      else
+        base_query
+      end
+
+    query =
+      from a in base_query,
+        order_by: a.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+
+    anos = Repo.all(query)
+
+    total =
+      Repo.one(
+        from a in base_query,
+          select: count(a.id)
+      )
+
+    total_pages = ceil(total / per_page)
+
+    {anos, total_pages}
   end
 
   #------------------- TRIPLOS ------------------------------
@@ -256,14 +396,38 @@ defmodule Lrdock4ct.Ontology do
 
   def delete_triplo(%Triplo{} = triplo), do: Repo.delete(triplo)
 
-  def list_triplo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil) do
+  def list_triplo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil, search \\ nil) do
     import Ecto.Query
 
     base_query =
       from t in Triplo,
         join: s in assoc(t, :sujeito),
         join: r in assoc(t, :relacao),
-        join: o in assoc(t, :objeto),
+        join: o in assoc(t, :objeto)
+
+    base_query =
+      if layer_filter do
+        from [t, s, r, o] in base_query,
+          where: t.camada == ^layer_filter
+      else
+        base_query
+      end
+
+    base_query =
+      if search && search != "" do
+        like = "%#{search}%"
+
+        from [t, s, r, o] in base_query,
+          where:
+            ilike(s.nome, ^like) or
+            ilike(r.nome, ^like) or
+            ilike(o.nome, ^like)
+      else
+        base_query
+      end
+
+    paged_query =
+      from [t, s, r, o] in base_query,
         select: %{
           id: t.id,
           subject: s.nome,
@@ -271,27 +435,17 @@ defmodule Lrdock4ct.Ontology do
           object: o.nome,
           layer: t.camada
         },
-        order_by: s.nome
+        order_by: s.nome,
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
 
-    query =
-      if layer_filter do
-        from t in base_query,
-          where: t.camada == ^layer_filter,
-          limit: ^per_page,
-          offset: ^((page - 1) * per_page)
-      else
-        from t in base_query,
-          limit: ^per_page,
-          offset: ^((page - 1) * per_page)
-      end
-    triplos = Repo.all(query)
+    triplos = Repo.all(paged_query)
 
     total =
-      if layer_filter do
-        Repo.one(from t in Triplo, where: t.camada == ^layer_filter, select: count(t.id))
-      else
-        Repo.one(from t in Triplo, select: count(t.id))
-      end
+      base_query
+      |> exclude(:order_by)
+      |> select([t, _s, _r, _o], count(t.id))
+      |> Repo.one()
 
     total_pages = ceil(total / per_page)
 
