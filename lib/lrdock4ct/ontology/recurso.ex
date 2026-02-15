@@ -25,19 +25,24 @@ defmodule Lrdock4ct.Ontology.Recurso do
 
     many_to_many :subjects, Lrdock4ct.Ontology.Disciplina,
       join_through: "resources_subjects",
-      join_keys: [resource_id: :id, subject_id: :id]
+      join_keys: [resource_id: :id, subject_id: :id],
+      on_replace: :delete
     many_to_many :languages, Lrdock4ct.Ontology.Linguagem,
       join_through: "resources_languages",
-      join_keys: [resource_id: :id, language_id: :id]
+      join_keys: [resource_id: :id, language_id: :id],
+      on_replace: :delete
     many_to_many :years, Lrdock4ct.Ontology.AnoEscolar,
       join_through: "resources_years",
-      join_keys: [resource_id: :id, year_id: :id]
+      join_keys: [resource_id: :id, year_id: :id],
+      on_replace: :delete
     many_to_many :concepts, Lrdock4ct.Ontology.Conceito,
       join_through: "resources_concepts",
-      join_keys: [resource_id: :id, concept_id: :id]
+      join_keys: [resource_id: :id, concept_id: :id],
+      on_replace: :delete
     many_to_many :guidelines, Lrdock4ct.Ontology.Conceito,
       join_through: "resources_guidelines",
-      join_keys: [resource_id: :id, guideline_id: :id]
+      join_keys: [resource_id: :id, guideline_id: :id],
+      on_replace: :delete
 
     timestamps()
   end

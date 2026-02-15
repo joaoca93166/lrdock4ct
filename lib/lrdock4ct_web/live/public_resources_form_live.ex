@@ -2,7 +2,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
-  def mount(_params, session, socket) do
+  def mount(params, session, socket) do
     admin_name = Map.get(session, "admin_username")
     linguagens = Ontology.list_linguagem()
     disciplinas = Ontology.list_disciplina()
@@ -10,7 +10,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
     categorias = Ontology.list_categoria()
     concepts = Ontology.list_concepts()
 
-    {:ok,
+    socket =
      socket
      |> assign(:admin_name, admin_name)
      |> assign(:linguagens, linguagens)
@@ -18,7 +18,52 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
      |> assign(:anos, anos)
      |> assign(:categorias, categorias)
      |> assign(:conceitos, concepts)
-     |> assign(:page_title, "New Learning Resource")}
+     |> assign(:subjects_names, nil)
+     |> assign(:languages_names, nil)
+     |> assign(:years_names, nil)
+     |> assign(:concepts_names, nil)
+     |> assign(:guidelines_names, nil)
+     |> assign(:page_title, "New Learning Resource")
+     |> allow_upload(:file,
+        accept: ~w(.pdf .doc .docx .png .jpg),
+        max_entries: 1
+      )
+
+     case params do
+      %{"id" => id} ->
+        recurso = Ontology.get_recurso!(id)
+
+        socket =
+          socket
+          |> assign(:recurso, recurso)
+          |> assign(:subjects_ids, Enum.map(recurso.subjects, & &1.id))
+          |> assign(:languages_ids, Enum.map(recurso.languages, & &1.id))
+          |> assign(:years_ids, Enum.map(recurso.years, & &1.id))
+          |> assign(:concepts_ids, Enum.map(recurso.concepts, & &1.id))
+          |> assign(:guidelines_ids, Enum.map(recurso.guidelines, & &1.id))
+          |> assign(:subjects_names, Enum.map(recurso.subjects, & &1.nome))
+          |> assign(:languages_names, Enum.map(recurso.languages, & &1.nome))
+          |> assign(:years_names, Enum.map(recurso.years, & &1.nome))
+          |> assign(:concepts_names, Enum.map(recurso.concepts, & &1.nome))
+          |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
+          |> assign(:page_title, "Edit Learning Resource")
+          |> assign(:mode, :edit)
+
+        {:ok, socket}
+
+      _ ->
+        socket =
+          socket
+          |> assign(:recurso, nil)
+          |> assign(:page_title, "New Learning Resource")
+          |> assign(:mode, :new)
+
+        {:ok, socket}
+    end
+  end
+
+  def handle_event("validate", _params, socket) do
+    {:noreply, socket}
   end
 
 
@@ -29,26 +74,66 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
       |> convert_to_integer("min_age")
       |> convert_to_integer("max_age")
       |> convert_to_integer("category_id")
+      |> convert_id_lists(["concepts", "subjects", "languages", "years", "guidelines"])
 
-    # Converte listas de strings em listas de inteiros
+    uploaded_files =
+      consume_uploaded_entries(socket, :file, fn %{path: path}, entry ->
+        filename = "#{System.system_time(:millisecond)}_#{entry.client_name}"
+
+        dest =
+          Path.join([
+            :code.priv_dir(:lrdock4ct),
+            "static/uploads",
+            filename
+          ])
+
+        File.mkdir_p!(Path.dirname(dest))
+        File.cp!(path, dest)
+
+        {:ok, "/uploads/" <> filename}
+      end)
+
+    file_path = List.first(uploaded_files)
+
     params =
-      convert_id_lists(params, ["concepts", "subjects", "languages", "years", "guidelines"])
+      if file_path do
+        Map.put(params, "file_path", file_path)
+      else
+        params
+      end
 
-    case Lrdock4ct.Ontology.create_recurso(params) do
-      {:ok, _recurso} ->
-        {:noreply,
-        socket
-        |> put_flash(:info, "Resource created successfully")
-        |> push_navigate(to: "/resources")}
+     case socket.assigns.mode do
+      :new ->
+        case Lrdock4ct.Ontology.create_recurso(params) do
+          {:ok, _recurso} ->
+            {:noreply,
+            socket
+            |> put_flash(:info, "Resource created successfully")
+            |> push_navigate(to: "/resources")}
 
-      {:error, %Ecto.Changeset{} = changeset} ->
+          {:error, %Ecto.Changeset{} = changeset} ->
 
-        {:noreply,
-        socket
-        |> put_flash(:error, "Error creating resource")
-        |> assign(:changeset, changeset)}
+            {:noreply,
+            socket
+            |> put_flash(:error, "Error creating resource")
+            |> assign(:changeset, changeset)}
+        end
+      :edit ->
+        recurso = socket.assigns.recurso
+
+        case Ontology.update_recurso(recurso, params) do
+          {:ok, _} ->
+            {:noreply,
+            socket
+            |> put_flash(:info, "Resource updated successfully")
+            |> push_navigate(to: "/resources")}
+
+          {:error, changeset} ->
+            {:noreply, assign(socket, :changeset, changeset)}
+        end
     end
   end
+
   # Função auxiliar para converter strings para inteiros
   defp convert_to_integer(params, key) do
     case Map.get(params, key) do
@@ -68,6 +153,8 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
       end
     end)
   end
+
+
 
   def render(assigns) do
     ~H"""
@@ -101,27 +188,27 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
         </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <form phx-submit="save" class="bg-[#f4f5fb]">
+        <form phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
                 <td class="p-2 font-semibold">Title</td>
                 <td class="p-2">
-                  <input type="text" name="title" class="w-full border rounded px-2 py-1" />
+                  <input type="text" name="title" value={if @recurso, do: @recurso.title, else: ""} class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
-                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.objective, else: ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Description</td>
                 <td class="p-2">
-                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" ><%=if @recurso, do: @recurso.description, else: ""%></textarea>
                 </td>
               </tr>
 
@@ -130,10 +217,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-category" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: null,
+                        selected: #{Jason.encode!(@recurso && @recurso.category.nome || "")},
                         select(value) {
                           this.selected = value
                           this.open = false
@@ -146,7 +233,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -192,6 +279,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                 type="radio"
                                 name="category_id"
                                 value={categoria.id}
+                                checked={if @recurso, do: categoria.id == @recurso.category.id}
                                 @change={"select('#{categoria.nome}')"}
                                 class="border-gray-300"
                               />
@@ -208,7 +296,12 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Type</td>
                 <td class="p-2">
-                  <div id="dropdown-type" x-data="{ open: false, selected: '' }" phx-update="ignore" class="relative inline-block text-left">
+                  <div id="dropdown-type"
+
+                    x-data={"{
+                      open: false,
+                      selected: #{Jason.encode!(@recurso && @recurso.type || "")} }"}
+                    phx-update="ignore" class="relative inline-block text-left">
                     <!-- Botão -->
                     <button @click="open = !open"
                             type="button"
@@ -227,15 +320,15 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                         class="mt-2 w-48 bg-white border rounded border-black shadow z-10">
                       <div class="p-2 space-y-2 text-sm">
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Plugged" @change="selected = 'Plugged'; open = false" />
+                          <input type="radio" name="type" value="Plugged" checked={if @recurso, do: @recurso.type == "Plugged"} @change="selected = 'Plugged'; open = false" />
                           <span>Plugged</span>
                         </label>
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Unplugged" @change="selected = 'Unplugged'; open = false" />
+                          <input type="radio" name="type" value="Unplugged" checked={if @recurso, do: @recurso.type == "Unplugged"} @change="selected = 'Unplugged'; open = false" />
                           <span>Unplugged</span>
                         </label>
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Both" @change="selected = 'Both'; open = false" />
+                          <input type="radio" name="type" value="Both" checked={if @recurso, do: @recurso.type == "Both"} @change="selected = 'Both'; open = false" />
                           <span>Both</span>
                         </label>
                       </div>
@@ -247,7 +340,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Materials</td>
                 <td class="p-2">
-                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.materials, else: ""%></textarea>
                 </td>
               </tr>
 
@@ -256,10 +349,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-subjects" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: [],
+                        selected: #{Jason.encode!(@subjects_names || [])},
                         toggle(value) {
                           if (this.selected.includes(value)) {
                             this.selected = this.selected.filter(v => v !== value)
@@ -277,7 +370,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -323,6 +416,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                 type="checkbox"
                                 name="subjects[]"
                                 value={disciplina.id}
+                                checked={if @recurso, do: disciplina.id in (@subjects_ids || [])}
                                 @change={"toggle('#{disciplina.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -340,10 +434,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-language" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: [],
+                        selected: #{Jason.encode!(@languages_names || [])},
                         toggle(value) {
                           if (this.selected.includes(value)) {
                             this.selected = this.selected.filter(v => v !== value)
@@ -361,7 +455,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -407,6 +501,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                 type="checkbox"
                                 name="languages[]"
                                 value={linguagem.id}
+                                checked={if @recurso, do: linguagem.id in (@languages_ids || [])}
                                 @change={"toggle('#{linguagem.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -425,10 +520,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-years" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: [],
+                        selected: #{Jason.encode!(@years_names || [])},
                         toggle(value) {
                           if (this.selected.includes(value)) {
                             this.selected = this.selected.filter(v => v !== value)
@@ -446,7 +541,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -492,6 +587,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                 type="checkbox"
                                 name="years[]"
                                 value={ano.id}
+                                checked={if @recurso, do: ano.id in (@years_ids || [])}
                                 @change={"toggle('#{ano.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -511,21 +607,21 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
                 <td class="p-2">
-                  <textarea type="text" name="requirements" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="requirements" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.requirements, else: ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Usage Rules</td>
                 <td class="p-2">
-                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4"><%=if @recurso, do: @recurso.usage_rules, else: ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Evaluation Method</td>
                 <td class="p-2">
-                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4" />
+                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4"><%=if @recurso, do: @recurso.evaluation_method, else: ""%></textarea>
                 </td>
               </tr>
               <tr>
@@ -536,7 +632,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                       <label for="min_age" class="text-sm font-medium">Mínima</label>
                       <select name="min_age" id="min_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
                         <%= for age <- 3..30 do %>
-                          <option value={age}><%= age %></option>
+                          <option value={age} selected={if @recurso, do: @recurso && @recurso.min_age == age}><%= age %></option>
                         <% end %>
                       </select>
                     </div>
@@ -545,7 +641,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                       <select name="max_age" id="max_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
                         <option value="">None</option>
                         <%= for age <- 3..30 do %>
-                          <option value={age}><%= age %></option>
+                          <option value={age} selected={if @recurso, do: @recurso && @recurso.max_age == age}><%= age %></option>
                         <% end %>
                       </select>
                     </div>
@@ -557,10 +653,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-concepts" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: [],
+                        selected: #{Jason.encode!(@concepts_names || [])},
                         toggle(value) {
                           if (this.selected.includes(value)) {
                             this.selected = this.selected.filter(v => v !== value)
@@ -578,7 +674,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -624,6 +720,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                 type="checkbox"
                                 name="concepts[]"
                                 value={conceito.id}
+                                checked={if @recurso, do: conceito.id in (@concepts_ids || [])}
                                 @change={"toggle('#{conceito.nome}')"}
                                 class="rounded border-gray-300"
                               />
@@ -640,7 +737,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Duration</td>
                 <td class="p-2">
-                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" ><%=if @recurso, do: @recurso.duration, else: ""%></textarea>
                 </td>
               </tr>
 
@@ -650,10 +747,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td class="p-2">
                   <div id="dropdown-guidelines" phx-update="ignore">
                     <div
-                      x-data="{
+                      x-data={"{
                         open: false,
                         search: '',
-                        selected: [],
+                        selected: #{Jason.encode!(@guidelines_names || [])},
                         toggle(value) {
                           if (this.selected.includes(value)) {
                             this.selected = this.selected.filter(v => v !== value)
@@ -671,7 +768,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                             .toLowerCase()
                             .includes(this.search.toLowerCase())
                         }
-                      }"
+                      }"}
                       class="relative w-72"
                     >
                       <!-- INPUT PRINCIPAL -->
@@ -718,6 +815,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                                   type="checkbox"
                                   name="guidelines[]"
                                   value={conceito.id}
+                                  checked={if @recurso, do: conceito.id in (@guidelines_ids || [])}
                                   @change={"toggle('#{conceito.nome}')"}
                                   class="rounded border-gray-300"
                                 />
@@ -735,14 +833,26 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Author</td>
                 <td class="p-2">
-                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.author, else: ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Link</td>
                 <td class="p-2">
-                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1" />
+                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.link, else: ""%></textarea>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">File</td>
+                <td class="p-2">
+                  <.live_file_input upload={@uploads.file} class="block" />
+                  <%= for entry <- @uploads.file.entries do %>
+                    <p class="text-sm text-gray-600 mt-1">
+                      Selected: <%= entry.client_name %>
+                    </p>
+                  <% end %>
                 </td>
               </tr>
 
@@ -750,10 +860,20 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                 <td colspan="2" class="p-4 text-center">
                   <button
                     type="submit"
-                    class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded shadow transition"
+                    class="hover:bg-green-700 text-white font-semibold px-4 py-2 rounded shadow transition"
+                    style="background-color: #1F9149;"
                   >
-                    Create Resource
+                    <%= if @mode == :edit do %>
+                      Update Resource
+                    <% else %>
+                      Create Resource
+                    <% end %>
                   </button>
+                  <.link navigate={~p"/resources"}
+                    class="bg-[rgb(217,45,32)] hover:bg-[rgb(183,28,28)] text-white font-semibold px-4 py-2 rounded shadow transition"
+                  >
+                    Cancel
+                  </.link>
                 </td>
               </tr>
 

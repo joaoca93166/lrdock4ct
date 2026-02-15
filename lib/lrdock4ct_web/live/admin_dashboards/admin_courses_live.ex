@@ -144,7 +144,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
         <nav class="space-y-4">
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
-          <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Courses</span></.link>
+          <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
           <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
@@ -160,7 +160,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
           <!-- Header -->
           <div style="background-color: #657094;"
               class="text-white px-6 py-4 flex justify-between items-center rounded-t-md shadow">
-            <h2 class="text-lg font-semibold">Courses</h2>
+            <h2 class="text-lg font-semibold">Subjects</h2>
 
             <div class="flex items-center space-x-6">
               <button

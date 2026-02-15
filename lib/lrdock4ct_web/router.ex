@@ -45,6 +45,7 @@ defmodule Lrdock4ctWeb.Router do
     live "/admin/dashboard/courses", AdminDashboards.AdminCoursesLive , :index
     live "/admin/dashboard/categories", AdminDashboards.AdminCategoriesLive , :index
     live "/admin/dashboard/scholaryears", AdminDashboards.AdminScholaryearsLive , :index
+    live "/resources/:id/edit", PublicResourcesLiveForm
   end
 
 

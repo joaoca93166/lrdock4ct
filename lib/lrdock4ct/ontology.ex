@@ -473,6 +473,12 @@ def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
     |> Repo.insert()
   end
 
+  def update_recurso(%Recurso{} = recurso, attrs) do
+    recurso
+    |> Recurso.changeset(attrs)
+    |> Repo.update()
+  end
+
   def get_recurso(id), do: Repo.get!(Recurso, id)
 
   def get_recurso!(id) do

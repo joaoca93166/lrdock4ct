@@ -46,7 +46,7 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
         <nav class="space-y-4">
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
-          <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Courses</span></.link>
+          <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
           <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
@@ -92,13 +92,14 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
                   </td>
                   <td class="p-3 flex justify-center gap-3">
                     <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
-                    <button
+                    <.link
+                      navigate={~p"/resources/#{recurso.id}/edit"}
                       class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
                       style="background-color: #1F9149;"
                     >
                       <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
                       Edit
-                    </button>
+                    </.link>
 
                     <!-- Botão Remove -->
                     <button

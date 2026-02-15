@@ -25,6 +25,12 @@ defmodule Lrdock4ctWeb.Endpoint do
     gzip: false,
     only: Lrdock4ctWeb.static_paths()
 
+  plug Plug.Static,
+    at: "/",
+    from: :lrdock4ct,
+    gzip: false,
+    only: ~w(assets fonts images uploads favicon.ico robots.txt)
+
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.
   if code_reloading? do

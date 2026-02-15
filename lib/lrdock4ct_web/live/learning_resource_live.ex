@@ -178,6 +178,24 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
                   </td>
                 </tr>
               <% end %>
+              <%= if @recurso.file_path do %>
+                <tr>
+                  <td class="p-2 font-semibold">File</td>
+                  <td class="p-2 flex items-center gap-3">
+                    <a
+                      href={@recurso.file_path}
+                      target="_blank"
+                      class="bg-[#1F9149] hover:bg-green-700 text-white font-semibold px-4 py-2 rounded shadow transition"
+                    >
+                      Download
+                    </a>
+
+                    <span class="text-sm text-gray-700">
+                      <%= Path.basename(@recurso.file_path) %>
+                    </span>
+                  </td>
+                </tr>
+              <% end %>
             </tbody>
           </table>
         </form>
