@@ -93,11 +93,23 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
         {:ok, "/uploads/" <> filename}
       end)
 
-    file_path = List.first(uploaded_files)
+    new_file_path = List.first(uploaded_files)
 
     params =
-      if file_path do
-        Map.put(params, "file_path", file_path)
+      if new_file_path do
+        # se estamos a editar e já existe ficheiro → apagar o antigo
+        if socket.assigns.mode == :edit and socket.assigns.recurso.file_path do
+          old_path =
+            Path.join([
+              :code.priv_dir(:lrdock4ct),
+              "static",
+              socket.assigns.recurso.file_path
+            ])
+
+          if File.exists?(old_path), do: File.rm(old_path)
+        end
+
+        Map.put(params, "file_path", new_file_path)
       else
         params
       end
@@ -846,7 +858,22 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
 
               <tr>
                 <td class="p-2 font-semibold">File</td>
-                <td class="p-2">
+                <td class="p-2 space-y-2">
+
+                  <!-- FICHEIRO ATUAL (modo edição) -->
+                  <%= if @recurso && @recurso.file_path do %>
+                    <div class="text-sm text-gray-700">
+                      <span class="font-medium">Current file:</span>
+                      <span class="ml-1">
+                        <%= Path.basename(@recurso.file_path) %>
+                      </span>
+                      <a href={@recurso.file_path}
+                        target="_blank"
+                        class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded shadow text-sm">
+                        Download
+                      </a>
+                    </div>
+                  <% end %>
                   <.live_file_input upload={@uploads.file} class="block" />
                   <%= for entry <- @uploads.file.entries do %>
                     <p class="text-sm text-gray-600 mt-1">
