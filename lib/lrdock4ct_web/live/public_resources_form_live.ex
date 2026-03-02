@@ -23,15 +23,23 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
      |> assign(:years_names, nil)
      |> assign(:concepts_names, nil)
      |> assign(:guidelines_names, nil)
+     |> assign(:form_params, nil)
      |> assign(:page_title, "New Learning Resource")
-     |> allow_upload(:file,
-        accept: ~w(.pdf .doc .docx .png .jpg),
-        max_entries: 1
+     |> allow_upload(:files,
+        accept: ~w(.pdf .doc .docx .png .jpg .zip),
+        max_entries: 10,
+        auto_upload: true
+      )
+     |> allow_upload(:cover_image,
+        accept: ~w(.jpg .jpeg .png),
+        max_entries: 1,
+        auto_upload: true
       )
 
      case params do
       %{"id" => id} ->
         recurso = Ontology.get_recurso!(id)
+        changeset = Ontology.Recurso.changeset(recurso, %{})
 
         socket =
           socket
@@ -48,22 +56,46 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
           |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
           |> assign(:page_title, "Edit Learning Resource")
           |> assign(:mode, :edit)
+          |> assign(:changeset, changeset)
 
         {:ok, socket}
 
       _ ->
+        recurso = %Ontology.Recurso{}
+        changeset = Ontology.Recurso.changeset(recurso, %{})
         socket =
           socket
           |> assign(:recurso, nil)
           |> assign(:page_title, "New Learning Resource")
           |> assign(:mode, :new)
+          |> assign(:changeset, changeset)
 
         {:ok, socket}
     end
   end
 
+  def handle_event("validate", %{"recurso" => params}, socket) do
+    params =
+      params
+      |> convert_to_integer("min_age")
+      |> convert_to_integer("max_age")
+      |> convert_to_integer("category_id")
+      |> convert_id_lists(["concepts", "subjects", "languages", "years", "guidelines"])
+
+    changeset =
+      socket.assigns.recurso
+      |> Lrdock4ct.Ontology.change_recurso(params)
+      |> Map.put(:action, :validate)
+
+    {:noreply, assign(socket, :changeset, changeset)}
+  end
+
   def handle_event("validate", _params, socket) do
     {:noreply, socket}
+  end
+
+  def handle_event("noop", params, socket) do
+    {:noreply, assign(socket, :form_params, params)}
   end
 
 
@@ -77,44 +109,46 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
       |> convert_id_lists(["concepts", "subjects", "languages", "years", "guidelines"])
 
     uploaded_files =
-      consume_uploaded_entries(socket, :file, fn %{path: path}, entry ->
-        filename = "#{System.system_time(:millisecond)}_#{entry.client_name}"
-
+      consume_uploaded_entries(socket, :files, fn %{path: path}, entry ->
         dest =
           Path.join([
             :code.priv_dir(:lrdock4ct),
             "static/uploads",
-            filename
+            entry.client_name
           ])
 
-        File.mkdir_p!(Path.dirname(dest))
         File.cp!(path, dest)
-
-        {:ok, "/uploads/" <> filename}
+        {:ok, "/uploads/" <> entry.client_name}
       end)
 
-    new_file_path = List.first(uploaded_files)
+    {completed, _in_progress} = uploaded_entries(socket, :cover_image)
 
-    params =
-      if new_file_path do
-        # se estamos a editar e já existe ficheiro → apagar o antigo
-        if socket.assigns.mode == :edit and socket.assigns.recurso.file_path do
-          old_path =
-            Path.join([
-              :code.priv_dir(:lrdock4ct),
-              "static",
-              socket.assigns.recurso.file_path
-            ])
+    cover_image =
+      case completed do
+        [] ->
+          nil
 
-          if File.exists?(old_path), do: File.rm(old_path)
-        end
+        _ ->
+          consume_uploaded_entries(socket, :cover_image, fn %{path: path}, entry ->
+            dest =
+              Path.join([
+                :code.priv_dir(:lrdock4ct),
+                "static/uploads",
+                entry.client_name
+              ])
 
-        Map.put(params, "file_path", new_file_path)
-      else
-        params
+            File.cp!(path, dest)
+            {:ok, "/uploads/" <> entry.client_name}
+          end)
+          |> List.first()
       end
 
-     case socket.assigns.mode do
+    params =
+      params
+      |> Map.put("file_paths", uploaded_files)
+      |> Map.put("cover_image_path", cover_image)
+
+    case socket.assigns.mode do
       :new ->
         case Lrdock4ct.Ontology.create_recurso(params) do
           {:ok, _recurso} ->
@@ -132,6 +166,22 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
         end
       :edit ->
         recurso = socket.assigns.recurso
+
+        existing_files = recurso.file_paths || []
+
+        all_files =
+          case uploaded_files do
+            [] -> existing_files
+            new -> existing_files ++ new
+          end
+
+        params =
+          params
+          |> Map.put("file_paths", all_files)
+          |> Map.update("cover_image_path", recurso.cover_image_path, fn
+            nil -> recurso.cover_image_path
+            new -> new
+          end)
 
         case Ontology.update_recurso(recurso, params) do
           {:ok, _} ->
@@ -185,9 +235,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
           <div>
             <p class="text-center mt-2">Please provide us with all the information needed about the resource you want to add</p>
           </div>
-          <div class="flex justify-center mt-6">
-            <button class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">Upload cover image</button>
-          </div>
+
         </div>
 
         <!-- Placeholder image -->
@@ -200,27 +248,48 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
         </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <form phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
+        <form phx-submit="save" phx-change="noop" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
                 <td class="p-2 font-semibold">Title</td>
                 <td class="p-2">
-                  <input type="text" name="title" value={if @recurso, do: @recurso.title, else: ""} class="w-full border rounded px-2 py-1" />
+                  <input type="text" name="title" value={@form_params["title"] || (@recurso && @recurso.title) || ""} class="w-full border rounded px-2 py-1" />
+                </td>
+              </tr>
+
+              <tr>
+                <td class="p-2 font-semibold">Cover image</td>
+                <td class="p-2">
+                  <div id="upload_cover" >
+                    <.live_file_input upload={@uploads.cover_image} />
+                  </div>
+
+                  <%= for entry <- @uploads.cover_image.entries do %>
+                    <p class="text-sm text-gray-600 mt-1">
+                      Selected: <%= entry.client_name %>
+                    </p>
+                  <% end %>
+
+                  <%= if @recurso && @recurso.cover_image_path do %>
+                    <p class="text-sm mt-2">
+                      Current image: <%= Path.basename(@recurso.cover_image_path) %>
+                    </p>
+                  <% end %>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
-                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.objective, else: ""%></textarea>
+                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1"><%= @form_params["objective"] || (@recurso && @recurso.objective) || "" %></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Description</td>
                 <td class="p-2">
-                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" ><%=if @recurso, do: @recurso.description, else: ""%></textarea>
+                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" ><%= @form_params["description"] || (@recurso && @recurso.description) || "" %></textarea>
                 </td>
               </tr>
 
@@ -352,7 +421,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Materials</td>
                 <td class="p-2">
-                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.materials, else: ""%></textarea>
+                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1"><%=@form_params["materials"] || (@recurso && @recurso.materials) || ""%></textarea>
                 </td>
               </tr>
 
@@ -619,21 +688,21 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
                 <td class="p-2">
-                  <textarea type="text" name="requirements" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.requirements, else: ""%></textarea>
+                  <textarea type="text" name="requirements" class="w-full border rounded px-2 py-1"><%=@form_params["requirements"] || (@recurso && @recurso.requirements) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Usage Rules</td>
                 <td class="p-2">
-                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4"><%=if @recurso, do: @recurso.usage_rules, else: ""%></textarea>
+                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4"><%=@form_params["usage_rules"] || (@recurso && @recurso.usage_rules) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Evaluation Method</td>
                 <td class="p-2">
-                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4"><%=if @recurso, do: @recurso.evaluation_method, else: ""%></textarea>
+                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4"><%=@form_params["evaluation_method"] || (@recurso && @recurso.evaluation_method) || ""%></textarea>
                 </td>
               </tr>
               <tr>
@@ -749,7 +818,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Duration</td>
                 <td class="p-2">
-                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" ><%=if @recurso, do: @recurso.duration, else: ""%></textarea>
+                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" ><%=@form_params["duration"] || (@recurso && @recurso.duration) || ""%></textarea>
                 </td>
               </tr>
 
@@ -845,40 +914,38 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
               <tr>
                 <td class="p-2 font-semibold">Author</td>
                 <td class="p-2">
-                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.author, else: ""%></textarea>
+                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1"><%=@form_params["author"] || (@recurso && @recurso.author) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Link</td>
                 <td class="p-2">
-                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1"><%=if @recurso, do: @recurso.link, else: ""%></textarea>
+                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1"><%=@form_params["link"] || (@recurso && @recurso.link) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
-                <td class="p-2 font-semibold">File</td>
-                <td class="p-2 space-y-2">
+                <td class="p-2 font-semibold">Files</td>
+                <td class="p-2">
+                  <div id="files-upload">
+                    <.live_file_input upload={@uploads.files} />
+                  </div>
 
-                  <!-- FICHEIRO ATUAL (modo edição) -->
-                  <%= if @recurso && @recurso.file_path do %>
-                    <div class="text-sm text-gray-700">
-                      <span class="font-medium">Current file:</span>
-                      <span class="ml-1">
-                        <%= Path.basename(@recurso.file_path) %>
-                      </span>
-                      <a href={@recurso.file_path}
-                        target="_blank"
-                        class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded shadow text-sm">
-                        Download
-                      </a>
-                    </div>
-                  <% end %>
-                  <.live_file_input upload={@uploads.file} class="block" />
-                  <%= for entry <- @uploads.file.entries do %>
+                  <%= for entry <- @uploads.files.entries do %>
                     <p class="text-sm text-gray-600 mt-1">
                       Selected: <%= entry.client_name %>
                     </p>
+                  <% end %>
+
+                  <!-- ficheiros já existentes (edit) -->
+                  <%= if @recurso && @recurso.file_paths do %>
+                    <p class="text-sm mt-2 font-semibold">Existing files:</p>
+                    <ul class="list-disc ml-5 text-sm">
+                      <%= for path <- (@recurso.file_paths || []) do %>
+                        <li><%= Path.basename(path) %></li>
+                      <% end %>
+                    </ul>
                   <% end %>
                 </td>
               </tr>
@@ -893,7 +960,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
                     <%= if @mode == :edit do %>
                       Update Resource
                     <% else %>
-                      Create Resource
+                      Add Resource
                     <% end %>
                   </button>
                   <.link navigate={~p"/resources"}

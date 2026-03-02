@@ -19,7 +19,8 @@ defmodule Lrdock4ct.Ontology.Recurso do
     field :duration, :string
     field :author, :string
     field :link, :string
-    field :file_path, :string
+    field :file_paths, {:array, :string}, default: []
+    field :cover_image_path, :string
 
     belongs_to :category, Lrdock4ct.Ontology.Categoria
 
@@ -92,7 +93,8 @@ defmodule Lrdock4ct.Ontology.Recurso do
       :min_age,
       :max_age,
       :link,
-      :file_path,
+      :file_paths,
+      :cover_image_path,
       :category_id
     ])
     |> put_assoc_from_ids(:subjects, attrs["subjects"])

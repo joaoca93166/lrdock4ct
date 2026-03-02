@@ -497,5 +497,9 @@ def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
     Repo.all(Recurso) |> Repo.preload([:category, :years, :subjects])
   end
 
+  def change_recurso(%Recurso{} = recurso, attrs \\ %{}) do
+    Recurso.changeset(recurso, attrs)
+  end
+
   def delete_recurso(%Recurso{} = recurso), do: Repo.delete(recurso)
 end

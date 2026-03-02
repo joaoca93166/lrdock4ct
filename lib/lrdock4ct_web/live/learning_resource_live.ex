@@ -38,6 +38,10 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
                 </td>
               </tr>
 
+              <%= if @recurso.cover_image_path do %>
+                <img src={@recurso.cover_image_path} class="w-48 mt-4 rounded shadow" />
+              <% end %>
+
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
@@ -178,21 +182,17 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
                   </td>
                 </tr>
               <% end %>
-              <%= if @recurso.file_path do %>
+              <%= if @recurso.file_paths && @recurso.file_paths != [] do %>
                 <tr>
-                  <td class="p-2 font-semibold">File</td>
-                  <td class="p-2 flex items-center gap-3">
-                    <a
-                      href={@recurso.file_path}
-                      target="_blank"
-                      class="bg-[#1F9149] hover:bg-green-700 text-white font-semibold px-4 py-2 rounded shadow transition"
-                    >
-                      Download
-                    </a>
-
-                    <span class="text-sm text-gray-700">
-                      <%= Path.basename(@recurso.file_path) %>
-                    </span>
+                  <td class="p-2 font-semibold">Files</td>
+                  <td class="p-2 space-y-2">
+                    <%= for path <- (@recurso.file_paths || []) do %>
+                      <a href={path}
+                        target="_blank"
+                        class="inline-flex items-center px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700">
+                        ⬇ <%= Path.basename(path) %>
+                      </a>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>

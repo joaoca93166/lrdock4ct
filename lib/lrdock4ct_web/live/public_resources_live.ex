@@ -13,6 +13,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
      |> assign(:page_title, "Learning Resources")}
   end
 
+  def handle_event("validate", _params, socket) do
+    {:noreply, socket}
+  end
+
   def render(assigns) do
     ~H"""
     <style>
