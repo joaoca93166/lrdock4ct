@@ -1,10 +1,12 @@
 from lark import Lark, Transformer, v_args
 import os
+import sys
 from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 Base = declarative_base()
-
+file = sys.argv[1]
+layer = sys.argv[2]
 camada_def = 1
 
 class Conceito(Base):

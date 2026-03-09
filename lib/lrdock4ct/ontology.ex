@@ -337,7 +337,7 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
-def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+  def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
     import Ecto.Query
 
     base_query =
@@ -495,6 +495,59 @@ def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
 
   def list_recurso do
     Repo.all(Recurso) |> Repo.preload([:category, :years, :subjects])
+  end
+
+  def list_recurso_paginated(page \\ 1, per_page \\ 10, search \\ nil, category_id \\ nil, subject_ids \\ []) do
+    import Ecto.Query
+
+    base_query =
+      from r in Recurso
+
+
+    base_query =
+      if search && search != "" do
+        from r in base_query,
+          where: ilike(r.title, ^"%#{search}%")
+      else
+        base_query
+      end
+
+    base_query =
+      if category_id && category_id != "" do
+        from r in base_query,
+          where: r.category_id == ^category_id
+      else
+        base_query
+      end
+
+    base_query =
+      if subject_ids != [] do
+        from r in base_query,
+          join: s in assoc(r, :subjects),
+          where: s.id in ^subject_ids
+      else
+        base_query
+      end
+
+    query =
+      from r in base_query,
+        order_by: r.title,
+        preload: [:category, :years, :subjects],
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+
+    recursos = Repo.all(query)
+
+    total =
+      Repo.one(
+        from r in base_query,
+          select: count(r.id)
+      )
+
+    total_pages = ceil(total / per_page)
+
+    {recursos, total_pages}
   end
 
   def change_recurso(%Recurso{} = recurso, attrs \\ %{}) do

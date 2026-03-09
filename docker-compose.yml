@@ -33,6 +33,7 @@ services:
     volumes:
       - .:/app
       - ./assets:/app/assets 
+      - ./uploads:/uploads
 
   ontology-loader:
     build: ./priv/scripts
@@ -40,7 +41,8 @@ services:
       - postgres
     environment:
       - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_dev
-
+    volumes:
+      - ./uploads:/uploads
 
 volumes:
   lrdock4ctdata:
