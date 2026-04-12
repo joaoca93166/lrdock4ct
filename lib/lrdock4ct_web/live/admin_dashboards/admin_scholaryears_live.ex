@@ -114,7 +114,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   # Quando clicas "Delete"
   def handle_event("delete", %{"id" => id}, socket) do
     ano_escolar = Ontology.get_anoescolar(id)
-    {:ok, _} = Ontology.delete_anoescolar(ano_escolar)
+    {:ok, _} = Ontology.delete_ano_escolar(ano_escolar)
 
     {:noreply,
     socket

@@ -4,13 +4,58 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
 
   def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
-    recursos = Ontology.list_recurso()
+    page = 1
+    per_page = 20
+    {recursos, total_pages} = Ontology.list_recurso_paginated(page, per_page)
 
     {:ok,
-     socket
-     |> assign(:admin_name, admin_name)
-     |> assign(:recursos, recursos)
-     |> assign(:page_title, "Learning Resources")}
+      assign(socket,
+        admin_name: admin_name,
+        recursos: recursos,
+        page: page,
+        per_page: per_page,
+        total_pages: total_pages,
+        show_search: false,
+        search_query: nil,
+        page_title: "Learning Resources"
+        )}
+
+  end
+
+  defp reload_page(socket) do
+    {recursos, total_pages} =
+      Ontology.list_recurso_paginated(
+        socket.assigns.page,
+        socket.assigns.per_page,
+        socket.assigns.search_query
+      )
+
+    assign(socket, recursos: recursos, total_pages: total_pages)
+  end
+
+  def handle_event("change_page", %{"page" => page}, socket) do
+    page = String.to_integer(page)
+
+    {recursos, total_pages} =
+      Ontology.list_recurso_paginated(page, socket.assigns.per_page)
+
+    {:noreply,
+    assign(socket,
+      recursos: recursos,
+      page: page,
+      total_pages: total_pages
+    )}
+  end
+
+  def handle_event("toggle_search", _params, socket) do
+    {:noreply, assign(socket, show_search: !socket.assigns.show_search)}
+  end
+
+  def handle_event("search", %{"query" => query}, socket) do
+    {:noreply,
+    socket
+    |> assign(search_query: query, page: 1)
+    |> reload_page()}
   end
 
   def handle_event("validate", _params, socket) do
@@ -30,11 +75,22 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
       <h1 class="text-3xl text-center font-bold mb-8">LRDock4CT</h1>
 
       <div class="max-w-xl mx-auto mb-6">
-        <input
-          type="text"
-          placeholder="Search Learning Resource"
-          class="w-full px-5 py-3 rounded-full shadow focus:outline-none"
-        />
+        <form phx-submit="search" class="flex gap-1">
+          <input
+            type="text"
+            name="query"
+            value={@search_query || ""}
+            placeholder="Search Learning Resource"
+            class="w-full px-5 py-3 rounded-full shadow focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2 rounded text-white"
+            style="background-color: #657094;"
+          >
+            Search
+          </button>
+        </form>
       </div>
 
       <div class="overflow-x-auto shadow rounded-b">
@@ -92,6 +148,46 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
               <% end %>
             </tbody>
         </table>
+        <div class="flex justify-between items-center px-4 py-3 bg-white border-t">
+          <button
+            phx-click="change_page"
+            phx-value-page={@page - 1}
+            disabled={@page == 1}
+            class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+          >
+            Anterior
+          </button>
+
+          <div class="flex items-center gap-2 text-sm text-gray-600">
+            <span>Página <%= @page %> de <%= @total_pages %></span>
+
+            <form phx-submit="change_page" class="flex items-center gap-2">
+              <input
+                type="number"
+                name="page"
+                min="1"
+                max={@total_pages}
+                value={@page}
+                class="w-20 border rounded px-2 py-1 text-sm"
+              />
+              <button
+                type="submit"
+                class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Go
+              </button>
+            </form>
+          </div>
+
+          <button
+            phx-click="change_page"
+            phx-value-page={@page + 1}
+            disabled={@page >= @total_pages}
+            class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
+          >
+            Seguinte
+          </button>
+        </div>
       </div>
     </div>
     """

@@ -85,7 +85,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   end
 
   def handle_event("save_conceito", %{"nome" => nome, "camada" => camada}, socket) do
-    IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
+
     case Ontology.create_conceito(%{"nome" => nome, "camada" => camada}) do
       {:ok, _} ->
         {:noreply,
@@ -138,7 +138,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
   # Quando clicas "Delete"
   def handle_event("delete", %{"id" => id}, socket) do
     conceito = Ontology.get_concept(id)
-    {:ok, _} = Ontology.delete_concept(conceito)
+    {:ok, _} = Ontology.delete_conceito(conceito)
     {:noreply,
     socket
     |> assign(confirm_delete_id: nil, confirm_delete_name: nil)

@@ -9,6 +9,7 @@ defmodule Lrdock4ct.Ontology do
   alias Lrdock4ct.Ontology.Categoria
   alias Lrdock4ct.Ontology.AnoEscolar
   alias Lrdock4ct.Ontology.Recurso
+  alias Lrdock4ct.Ontology.Entidade
 
   #------------------- CONCEITOS ------------------------------
   def list_concepts do
@@ -20,6 +21,31 @@ defmodule Lrdock4ct.Ontology do
   # apagar conceito
   def delete_concept(%Conceito{} = conceito), do: Repo.delete(conceito)
 
+  def delete_conceito(%Conceito{} = conceito) do
+    Repo.transaction(fn ->
+      entidade = Repo.get_by(Entidade, conceito_id: conceito.id)
+
+      usada? =
+        entidade &&
+          Repo.exists?(
+            from t in Triplo,
+              where:
+                t.sujeito_entidade_id == ^entidade.id or
+                t.objeto_entidade_id == ^entidade.id
+          )
+
+      if usada? do
+        Repo.rollback("Entidade está a ser usada em triplos")
+      else
+        if entidade do
+          Repo.delete!(entidade)
+        end
+
+        Repo.delete!(conceito)
+      end
+    end)
+  end
+
   def update_concept(%Conceito{} = conceito, attrs) do
     conceito
     |> Conceito.changeset(attrs)
@@ -27,9 +53,16 @@ defmodule Lrdock4ct.Ontology do
   end
 
   def create_conceito(attrs) do
-    %Conceito{}
-    |> Conceito.changeset(attrs)
-    |> Repo.insert()
+    Repo.transaction(fn ->
+      with {:ok, conceito} <- %Conceito{} |> Conceito.changeset(attrs) |> Repo.insert(),
+          {:ok, _} <- create_entidade_for_conceito(conceito)
+      do
+        conceito
+      else
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
   end
 
   def list_conceito_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil, search \\ nil) do
@@ -325,6 +358,31 @@ defmodule Lrdock4ct.Ontology do
 
   def delete_anoescolar(%AnoEscolar{} = ano_escolar), do: Repo.delete(ano_escolar)
 
+  def delete_ano_escolar(%AnoEscolar{} = ano_escolar) do
+    Repo.transaction(fn ->
+      entidade = Repo.get_by(Entidade, ano_escolar_id: ano_escolar.id)
+
+      usada? =
+        entidade &&
+          Repo.exists?(
+            from t in Triplo,
+              where:
+                t.sujeito_entidade_id == ^entidade.id or
+                t.objeto_entidade_id == ^entidade.id
+          )
+
+      if usada? do
+        Repo.rollback("Entidade está a ser usada em triplos")
+      else
+        if entidade do
+          Repo.delete!(entidade)
+        end
+
+        Repo.delete!(ano_escolar)
+      end
+    end)
+  end
+
   def update_anoescolar(%AnoEscolar{} = ano_escolar, attrs) do
     ano_escolar
     |> AnoEscolar.changeset(attrs)
@@ -332,9 +390,16 @@ defmodule Lrdock4ct.Ontology do
   end
 
   def create_anoescolar(attrs) do
-    %AnoEscolar{}
-    |> AnoEscolar.changeset(attrs)
-    |> Repo.insert()
+    Repo.transaction(fn ->
+      with {:ok, ano_escolar} <- %AnoEscolar{} |> AnoEscolar.changeset(attrs) |> Repo.insert(),
+          {:ok, _} <- create_entidade_for_individuo(ano_escolar)
+      do
+        ano_escolar
+      else
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
   end
 
   def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
@@ -372,26 +437,47 @@ defmodule Lrdock4ct.Ontology do
     {anos, total_pages}
   end
 
-  #------------------- TRIPLOS ------------------------------
-  def list_triples do
-    from(t in Triplo,
-      join: s in assoc(t, :sujeito),
-      join: r in assoc(t, :relacao),
-      join: o in assoc(t, :objeto),
-      select: %{
-        id: t.id,
-        subject: s.nome,
-        relation: r.nome,
-        object: o.nome,
-        layer: t.camada
-      }
+  #------------------- ENTIDADES ------------------------------
+
+  def list_entidades do
+    import Ecto.Query
+
+    from(e in Entidade,
+      left_join: c in assoc(e, :conceito),
+      left_join: a in assoc(e, :ano_escolar),
+      preload: [conceito: c, ano_escolar: a],
+      order_by: [asc: c.nome, asc: a.nome]
     )
-    |> Lrdock4ct.Repo.all()
+    |> Repo.all()
   end
+
+  def create_entidade_for_conceito(conceito) do
+    %Entidade{}
+    |> Entidade.changeset(%{
+      tipo: "conceito",
+      conceito_id: conceito.id
+    })
+    |> Repo.insert()
+  end
+
+  def create_entidade_for_individuo(individuo) do
+    %Entidade{}
+    |> Entidade.changeset(%{
+      tipo: "individuo",
+      ano_escolar_id: individuo.id
+    })
+    |> Repo.insert()
+  end
+  #------------------- TRIPLOS ------------------------------
+
 
   def get_triplo(id) do
     Repo.get!(Triplo, id)
-    |> Repo.preload([:sujeito, :relacao, :objeto])
+    |> Repo.preload([
+      :relacao,
+      sujeito: [:conceito, :ano_escolar],
+      objeto: [:conceito, :ano_escolar]
+    ])
   end
 
   def delete_triplo(%Triplo{} = triplo), do: Repo.delete(triplo)
@@ -403,11 +489,17 @@ defmodule Lrdock4ct.Ontology do
       from t in Triplo,
         join: s in assoc(t, :sujeito),
         join: r in assoc(t, :relacao),
-        join: o in assoc(t, :objeto)
+        join: o in assoc(t, :objeto),
+
+        left_join: sc in assoc(s, :conceito),
+        left_join: sa in assoc(s, :ano_escolar),
+
+        left_join: oc in assoc(o, :conceito),
+        left_join: oa in assoc(o, :ano_escolar)
 
     base_query =
       if layer_filter do
-        from [t, s, r, o] in base_query,
+        from [t, s, r, o, sc, sa, oc, oa] in base_query,
           where: t.camada == ^layer_filter
       else
         base_query
@@ -417,25 +509,25 @@ defmodule Lrdock4ct.Ontology do
       if search && search != "" do
         like = "%#{search}%"
 
-        from [t, s, r, o] in base_query,
+        from [t, s, r, o, sc, sa, oc, oa] in base_query,
           where:
-            ilike(s.nome, ^like) or
+            ilike(fragment("COALESCE(?, ?)", sc.nome, sa.nome), ^like) or
             ilike(r.nome, ^like) or
-            ilike(o.nome, ^like)
+            ilike(fragment("COALESCE(?, ?)", oc.nome, oa.nome), ^like)
       else
         base_query
       end
 
     paged_query =
-      from [t, s, r, o] in base_query,
+      from [t, s, r, o, sc, sa, oc, oa] in base_query,
         select: %{
           id: t.id,
-          subject: s.nome,
+          subject: fragment("COALESCE(?, ?)", sc.nome, sa.nome),
           relation: r.nome,
-          object: o.nome,
+          object: fragment("COALESCE(?, ?)", oc.nome, oa.nome),
           layer: t.camada
         },
-        order_by: s.nome,
+        order_by: fragment("COALESCE(?, ?)", sc.nome, sa.nome),
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 
@@ -444,7 +536,7 @@ defmodule Lrdock4ct.Ontology do
     total =
       base_query
       |> exclude(:order_by)
-      |> select([t, _s, _r, _o], count(t.id))
+      |> select([t, _s, _r, _o, _sc, _sa, _oc, _oa], count(t.id))
       |> Repo.one()
 
     total_pages = ceil(total / per_page)

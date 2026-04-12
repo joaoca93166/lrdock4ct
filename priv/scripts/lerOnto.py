@@ -17,6 +17,15 @@ class Conceito(Base):
 
     individuos = relationship("Individuo", back_populates="conceito")
 
+class Entidade(Base):
+    __tablename__ = "entidades"
+    id = Column(Integer, primary_key=True)
+    tipo = Column(String, nullable=False)
+    coonceito_id = Column(Integer, ForeignKey("conceitos.id"))
+    ano_escolar_id = Column(Integer, ForeignKey("anos_escolares.id"))
+    
+
+
 
 class Relacao(Base):
     __tablename__ = "relacoes"
@@ -233,6 +242,10 @@ def inserir_ontologia(dados, session):
     for conceito in dados["conceitos"]:
         if not session.query(Conceito).filter_by(nome=conceito).first():
             session.add(Conceito(nome=conceito, camada = camada_def))
+        entidade = session.query(Entidade).filter_by(conceito_id=conceito.id).first()
+        if not entidade:
+            entidade = Entidade(tipo="conceito", conceito_id=conceito.id)
+            session.add(entidade)
 
     # Inserir relações
     for rel in dados["relacoes"]:
@@ -260,27 +273,33 @@ def inserir_ontologia(dados, session):
     """
     # Inserir triplos
     for sujeito, predicados in dados["triplos"]:
-        sujeito_obj = session.query(Conceito).filter_by(nome=sujeito).first()
-        if not sujeito_obj:
+        #sujeito_obj = session.query(Conceito).filter_by(nome=sujeito).first()
+        sujeito_ent = session.query(Entidade).join(Conceito, Entidade.conceito_id==Conceito.id)\
+                        .filter(Conceito.nome==sujeito).first()
+        #if not sujeito_ent:
+        #    sujeito_ent = session.query(Entidade).join(AnoEscolar, Entidade.ano_escolar_id==AnoEscolar.id)\
+        #                .filter(AnoEscolar.nome==sujeito_nome).first()
+        if not sujeito_ent:
             continue
 
         for verbo, objeto in predicados:
             #print(verbo)
             rel = session.query(Relacao).filter_by(nome=verbo).first()
             objeto_obj = session.query(Conceito).filter_by(nome=objeto).first()
-
+            objeto_ent = session.query(Entidade).join(Conceito, Entidade.conceito_id==Conceito.id)\
+                            .filter(Conceito.nome==objeto).first()
             if rel and objeto_obj:
                 existe = session.query(Triplo).filter_by(
-                    sujeito_id=sujeito_obj.id,
+                    sujeito_entidade_id=sujeito_ent.id,
                     relacao_id=rel.id,
-                    objeto_id=objeto_obj.id
+                    objeto_entidade_id=objeto_ent.id
                 ).first()
 
                 if not existe:
                     session.add(Triplo(
-                        sujeito=sujeito_obj,
+                        sujeito_entidade_id=sujeito_ent.id,
                         relacao=rel,
-                        objeto=objeto_obj,
+                        objeto_entidade_id=objeto_ent.id,
                         camada = camada_def
                     ))
 

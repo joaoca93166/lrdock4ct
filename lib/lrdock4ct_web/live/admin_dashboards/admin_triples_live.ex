@@ -10,12 +10,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
       Ontology.list_triplo_paginated(page, per_page)
     relacoes = Ontology.list_relacao()
     conceitos = Ontology.list_concepts()
+    entidades = Ontology.list_entidades()
 
     {:ok,
       assign(socket,
         triplos: triplos,
         relacoes: relacoes,
         conceitos: conceitos,
+        entidades: entidades,
         page: page,
         per_page: per_page,
         total_pages: total_pages,
@@ -40,6 +42,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
       )
 
     assign(socket, triplos: triplos, total_pages: total_pages)
+  end
+
+  defp e_label(e) do
+    cond do
+      e.conceito -> e.conceito.nome
+      e.ano_escolar -> e.ano_escolar.nome
+      true -> "Sem nome"
+    end
   end
 
   def handle_event("change_page", %{"page" => page}, socket) do
@@ -84,9 +94,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
   def handle_event("save_triplo", %{"sujeito" => sujeito, "relacao" => relacao, "objeto" => objeto, "camada" => camada}, socket) do
     #IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
     case Ontology.create_triplo(%{
-      "sujeito_id" => sujeito,
+      "sujeito_entidade_id" => sujeito,
       "relacao_id" => relacao,
-      "objeto_id" => objeto,
+      "objeto_entidade_id" => objeto,
       "camada" => camada
     }) do
       {:ok, _} ->
@@ -134,9 +144,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     triplo = Ontology.get_triplo(id)
 
     case Ontology.update_triplo(triplo, %{
-          "sujeito_id" => params["sujeito"],
+          "sujeito_entidade_id" => params["sujeito"],
           "relacao_id" => params["relacao"],
-          "objeto_id" => params["objeto"],
+          "objeto_entidade_id" => params["objeto"],
           "camada" => params["camada"]
         }) do
       {:ok, _} ->
@@ -371,7 +381,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               </h3>
               <p class="mt-1 text-sm text-gray-500">
                 Are you sure you want to delete the Triple
-                <b><%= @confirm_delete_triple.sujeito.nome %> -> <%= @confirm_delete_triple.relacao.nome %> -> <%= @confirm_delete_triple.objeto.nome %></b>?
+                <b><%= e_label(@confirm_delete_triple.sujeito) %> -> <%= @confirm_delete_triple.relacao.nome %> -> <%= e_label(@confirm_delete_triple.objeto) %></b>?
                 This action cannot be undone.
               </p>
             </div>
@@ -442,8 +452,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                       .includes(this.search.toLowerCase())
                   }
                 }"
-                data-selected-id={@editing && @editing_triple.sujeito_id}
-                data-selected-label={@editing && @editing_triple.sujeito.nome}
+                data-selected-id={@editing && @editing_triple.sujeito.id}
+                data-selected-label={@editing && e_label(@editing_triple.sujeito)}
                 class="relative"
               >
                 <button
@@ -455,7 +465,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 </button>
 
                 <input type="hidden" name="sujeito"
-                  value={@editing && @editing_triple.sujeito_id}
+
                   x-ref="hidden"
                   x-bind:value="selectedId" />
 
@@ -472,14 +482,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                     class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                   />
                   <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                    <%= for c <- @conceitos do %>
+                    <%= for e <- @entidades do %>
                       <label
                         x-show="matches($el)"
                         class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
                       >
                         <div
-                          data-id={c.id}
-                          data-label={c.nome}
+                          data-id={e.id}
+                          data-label={e_label(e)}
                           @click="
                             selectedId = $el.dataset.id;
                             selectedLabel = $el.dataset.label;
@@ -488,7 +498,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                           "
                           class="w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
                         >
-                          <%= c.nome %>
+                          <%= e_label(e) %>
                         </div>
                       </label>
                     <% end %>
@@ -586,8 +596,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                       .includes(this.search.toLowerCase())
                   }
                 }"
-                data-selected-id={@editing && @editing_triple.objeto_id}
-                data-selected-label={@editing && @editing_triple.objeto.nome}
+                data-selected-id={@editing && @editing_triple.objeto.id}
+                data-selected-label={@editing && e_label(@editing_triple.objeto)}
                 class="relative"
               >
                 <button
@@ -599,7 +609,6 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                 </button>
 
                 <input type="hidden" name="objeto"
-                  value={@editing && @editing_triple.objeto_id}
                   x-ref="hidden"
                   x-bind:value="selectedId" />
 
@@ -616,14 +625,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                     class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                   />
                   <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                    <%= for c <- @conceitos do %>
+                    <%= for e <- @entidades do %>
                       <label
                         x-show="matches($el)"
                         class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
                       >
                         <div
-                          data-id={c.id}
-                          data-label={c.nome}
+                          data-id={e.id}
+                          data-label={e_label(e)}
                           @click="
                             selectedId = $el.dataset.id;
                             selectedLabel = $el.dataset.label;
@@ -632,7 +641,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                           "
                           class="w-full px-3 py-2 hover:bg-gray-100 cursor-pointer"
                         >
-                          <%= c.nome %>
+                          <%= e_label(e) %>
                         </div>
                       </label>
                     <% end %>
