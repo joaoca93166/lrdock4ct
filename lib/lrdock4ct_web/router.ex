@@ -1,4 +1,5 @@
 defmodule Lrdock4ctWeb.Router do
+
   use Lrdock4ctWeb, :router
 
   import Phoenix.VerifiedRoutes
@@ -45,7 +46,7 @@ defmodule Lrdock4ctWeb.Router do
     live "/admin/dashboard/courses", AdminDashboards.AdminCoursesLive , :index
     live "/admin/dashboard/categories", AdminDashboards.AdminCategoriesLive , :index
     live "/admin/dashboard/scholaryears", AdminDashboards.AdminScholaryearsLive , :index
-    live "/resources/:id/edit", PublicResourcesLiveForm
+    live "/resources/:id/edit", PublicResourcesFormLive
   end
 
 
@@ -59,7 +60,7 @@ defmodule Lrdock4ctWeb.Router do
 
     get "/", HomePageController, :index
     live "/resources", PublicResourcesLive
-    live "/resources/new", PublicResourcesLiveForm
+    live "/resources/new", PublicResourcesFormLive
     live "/resources/:id", LearningResourceLive
   end
 

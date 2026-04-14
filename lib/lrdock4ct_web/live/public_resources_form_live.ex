@@ -1,4 +1,4 @@
-defmodule Lrdock4ctWeb.PublicResourcesLiveForm do
+defmodule Lrdock4ctWeb.PublicResourcesFormLive do
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 

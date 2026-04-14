@@ -1,4 +1,5 @@
 defmodule Lrdock4ctWeb.AdminDashboardLive do
+alias Lrdock4ct.Ontology
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
@@ -8,23 +9,28 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
 
   # Fallback se não for passado
   def mount(_params, _session, socket) do
-    #recursos = Ontology.list_recurso()
     page = 1
     per_page = 10
     {recursos, total_pages} = Ontology.list_recurso_paginated(page, per_page)
 
 
-    {:ok,
-      assign(socket,
-        username: "Admin",
-        recursos: recursos,
-        page: page,
-        per_page: per_page,
-        total_pages: total_pages,
-        show_search: false,
-        search_query: nil,
-        confirm_delete_id: nil,
-        confirm_delete_resource: nil)}
+    {:ok, socket
+      |> assign(
+          username: "Admin",
+          recursos: recursos,
+          page: page,
+          per_page: per_page,
+          total_pages: total_pages,
+          load_onto_layer: false,
+          show_search: false,
+          search_query: nil,
+          confirm_delete_id: nil,
+          confirm_delete_resource: nil)
+      |> allow_upload(:file,
+          accept: ~w(.txt),
+          max_entries: 1,
+          auto_upload: true
+      )}
   end
 
   defp reload_page(socket) do
@@ -82,28 +88,46 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
     |> reload_page()}
   end
 
-  def load_layer(conn, %{"ontology_file" => file, "layer" => layer}) do
-    path = file.path
-
-    {output, status} =
-      System.cmd("docker", [
-        "compose",
-        "run",
-        "--rm",
-        "ontology-loader",
-        path,
-        layer
-      ])
-
-    IO.inspect(output)
-
-    if status == 0 do
-      put_flash(conn, :info, "Layer loaded successfully")
-    else
-      put_flash(conn, :error, "Error loading layer")
-    end
-    |> redirect(to: "/admin")
+  def handle_event("load_ontology", _params, socket) do
+    {:noreply, assign(socket, load_onto_layer: true)}
   end
+
+  def handle_event("cancel_load", _, socket) do
+    {:noreply, assign(socket, load_onto_layer: false)}
+  end
+
+  def handle_event("ontology_file", %{"camada" => camada}, socket) do
+    uploaded_files =
+      consume_uploaded_entries(socket, :file, fn %{path: path}, entry ->
+        dest = Path.join("/uploads", entry.client_name)
+        File.cp!(path, dest)
+        {:ok, dest}
+      end)
+
+    Enum.each(uploaded_files, fn file_path ->
+      {output, status} =
+        System.cmd("docker", [
+          "compose",
+          "run",
+          "--rm",
+          "ontology-loader",
+          file_path,
+          camada
+        ])
+
+      IO.inspect(output)
+
+      if status != 0 do
+        IO.puts("Erro ao carregar ontologia")
+      end
+    end)
+
+    {:noreply,
+      socket
+      |> assign(load_onto_layer: false)
+      |> put_flash(:info, "Ontologia carregada com sucesso")}
+  end
+
 
   def render(assigns) do
     ~H"""
@@ -139,6 +163,11 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
                 <Heroicons.plus_circle mini class="w-5 h-5" />
                 <span>Add Resource</span>
               </.link>
+              <button
+                phx-click="load_ontology" class="flex items-center hover:bg-yellow-700 text-white px-4 py-2 rounded transition" style="background-color: #ded759;">
+                <Heroicons.arrow_up_tray mini class="w-5 h-5" />
+                <span>Load Ontology Layer</span>
+              </button>
             </div>
           </div>
 
@@ -303,6 +332,73 @@ defmodule Lrdock4ctWeb.AdminDashboardLive do
               Delete
             </button>
           </div>
+        </div>
+      </div>
+    <% end %>
+    <%= if @load_onto_layer do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="cancel_load"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            Load Ontology Layer
+          </h3>
+
+          <!-- FORM -->
+          <form
+            phx-submit="ontology_file"
+            class="grid grid-cols-2 gap-4 items-end"
+          >
+
+            <div id="file" >
+              <.live_file_input upload={@uploads.file} />
+            </div>
+
+            <%= for entry <- @uploads.file.entries do %>
+              <p class="text-sm text-gray-600 mt-1">
+                Selected: <%= entry.client_name %>
+              </p>
+            <% end %>
+
+            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+              <%= for camada <- 1..4 do %>
+                <option value={camada}>
+                  <%= camada %>
+                </option>
+              <% end %>
+            </select>
+
+            <!-- BUTTONS -->
+            <div class="col-span-4 flex justify-end gap-3 mt-4">
+              <button
+                type="button"
+                phx-click="cancel_load"
+                class="px-4 py-2 rounded border"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                class="px-4 py-2 rounded bg-green-700 text-white"
+              >
+                Save
+              </button>
+            </div>
+
+          </form>
         </div>
       </div>
     <% end %>
