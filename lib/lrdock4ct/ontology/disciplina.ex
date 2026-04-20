@@ -14,5 +14,6 @@ defmodule Lrdock4ct.Ontology.Disciplina do
     disciplina
     |> cast(attrs, [:nome])
     |> validate_required([:nome])
+    |> unique_constraint(:nome)
   end
 end

@@ -46,6 +46,12 @@ defmodule Lrdock4ctWeb.Router do
     live "/admin/dashboard/courses", AdminDashboards.AdminCoursesLive , :index
     live "/admin/dashboard/categories", AdminDashboards.AdminCategoriesLive , :index
     live "/admin/dashboard/scholaryears", AdminDashboards.AdminScholaryearsLive , :index
+
+  end
+
+  scope "/admin", Lrdock4ctWeb do
+    pipe_through [:browser, :admin_auth]
+
     live "/resources/:id/edit", PublicResourcesFormLive
   end
 
@@ -60,7 +66,7 @@ defmodule Lrdock4ctWeb.Router do
 
     get "/", HomePageController, :index
     live "/resources", PublicResourcesLive
-    live "/resources/new", PublicResourcesFormLive
+    live "/resources/new", PublicResourcesFormLive, :new
     live "/resources/:id", LearningResourceLive
   end
 

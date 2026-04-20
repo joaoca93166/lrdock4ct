@@ -28,8 +28,7 @@ alias Lrdock4ct.Ontology
           confirm_delete_resource: nil)
       |> allow_upload(:file,
           accept: ~w(.txt),
-          max_entries: 1,
-          auto_upload: true
+          max_entries: 1
       )}
   end
 
@@ -97,24 +96,25 @@ alias Lrdock4ct.Ontology
   end
 
   def handle_event("ontology_file", %{"camada" => camada}, socket) do
+    upload_dir = "priv/static/uploads"
+    File.mkdir_p!(upload_dir)
+
     uploaded_files =
       consume_uploaded_entries(socket, :file, fn %{path: path}, entry ->
-        dest = Path.join("/uploads", entry.client_name)
+        dest = Path.join(upload_dir, entry.client_name)
         File.cp!(path, dest)
         {:ok, dest}
       end)
 
+    IO.inspect(uploaded_files, label: "UPLOADED FILES")
     Enum.each(uploaded_files, fn file_path ->
+      #file_name = Path.basename(file_path)
       {output, status} =
-        System.cmd("docker", [
-          "compose",
-          "run",
-          "--rm",
-          "ontology-loader",
+        System.cmd("python3", [
+          "priv/scripts/lerOnto.py",
           file_path,
           camada
         ])
-
       IO.inspect(output)
 
       if status != 0 do
@@ -126,6 +126,10 @@ alias Lrdock4ct.Ontology
       socket
       |> assign(load_onto_layer: false)
       |> put_flash(:info, "Ontologia carregada com sucesso")}
+  end
+
+  def handle_event("validate_upload", _params, socket) do
+    {:noreply, socket}
   end
 
 
@@ -214,7 +218,7 @@ alias Lrdock4ct.Ontology
                   <td class="p-3 flex justify-center gap-3">
                     <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
                     <.link
-                      navigate={~p"/resources/#{recurso.id}/edit"}
+                      navigate={~p"/admin/resources/#{recurso.id}/edit"}
                       class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
                       style="background-color: #1F9149;"
                     >
@@ -359,26 +363,36 @@ alias Lrdock4ct.Ontology
           <!-- FORM -->
           <form
             phx-submit="ontology_file"
+            phx-change="validate_upload"
             class="grid grid-cols-2 gap-4 items-end"
           >
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-700">
+                Ontology File
+              </label>
+              <div id="file" >
+                <.live_file_input upload={@uploads.file} />
+              </div>
 
-            <div id="file" >
-              <.live_file_input upload={@uploads.file} />
+              <%= for entry <- @uploads.file.entries do %>
+                <p class="text-sm text-gray-600 mt-1">
+                  Selected: <%= entry.client_name %>
+                </p>
+              <% end %>
             </div>
 
-            <%= for entry <- @uploads.file.entries do %>
-              <p class="text-sm text-gray-600 mt-1">
-                Selected: <%= entry.client_name %>
-              </p>
-            <% end %>
-
-            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
-              <%= for camada <- 1..4 do %>
-                <option value={camada}>
-                  <%= camada %>
-                </option>
-              <% end %>
-            </select>
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-700">
+                Layer
+              </label>
+              <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+                <%= for camada <- 1..4 do %>
+                  <option value={camada}>
+                    <%= camada %>
+                  </option>
+                <% end %>
+              </select>
+            </div>
 
             <!-- BUTTONS -->
             <div class="col-span-4 flex justify-end gap-3 mt-4">

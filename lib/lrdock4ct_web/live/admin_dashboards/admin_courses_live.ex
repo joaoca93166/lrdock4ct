@@ -20,6 +20,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
        confirm_delete_name: nil,
        show_search: false,
        search_query: nil,
+       show_error_model: false,
        username: "Admin"
      )}
   end
@@ -65,7 +66,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
         socket
         |> assign(:adding, false)
         |> reload_page()
-        |> put_flash(:info, "Disciplina adicionada com sucesso!")}
+        |> put_flash(:info, "Disciplina adicionada com sucesso!")
+        |> assign(form: to_form(%{}))}
 
       {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
@@ -82,8 +84,6 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
   end
 
   def handle_event("save_edit", %{"_id" => id, "nome" => nome}, socket) do
-    IO.inspect(%{id: id, nome: nome}, label: "🟢 save_edit params")
-
     disciplina = Ontology.get_disciplina(id)
 
     case Ontology.update_disciplina(disciplina, %{nome: nome}) do
@@ -97,7 +97,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
          |> put_flash(:info, "Disciplina atualizada com sucesso!")}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Erro ao atualizar.")}
+        {:noreply, socket
+          |> assign(:editing_id, nil)
+
+          |> assign(:adding, false)
+          |> put_flash( :error, "Erro ao atualizar.")
+          |> assign(:show_error_model, true )}
     end
   end
 
@@ -122,6 +127,10 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
 
   def handle_event("cancel_delete", _, socket) do
     {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
+  end
+
+  def handle_event("close_error_model", _, socket) do
+    {:noreply, assign(socket, show_error_model: false, edited_nome: nil)}
   end
 
   def handle_event("toggle_search", _params, socket) do
@@ -393,6 +402,42 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
             </div>
           </form>
         </div>
+      </div>
+    <% end %>
+    <%= if @show_error_model do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="close_error_model"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <p>Error while editing Subject {@edited_nome}</p>
+
+            <!-- BUTTONS -->
+          <div class="col-span-4 flex justify-end gap-3 mt-4">
+            <button
+              phx-click="close_error_model"
+              class="px-4 py-2 rounded bg-green-700 text-white"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    <%= for {type, msg} <- @flash do %>
+      <div class={"flash flash-#{type}"}>
+        <%= msg %>
       </div>
     <% end %>
     """

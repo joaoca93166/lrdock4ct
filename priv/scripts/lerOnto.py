@@ -1,13 +1,20 @@
 from lark import Lark, Transformer, v_args
 import os
 import sys
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, UniqueConstraint, DateTime
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from sqlalchemy.sql import func
+from datetime import datetime, timezone
 
 Base = declarative_base()
-file = sys.argv[1]
-layer = sys.argv[2]
-camada_def = 1
+if len(sys.argv) > 1:
+    file = sys.argv[1]
+    layer = sys.argv[2]
+else: 
+    file = "OntoCnE.txt"
+    layer = 1
+
+camada_def = layer
 
 class Conceito(Base):
     __tablename__ = "conceitos"
@@ -15,16 +22,18 @@ class Conceito(Base):
     nome = Column(String, unique=True, nullable=False)
     camada = Column(Integer)
 
-    individuos = relationship("Individuo", back_populates="conceito")
 
 class Entidade(Base):
     __tablename__ = "entidades"
     id = Column(Integer, primary_key=True)
     tipo = Column(String, nullable=False)
-    coonceito_id = Column(Integer, ForeignKey("conceitos.id"))
+    conceito_id = Column(Integer, ForeignKey("conceitos.id"))
     ano_escolar_id = Column(Integer, ForeignKey("anos_escolares.id"))
+    inserted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     
-
+    conceito = relationship("Conceito")
+    ano_escolar = relationship("AnoEscolar")
 
 
 class Relacao(Base):
@@ -33,36 +42,49 @@ class Relacao(Base):
     nome = Column(String, unique=True, nullable=False)
     camada = Column(Integer)
 
-
 class Triplo(Base):
     __tablename__ = "triplos"
+
     id = Column(Integer, primary_key=True)
 
-    sujeito_id = Column(Integer, ForeignKey("conceitos.id"))
+    sujeito_entidade_id = Column(Integer, ForeignKey("entidades.id"))
     relacao_id = Column(Integer, ForeignKey("relacoes.id"))
-    objeto_id = Column(Integer, ForeignKey("conceitos.id"))
+    objeto_entidade_id = Column(Integer, ForeignKey("entidades.id"))
+
     camada = Column(Integer)
 
-    sujeito = relationship("Conceito", foreign_keys=[sujeito_id])
+    sujeito = relationship("Entidade", foreign_keys=[sujeito_entidade_id])
     relacao = relationship("Relacao")
-    objeto = relationship("Conceito", foreign_keys=[objeto_id])
+    objeto = relationship("Entidade", foreign_keys=[objeto_entidade_id])
 
-    __table_args__ = (UniqueConstraint('sujeito_id', 'relacao_id', 'objeto_id', name='_triplo_uc'),)
+    __table_args__ = (
+        UniqueConstraint(
+            'sujeito_entidade_id',
+            'relacao_id',
+            'objeto_entidade_id',
+            name='_triplo_uc'
+        ),
+    )
 
+class AnoEscolar(Base):
+    __tablename__ = "anos_escolares"
 
-class Individuo(Base):
-    __tablename__ = "individuos"
     id = Column(Integer, primary_key=True)
-    nome = Column(String, nullable=False)
-    conceito_id = Column(Integer, ForeignKey("conceitos.id"))
+    nome = Column(String)
 
-    conceito = relationship("Conceito", back_populates="individuos")
+#class Individuo(Base):
+#    __tablename__ = "individuos"
+#    id = Column(Integer, primary_key=True)
+#    nome = Column(String, nullable=False)
+#    conceito_id = Column(Integer, ForeignKey("conceitos.id"))
+
+#    conceito = relationship("Conceito", back_populates="individuos")
 
 
 #quando lê a linha conceitos -> cria tabela conceitos e carrega nela os varios conceitos listados - talvez criar dic com os concitos
 
 
-ontoFile = open("OntoCnE.txt", "r", encoding="utf8")
+ontoFile = open(file, "r", encoding="utf8")
 
 ontoCont = ontoFile.read()
 
@@ -236,59 +258,62 @@ class OntologiaTransformer(Transformer):
 
         return dados_onto
 
-
 def inserir_ontologia(dados, session):
-    # Inserir conceitos
-    for conceito in dados["conceitos"]:
-        if not session.query(Conceito).filter_by(nome=conceito).first():
-            session.add(Conceito(nome=conceito, camada = camada_def))
-        entidade = session.query(Entidade).filter_by(conceito_id=conceito.id).first()
-        if not entidade:
-            entidade = Entidade(tipo="conceito", conceito_id=conceito.id)
-            session.add(entidade)
 
-    # Inserir relações
+    # ---- CONCEITOS + ENTIDADES ----
+    for conceito_nome in dados["conceitos"]:
+        conceito = session.query(Conceito).filter_by(nome=conceito_nome).first()
+
+        if not conceito:
+            conceito = Conceito(nome=conceito_nome, camada=camada_def)
+            session.add(conceito)
+            session.flush()
+
+        entidade = session.query(Entidade).filter_by(conceito_id=conceito.id).first()
+
+        if not entidade:
+            session.add(Entidade(tipo="conceito", conceito_id=conceito.id))
+
+    # ---- RELAÇÕES ----
     for rel in dados["relacoes"]:
         if not session.query(Relacao).filter_by(nome=rel).first():
-            session.add(Relacao(nome=rel, camada = camada_def))
-
-    session.commit()  # commit inicial para garantir IDs disponíveis
-
-    # Inserir indivíduos
-
-    """
-    if "individuos" in dados and dados["individuos"]:
-        for ind in dados["individuos"]:
-            nome = ind[0]
-            conceito = ind[1] if len(ind) > 1 else None
-            if conceito:
-                c = session.query(Conceito).filter_by(nome=conceito).first()
-                if c:
-                    session.add(Individuo(nome=nome, conceito=c))
-            else:
-                session.add(Individuo(nome=nome))
-        session.commit()
+            session.add(Relacao(nome=rel, camada=camada_def))
 
     session.commit()
-    """
-    # Inserir triplos
+
+    # ---- TRIPLOS ----
     for sujeito, predicados in dados["triplos"]:
-        #sujeito_obj = session.query(Conceito).filter_by(nome=sujeito).first()
-        sujeito_ent = session.query(Entidade).join(Conceito, Entidade.conceito_id==Conceito.id)\
-                        .filter(Conceito.nome==sujeito).first()
-        #if not sujeito_ent:
-        #    sujeito_ent = session.query(Entidade).join(AnoEscolar, Entidade.ano_escolar_id==AnoEscolar.id)\
-        #                .filter(AnoEscolar.nome==sujeito_nome).first()
+
+        sujeito_ent = session.query(Entidade)\
+            .join(Conceito, Entidade.conceito_id == Conceito.id)\
+            .filter(Conceito.nome == sujeito)\
+            .first()
+
+        if not sujeito_ent:
+            sujeito_ent = session.query(Entidade)\
+                .join(AnoEscolar, Entidade.ano_escolar_id == AnoEscolar.id)\
+                .filter(AnoEscolar.nome == sujeito)\
+                .first()
+
         if not sujeito_ent:
             continue
 
         for verbo, objeto in predicados:
-            #print(verbo)
+
             rel = session.query(Relacao).filter_by(nome=verbo).first()
-            objeto_obj = session.query(Conceito).filter_by(nome=objeto).first()
-            objeto_ent = session.query(Entidade).join(Conceito, Entidade.conceito_id==Conceito.id)\
-                            .filter(Conceito.nome==objeto).first()
-            if rel and objeto_obj:
+
+            objeto_ent = session.query(Entidade)\
+                .join(Conceito, Entidade.conceito_id == Conceito.id)\
+                .filter(Conceito.nome == objeto)\
+                .first()
+
+            if not objeto_ent:
+                objeto_ent = session.query(Entidade)\
+                    .join(AnoEscolar, Entidade.ano_escolar_id == AnoEscolar.id)\
+                    .filter(AnoEscolar.nome == objeto)\
+                    .first()
+
+            if rel and objeto_ent:
                 existe = session.query(Triplo).filter_by(
                     sujeito_entidade_id=sujeito_ent.id,
                     relacao_id=rel.id,
@@ -298,16 +323,16 @@ def inserir_ontologia(dados, session):
                 if not existe:
                     session.add(Triplo(
                         sujeito_entidade_id=sujeito_ent.id,
-                        relacao=rel,
+                        relacao_id=rel.id,
                         objeto_entidade_id=objeto_ent.id,
-                        camada = camada_def
+                        camada=camada_def
                     ))
 
     session.commit()
 
 parser = Lark(grammar, start='file')
 
-with open("OntoCnE.txt", 'r') as f:
+with open(file, 'r') as f:
     conteudo = f.read()
 
 tree = parser.parse(conteudo)
@@ -331,7 +356,7 @@ if erros:
 
 
 #setup db
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("PYTHON_DATABASE_URL")
 
 engine = create_engine(DATABASE_URL)
 Base.metadata.create_all(engine)

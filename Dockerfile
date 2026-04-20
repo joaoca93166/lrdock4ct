@@ -1,14 +1,19 @@
 FROM hexpm/elixir:1.14.5-erlang-25.3.2.20-debian-bullseye-20250407-slim AS build
 
 RUN apt-get update && apt-get install -y \
-    curl gnupg && \
-    curl -fsSL https://deb.nodesource.com/setup_18.x | bash - && \
-    apt-get install -y nodejs build-essential git && \
-    rm -rf /var/lib/apt/lists/*
+    nodejs \
+    npm \
+    build-essential \
+    git \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 ENV MIX_ENV=prod
+
+RUN pip3 install --no-cache-dir lark sqlalchemy psycopg2-binary
 
 # Dependências Elixir
 COPY mix.exs mix.lock ./

@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: "ecto://postgres:postgres@postgres:5432/lrdock4ct_dev"
+      PYTHON_DATABASE_URL: "postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_dev"
       MIX_ENV: dev
     command: ["mix", "phx.server"]
     ports:
@@ -40,7 +41,7 @@ services:
     depends_on:
       - postgres
     environment:
-      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_dev
+      - PYTHON_DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/lrdock4ct_dev
     volumes:
       - ./uploads:/uploads
 

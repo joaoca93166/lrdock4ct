@@ -248,7 +248,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
         </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <form phx-submit="save" phx-change="noop" enctype="multipart/form-data" class="bg-[#f4f5fb]">
+        <.form for={%{}} phx-submit="save" phx-change="noop" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
@@ -973,7 +973,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
 
             </tbody>
           </table>
-        </form>
+        </.form>
       </main>
     </div>
     """
