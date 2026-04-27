@@ -14,5 +14,7 @@ defmodule Lrdock4ct.Ontology.Categoria do
     categoria
     |> cast(attrs, [:nome])
     |> validate_required([:nome])
+    |> unique_constraint(:nome)
+    |> foreign_key_constraint(:resources, name: :resources_category_id_fkey)
   end
 end

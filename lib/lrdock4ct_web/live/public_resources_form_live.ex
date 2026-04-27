@@ -2,6 +2,8 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
+
+  # CARREGAR TRIPLOS DA CAMADA 2 E 4
   def mount(params, session, socket) do
     admin_name = Map.get(session, "admin_username")
     linguagens = Ontology.list_linguagem()
@@ -24,6 +26,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
      |> assign(:concepts_names, nil)
      |> assign(:guidelines_names, nil)
      |> assign(:form_params, nil)
+     |> assign(:show_flash_model, nil )
      |> assign(:page_title, "New Learning Resource")
      |> allow_upload(:files,
         accept: ~w(.pdf .doc .docx .png .jpg .zip),
@@ -155,14 +158,15 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
             {:noreply,
             socket
             |> put_flash(:info, "Resource created successfully")
-            |> push_navigate(to: "/resources")}
-
+            |> assign(:show_flash_model, "ok" )}
+            #|> push_navigate(to: "/resources")
           {:error, %Ecto.Changeset{} = changeset} ->
 
             {:noreply,
             socket
-            |> put_flash(:error, "Error creating resource")
-            |> assign(:changeset, changeset)}
+            |> put_flash(:info, "Error creating resource")
+            |> assign(:changeset, changeset)
+            |> assign(:show_flash_model, "er" )}
         end
       :edit ->
         recurso = socket.assigns.recurso
@@ -188,12 +192,27 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
             {:noreply,
             socket
             |> put_flash(:info, "Resource updated successfully")
-            |> push_navigate(to: "/resources")}
+            |> assign(:show_flash_model, "ok" )}
 
           {:error, changeset} ->
-            {:noreply, assign(socket, :changeset, changeset)}
+            {:noreply,
+            socket
+            |> put_flash(:info, "Error updating resource")
+            |> assign(:changeset, changeset)
+            |> assign(:show_flash_model, "er" )}
         end
     end
+  end
+
+  def handle_event("confirm_flash_model", _, socket) do
+    {:noreply,
+    socket
+    |> assign(:show_flash_mode, nil)
+    |> push_navigate(to: "/resources")}
+  end
+
+  def handle_event("close_flash_model", _, socket) do
+    {:noreply, assign(socket, show_flash_model: nil)}
   end
 
   # Função auxiliar para converter strings para inteiros
@@ -976,6 +995,53 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
         </.form>
       </main>
     </div>
+    <%= if @show_flash_model do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click={if @show_flash_model == "er", do: "close_flash_model", else: "confirm_flash_model"}
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class={if @show_flash_model == "er", do: "flex items-center justify-center w-12 h-12 rounded-full bg-red-100",  else: "flex items-center justify-center w-12 h-12 rounded-full bg-green-100"}>
+              <Heroicons.information_circle class={if @show_flash_model == "er", do: "w-6 h-6 text-red-600",  else: "w-6 h-6 text-green-600"}/>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                <%= if @show_flash_model == "er", do: "Error!", else: "Success!" %>
+              </h3>
+              <div class="text-lg text-black">
+                <%= for {type, msg} <- @flash do %>
+                  <div class={"flash flash-#{type}"}>
+                    <%= msg %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+            <!-- BUTTONS -->
+          <div class="col-span-4 flex justify-end gap-3 mt-4">
+            <button
+              phx-click={if @show_flash_model == "er", do: "close_flash_model", else: "confirm_flash_model"}
+              class="px-4 py-2 rounded bg-green-700 text-white"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      </div>
+    <% end %>
     """
   end
 end

@@ -14,5 +14,7 @@ defmodule Lrdock4ct.Ontology.Linguagem do
     linguagem
     |> cast(attrs, [:nome])
     |> validate_required([:nome])
+    |> unique_constraint(:nome)
+    |> foreign_key_constraint(:id, name: "resources_languages_language_id_fkey")
   end
 end

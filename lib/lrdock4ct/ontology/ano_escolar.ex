@@ -14,5 +14,7 @@ defmodule Lrdock4ct.Ontology.AnoEscolar do
     ano_escolar
     |> cast(attrs, [:nome])
     |> validate_required([:nome])
+    |> unique_constraint(:nome)
+    |> foreign_key_constraint(:id, name: "resources_years_year_id_fkey")
   end
 end

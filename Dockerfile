@@ -42,8 +42,14 @@ RUN mix release
 FROM debian:bullseye-slim AS app
 
 RUN apt-get update && apt-get install -y \
-    openssl libncurses5 && \
-    rm -rf /var/lib/apt/lists/*
+    openssl \
+    libncurses5 \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar deps Python também no runtime
+RUN pip3 install --no-cache-dir lark sqlalchemy psycopg2-binary
 
 WORKDIR /app
 COPY --from=build /app/_build/prod/rel/lrdock4ct ./

@@ -29,6 +29,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         layer_filter: nil,
         show_search: false,
         search_query: nil,
+        show_flash_model: nil,
         username: "Admin")}
   end
 
@@ -92,7 +93,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
   end
 
   def handle_event("save_triplo", %{"sujeito" => sujeito, "relacao" => relacao, "objeto" => objeto, "camada" => camada}, socket) do
-    #IO.inspect(%{nome: nome}, label: "📌 RECEBIDO")
+    relation_s = Ontology.get_relacao(relacao)
+    relation = relation_s.nome
+    suj_ent = Ontology.get_entidade(sujeito)
+    obj_ent = Ontology.get_entidade(objeto)
+    subject = e_label(suj_ent)
+    object = e_label(obj_ent)
     case Ontology.create_triplo(%{
       "sujeito_entidade_id" => sujeito,
       "relacao_id" => relacao,
@@ -104,10 +110,15 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         socket
         |> reload_page()
         |> assign(:adding, false)
-        |> put_flash(:info, "Triplo adicionado com sucesso!")}
+        |> put_flash(:info, "Triple #{subject} -> #{relation} -> #{object} from layer #{camada} was successfully added to the database!")
+        |> assign(:show_flash_model, "ok")}
 
       {:error, _changeset} ->
-        {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
+         {:noreply,
+        socket
+        |> assign(:adding, false)
+        |> put_flash(:info, "Error: The triple #{subject} -> #{relation} -> #{object} from layer #{camada} already exists or is invalid")
+        |> assign(:show_flash_model, "er")}
     end
   end
 
@@ -118,12 +129,25 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
 
   def handle_event("delete", %{"id" => id}, socket) do
     triplo = Ontology.get_triplo(id)
-    {:ok, _} = Ontology.delete_triplo(triplo)
-
-    {:noreply,
-    socket
-    |> assign(confirm_delete_id: nil, confirm_delete_triple: nil)
-    |> reload_page()}
+    sujeito = e_label(triplo.sujeito)
+    relacao = triplo.relacao
+    objeto = e_label(triplo.objeto)
+    layer = triplo.camada
+    case Ontology.delete_triplo(triplo) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_triple: nil)
+        |> put_flash( :info, "Triple #{sujeito} -> #{relacao.nome} -> #{objeto} from layer #{layer} was deleted successfully.")
+        |> assign(:show_flash_model, "ok" )
+        |> reload_page()}
+      {:error, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_triple: nil)
+        |> put_flash( :info, "It was not possible to delete Triple #{sujeito} -> #{relacao.nome} -> #{objeto} from layer #{layer}.")
+        |> assign(:show_flash_model, "er" )}
+    end
   end
 
   def handle_event("cancel_delete", _, socket) do
@@ -142,7 +166,18 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
 
   def handle_event("update_triplo", %{"_id" => id} = params, socket) do
     triplo = Ontology.get_triplo(id)
-
+    sujeito = e_label(triplo.sujeito)
+    relacao = triplo.relacao
+    rel_nome = relacao.nome
+    objeto = e_label(triplo.objeto)
+    layer = triplo.camada
+    new_suj_ent = Ontology.get_entidade(params["sujeito"])
+    new_obj_ent = Ontology.get_entidade(params["objeto"])
+    new_rel = Ontology.get_relacao(params["relacao"])
+    new_rel_name = new_rel.nome
+    new_obj = e_label(new_obj_ent)
+    new_suj = e_label(new_suj_ent)
+    new_layer = params["camada"]
     case Ontology.update_triplo(triplo, %{
           "sujeito_entidade_id" => params["sujeito"],
           "relacao_id" => params["relacao"],
@@ -154,15 +189,24 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
         socket
         |> reload_page()
         |> assign(editing: false, editing_triple: nil)
-        |> put_flash(:info, "Triple updated!")}
+        |> put_flash( :info, "Triple #{sujeito} -> #{rel_nome} -> #{objeto} from layer #{layer} was successfully updated to #{new_suj} -> #{new_rel_name} -> #{new_obj} from layer #{new_layer}.")
+        |> assign(:show_flash_model, "ok" )}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Error updating triple")}
+        {:noreply,
+        socket
+        |> assign(editing: false, editing_triple: nil)
+        |> put_flash( :info, "Triple #{sujeito} -> #{rel_nome} -> #{objeto} from layer #{layer} could not be updated to #{new_suj} -> #{new_rel_name} -> #{new_obj} from layer #{new_layer}.")
+        |> assign(:show_flash_model, "er" )}
     end
   end
 
   def handle_event("cancel_add", _, socket) do
     {:noreply, assign(socket, adding: false, editing: false, editing_triple: nil)}
+  end
+
+  def handle_event("close_flash_model", _, socket) do
+    {:noreply, assign(socket, show_flash_model: nil)}
   end
 
   def handle_event("toggle_search", _params, socket) do
@@ -185,7 +229,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
-          <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
+          <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
           <.link navigate={~p"/admin/dashboard/relations"} class="flex items-center space-x-2 hover:underline"><Heroicons.link class="w-5 y-5"/><span>Relations</span></.link>
@@ -684,6 +728,53 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
             </div>
 
           </form>
+        </div>
+      </div>
+    <% end %>
+    <%= if @show_flash_model do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="close_flash_model"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class={if @show_flash_model == "er", do: "flex items-center justify-center w-12 h-12 rounded-full bg-red-100",  else: "flex items-center justify-center w-12 h-12 rounded-full bg-green-100"}>
+              <Heroicons.information_circle class={if @show_flash_model == "er", do: "w-6 h-6 text-red-600",  else: "w-6 h-6 text-green-600"}/>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                <%= if @show_flash_model == "er", do: "Error!", else: "Success!" %>
+              </h3>
+              <div class="text-lg text-black">
+                <%= for {type, msg} <- @flash do %>
+                  <div class={"flash flash-#{type}"}>
+                    <%= msg %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+            <!-- BUTTONS -->
+          <div class="col-span-4 flex justify-end gap-3 mt-4">
+            <button
+              phx-click="close_flash_model"
+              class="px-4 py-2 rounded bg-green-700 text-white"
+            >
+              OK
+            </button>
+          </div>
         </div>
       </div>
     <% end %>

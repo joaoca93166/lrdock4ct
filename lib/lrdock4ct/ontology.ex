@@ -35,13 +35,19 @@ defmodule Lrdock4ct.Ontology do
           )
 
       if usada? do
-        Repo.rollback("Entidade está a ser usada em triplos")
+        Repo.rollback(:used_in_triples)
       else
         if entidade do
-          Repo.delete!(entidade)
+          entidade
+          |> Ecto.Changeset.change()
+          |> Repo.delete()
         end
 
-        Repo.delete!(conceito)
+        conceito
+        |> Ecto.Changeset.change()
+        |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_concepts_concept_id_fkey")
+        |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_guidelines_guideline_id_fkey")
+        |> Repo.delete()
       end
     end)
   end
@@ -185,7 +191,12 @@ defmodule Lrdock4ct.Ontology do
 
   def get_linguagem(id), do: Repo.get!(Linguagem, id)
 
-  def delete_linguagem(%Linguagem{} = linguagem), do: Repo.delete(linguagem)
+  def delete_linguagem(%Linguagem{} = linguagem) do
+    linguagem
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_languages_language_id_fkey")
+    |> Repo.delete()
+  end
 
   def update_linguagem(%Linguagem{} = linguagem, attrs) do
     linguagem
@@ -242,7 +253,12 @@ defmodule Lrdock4ct.Ontology do
 
   def get_disciplina(id), do: Repo.get!(Disciplina, id)
 
-  def delete_disciplina(%Disciplina{} = disciplina), do: Repo.delete(disciplina)
+  def delete_disciplina(%Disciplina{} = disciplina) do
+    disciplina
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_subjects_subject_id_fkey")
+    |> Repo.delete()
+  end
 
   def update_disciplina(%Disciplina{} = disciplina, attrs) do
     disciplina
@@ -300,7 +316,12 @@ defmodule Lrdock4ct.Ontology do
 
   def get_categoria(id), do: Repo.get!(Categoria, id)
 
-  def delete_categoria(%Categoria{} = categoria), do: Repo.delete(categoria)
+  def delete_categoria(%Categoria{} = categoria) do
+    categoria
+    |> Ecto.Changeset.change()
+    |> Ecto.Changeset.foreign_key_constraint(:category_id, name: :resources_category_id_fkey)
+    |> Repo.delete()
+  end
 
   def update_categoria(%Categoria{} = categoria, attrs) do
     categoria
@@ -372,13 +393,18 @@ defmodule Lrdock4ct.Ontology do
           )
 
       if usada? do
-        Repo.rollback("Entidade está a ser usada em triplos")
+        Repo.rollback({:error, :used_in_triples})
       else
         if entidade do
-          Repo.delete!(entidade)
+           entidade
+          |> Ecto.Changeset.change()
+          |> Repo.delete()
         end
 
-        Repo.delete!(ano_escolar)
+        ano_escolar
+        |> Ecto.Changeset.change()
+        |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_years_year_id_fkey")
+        |> Repo.delete()
       end
     end)
   end
@@ -438,6 +464,11 @@ defmodule Lrdock4ct.Ontology do
   end
 
   #------------------- ENTIDADES ------------------------------
+
+  def get_entidade(id) do
+    Repo.get!(Entidade, id)
+    |> Repo.preload([:conceito, :ano_escolar])
+  end
 
   def list_entidades do
     import Ecto.Query

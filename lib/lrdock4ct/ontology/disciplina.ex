@@ -15,5 +15,6 @@ defmodule Lrdock4ct.Ontology.Disciplina do
     |> cast(attrs, [:nome])
     |> validate_required([:nome])
     |> unique_constraint(:nome)
+    |> foreign_key_constraint(:id, name: "resources_subjects_subject_id_fkey")
   end
 end

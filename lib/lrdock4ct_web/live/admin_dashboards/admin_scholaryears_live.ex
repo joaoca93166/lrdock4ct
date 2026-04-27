@@ -147,7 +147,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
-          <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
+          <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
           <.link navigate={~p"/admin/dashboard/relations"} class="flex items-center space-x-2 hover:underline"><Heroicons.link class="w-5 y-5"/><span>Relations</span></.link>
@@ -161,7 +161,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
           <!-- Header -->
           <div style="background-color: #657094;" class="text-white px-6 py-4 flex justify-between items-center rounded-t-md shadow">
             <!-- Título -->
-            <h2 class="text-lg font-semibold">Scholar Years</h2>
+            <h2 class="text-lg font-semibold">Individuals</h2>
             <div class="flex items-center space-x-6">
               <button
                 phx-click="toggle_search"
@@ -172,7 +172,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               </button>
               <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Scholar Year</span>
+                <span>Add Individual</span>
               </button>
             </div>
           </div>
@@ -201,7 +201,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
           <table class="w-full bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">
               <tr class="text-gray-700">
-                <th class="p-3">Scholar Year</th>
+                <th class="p-3">Individual</th>
                 <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>

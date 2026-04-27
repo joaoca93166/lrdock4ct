@@ -24,6 +24,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
        layer_filter: nil,
        show_search: false,
        search_query: nil,
+       show_flash_model: nil,
        username: "Admin"
      )}
   end
@@ -90,10 +91,15 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
         socket
         |> reload_page()
         |> assign(:adding, false)
-        |> put_flash(:info, "Relação adicionada com sucesso!")}
+        |> put_flash(:info, "Relation #{nome} from layer #{camada} was successfully added to the database!")
+        |> assign(:show_flash_model, "ok")}
 
       {:error, _changeset} ->
-        {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
+        {:noreply,
+        socket
+        |> assign(:adding, false)
+        |> put_flash(:info, "Error: The relation #{nome} from layer #{camada} already exists or is invalid")
+        |> assign(:show_flash_model, "er")}
     end
   end
 
@@ -110,10 +116,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
 
   # Guardar eedição
   def handle_event("save_edit", %{"_id" => id, "nome" => nome, "camada" => camada}, socket) do
-    IO.inspect(%{id: id, nome: nome}, label: "🟢 save_edit params")
-
     relacao = Ontology.get_relacao(id)
-
+    old_name = relacao.nome
+    old_layer = relacao.camada
     case Ontology.update_relacao(relacao, %{nome: nome, camada: camada}) do
       {:ok, _} ->
         {:noreply,
@@ -122,10 +127,16 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
          |> assign(:editing_relatiion, nil)
-         |> put_flash(:info, "Relação atualizada com sucesso!")}
+         |> put_flash(:info, "Relation #{old_name} from layer #{old_layer} was successfully updated to #{nome} from layer #{camada}!")
+         |> assign(:show_flash_model, "ok" )}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Erro ao atualizar relação.")}
+        {:noreply, socket
+          |> assign(:editing_id, nil)
+          |> assign(:edited_nome, nil)
+          |> assign(:adding, false)
+          |> put_flash( :info, "Error updating #{old_name} from layer #{old_layer} to #{nome} from layer #{camada}")
+          |> assign(:show_flash_model, "er" )}
     end
   end
 
@@ -141,16 +152,31 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
   # Apagar relação
   def handle_event("delete", %{"id" => id}, socket) do
     relacao = Ontology.get_relacao(id)
-    {:ok, _} = Ontology.delete_relacao(relacao)
-
-    {:noreply,
-    socket
-    |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
-    |> reload_page()}
+    name = relacao.nome
+    layer = relacao.camada
+    case Ontology.delete_relacao(relacao) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
+        |> put_flash( :info, "Relation #{name} from layer #{layer} was deleted successfully.")
+        |> assign(:show_flash_model, "ok" )
+        |> reload_page()}
+      {:error, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
+        |> put_flash( :info, "It was not possible to delete #{name} from layer #{layer}.")
+        |> assign(:show_flash_model, "er" )}
+    end
   end
 
   def handle_event("cancel_delete", _, socket) do
     {:noreply, assign(socket, confirm_delete_id: nil, confirm_delete_name: nil)}
+  end
+
+  def handle_event("close_flash_model", _, socket) do
+    {:noreply, assign(socket, show_flash_model: nil)}
   end
 
   def handle_event("toggle_search", _params, socket) do
@@ -174,7 +200,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
-          <.link navigate={~p"/admin/dashboard/scholaryears"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Scholar Years</span></.link>
+          <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
           <.link navigate={~p"/admin/dashboard/languages"} class="flex items-center space-x-2 hover:underline"><Heroicons.microphone class="w-5 y-5"/><span>Languages</span></.link>
           <.link navigate={~p"/admin/dashboard/concepts"} class="flex items-center space-x-2 hover:underline"><Heroicons.light_bulb class="w-5 y-5"/><span>Concepts</span></.link>
           <.link navigate={~p"/admin/dashboard/relations"} class="flex items-center space-x-2 hover:underline"><Heroicons.link class="w-5 y-5"/><span>Relations</span></.link>
@@ -456,6 +482,53 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
             </div>
 
           </form>
+        </div>
+      </div>
+    <% end %>
+    <%= if @show_flash_model do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="close_flash_model"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class={if @show_flash_model == "er", do: "flex items-center justify-center w-12 h-12 rounded-full bg-red-100",  else: "flex items-center justify-center w-12 h-12 rounded-full bg-green-100"}>
+              <Heroicons.information_circle class={if @show_flash_model == "er", do: "w-6 h-6 text-red-600",  else: "w-6 h-6 text-green-600"}/>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                <%= if @show_flash_model == "er", do: "Error!", else: "Success!" %>
+              </h3>
+              <div class="text-lg text-black">
+                <%= for {type, msg} <- @flash do %>
+                  <div class={"flash flash-#{type}"}>
+                    <%= msg %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+            <!-- BUTTONS -->
+          <div class="col-span-4 flex justify-end gap-3 mt-4">
+            <button
+              phx-click="close_flash_model"
+              class="px-4 py-2 rounded bg-green-700 text-white"
+            >
+              OK
+            </button>
+          </div>
         </div>
       </div>
     <% end %>
