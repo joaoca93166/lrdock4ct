@@ -48,7 +48,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
   defp e_label(e) do
     cond do
       e.conceito -> e.conceito.nome
-      e.ano_escolar -> e.ano_escolar.nome
+      e.individuo -> e.individuo.nome
       true -> "Sem nome"
     end
   end

@@ -7,7 +7,7 @@ defmodule Lrdock4ct.Ontology do
   alias Lrdock4ct.Ontology.Linguagem
   alias Lrdock4ct.Ontology.Disciplina
   alias Lrdock4ct.Ontology.Categoria
-  alias Lrdock4ct.Ontology.AnoEscolar
+  alias Lrdock4ct.Ontology.Individuo
   alias Lrdock4ct.Ontology.Recurso
   alias Lrdock4ct.Ontology.Entidade
 
@@ -369,19 +369,18 @@ defmodule Lrdock4ct.Ontology do
     {categorias, total_pages}
   end
 
-  #------------------- Ano Escolar ------------------------------
+  #------------------- INDIVIDUOS ------------------------------
 
-  def list_anoescolar do
-    Repo.all(from a in AnoEscolar, order_by: [asc: a.nome])
+  def list_individuos do
+    Repo.all(from i in Individuo, order_by: [asc: i.nome])
   end
 
-  def get_anoescolar(id), do: Repo.get!(AnoEscolar, id)
+  def get_individuo(id), do: Repo.get!(Individuo, id)
 
-  def delete_anoescolar(%AnoEscolar{} = ano_escolar), do: Repo.delete(ano_escolar)
 
-  def delete_ano_escolar(%AnoEscolar{} = ano_escolar) do
+  def delete_individuo(%Individuo{} = individuo) do
     Repo.transaction(fn ->
-      entidade = Repo.get_by(Entidade, ano_escolar_id: ano_escolar.id)
+      entidade = Repo.get_by(Entidade, individuo_id: individuo.id)
 
       usada? =
         entidade &&
@@ -401,26 +400,26 @@ defmodule Lrdock4ct.Ontology do
           |> Repo.delete()
         end
 
-        ano_escolar
+        individuo
         |> Ecto.Changeset.change()
-        |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_years_year_id_fkey")
+        |> Ecto.Changeset.foreign_key_constraint(:id, name: "resources_individuos_individuo_id_fkey")
         |> Repo.delete()
       end
     end)
   end
 
-  def update_anoescolar(%AnoEscolar{} = ano_escolar, attrs) do
-    ano_escolar
-    |> AnoEscolar.changeset(attrs)
+  def update_individuo(%Individuo{} = individuo, attrs) do
+    individuo
+    |> Individuo.changeset(attrs)
     |> Repo.update()
   end
 
-  def create_anoescolar(attrs) do
+  def create_individuo(attrs) do
     Repo.transaction(fn ->
-      with {:ok, ano_escolar} <- %AnoEscolar{} |> AnoEscolar.changeset(attrs) |> Repo.insert(),
-          {:ok, _} <- create_entidade_for_individuo(ano_escolar)
+      with {:ok, individuo} <- %Individuo{} |> Individuo.changeset(attrs) |> Repo.insert(),
+          {:ok, _} <- create_entidade_for_individuo(individuo)
       do
-        ano_escolar
+        individuo
       else
         {:error, changeset} ->
           Repo.rollback(changeset)
@@ -428,46 +427,46 @@ defmodule Lrdock4ct.Ontology do
     end)
   end
 
-  def list_anoescolar_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+  def list_individuo_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
     import Ecto.Query
 
     base_query =
-      from a in AnoEscolar
+      from i in Individuo
 
 
     base_query =
       if search && search != "" do
-        from a in base_query,
-          where: ilike(a.nome, ^"%#{search}%")
+        from i in base_query,
+          where: ilike(i.nome, ^"%#{search}%")
       else
         base_query
       end
 
     query =
-      from a in base_query,
-        order_by: a.nome,
+      from i in base_query,
+        order_by: i.nome,
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 
 
-    anos = Repo.all(query)
+    individuos = Repo.all(query)
 
     total =
       Repo.one(
-        from a in base_query,
-          select: count(a.id)
+        from i in base_query,
+          select: count(i.id)
       )
 
     total_pages = ceil(total / per_page)
 
-    {anos, total_pages}
+    {individuos, total_pages}
   end
 
   #------------------- ENTIDADES ------------------------------
 
   def get_entidade(id) do
     Repo.get!(Entidade, id)
-    |> Repo.preload([:conceito, :ano_escolar])
+    |> Repo.preload([:conceito, :individuo])
   end
 
   def list_entidades do
@@ -475,9 +474,9 @@ defmodule Lrdock4ct.Ontology do
 
     from(e in Entidade,
       left_join: c in assoc(e, :conceito),
-      left_join: a in assoc(e, :ano_escolar),
-      preload: [conceito: c, ano_escolar: a],
-      order_by: [asc: c.nome, asc: a.nome]
+      left_join: i in assoc(e, :individuo),
+      preload: [conceito: c, individuo: i],
+      order_by: [asc: c.nome, asc: i.nome]
     )
     |> Repo.all()
   end
@@ -495,7 +494,7 @@ defmodule Lrdock4ct.Ontology do
     %Entidade{}
     |> Entidade.changeset(%{
       tipo: "individuo",
-      ano_escolar_id: individuo.id
+      individuo_id: individuo.id
     })
     |> Repo.insert()
   end
@@ -506,8 +505,8 @@ defmodule Lrdock4ct.Ontology do
     Repo.get!(Triplo, id)
     |> Repo.preload([
       :relacao,
-      sujeito: [:conceito, :ano_escolar],
-      objeto: [:conceito, :ano_escolar]
+      sujeito: [:conceito, :individuo],
+      objeto: [:conceito, :individuo]
     ])
   end
 
@@ -523,10 +522,10 @@ defmodule Lrdock4ct.Ontology do
         join: o in assoc(t, :objeto),
 
         left_join: sc in assoc(s, :conceito),
-        left_join: sa in assoc(s, :ano_escolar),
+        left_join: sa in assoc(s, :individuo),
 
         left_join: oc in assoc(o, :conceito),
-        left_join: oa in assoc(o, :ano_escolar)
+        left_join: oa in assoc(o, :individuo)
 
     base_query =
       if layer_filter do
@@ -608,7 +607,7 @@ defmodule Lrdock4ct.Ontology do
     Repo.get!(Recurso, id)
     |> Repo.preload([
       :category,
-      :years,
+      :individuos,
       :subjects,
       :languages,
       :concepts,
@@ -655,7 +654,7 @@ defmodule Lrdock4ct.Ontology do
     query =
       from r in base_query,
         order_by: r.title,
-        preload: [:category, :years, :subjects],
+        preload: [:category, :individuos, :subjects],
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 

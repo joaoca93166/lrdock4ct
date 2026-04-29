@@ -6,16 +6,17 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
     page = 1
     per_page = 10
 
-    {anos_escolares, total_pages} = Ontology.list_anoescolar_paginated(page, per_page)
+    {individuos, total_pages} = Ontology.list_individuo_paginated(page, per_page)
 
     {:ok,
      assign(socket,
-       anos_escolares: anos_escolares,
+       individuos: individuos,
        page: page,
        per_page: per_page,
        total_pages: total_pages,
        editing_id: nil,
        edited_nome: nil,
+       editing_individual: nil,
        adding: false,
        confirm_delete_id: nil,
        confirm_delete_name: nil,
@@ -26,25 +27,25 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   end
 
   defp reload_page(socket) do
-    {anos, total_pages} =
-      Ontology.list_anoescolar_paginated(
+    {individuos, total_pages} =
+      Ontology.list_individuo_paginated(
         socket.assigns.page,
         socket.assigns.per_page,
         socket.assigns.search_query
       )
 
-    assign(socket, anos_escolares: anos, total_pages: total_pages)
+    assign(socket, individuos: individuos, total_pages: total_pages)
   end
 
   def handle_event("change_page", %{"page" => page}, socket) do
     page = String.to_integer(page)
 
-    {anos, total_pages} =
-      Ontology.list_anoescolar_paginated(page, socket.assigns.per_page)
+    {individuos, total_pages} =
+      Ontology.list_individuo_paginated(page, socket.assigns.per_page)
 
     {:noreply,
     assign(socket,
-      anos_escolares: anos,
+      individuos: individuos,
       page: page,
       total_pages: total_pages
     )}
@@ -58,9 +59,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
     {:noreply, assign(socket, :adding, false)}
   end
 
-  def handle_event("save_anoescolar", %{"nome" => nome}, socket) do
+  def handle_event("save_individuo", %{"nome" => nome, "camada" => camada}, socket) do
 
-    case Ontology.create_anoescolar(%{"nome" => nome}) do
+    case Ontology.create_individuo(%{"nome" => nome, "camada" => camada}) do
       {:ok, _} ->
         {:noreply,
         socket
@@ -74,26 +75,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   end
 
   def handle_event("edit", %{"id" => id}, socket) do
-    ano_escolar = Enum.find(socket.assigns.anos_escolares, &("#{&1.id}" == id))
-    {:noreply, assign(socket, editing_id: ano_escolar.id, edited_nome: ano_escolar.nome)}
+    individuo = Enum.find(socket.assigns.individuos, &("#{&1.id}" == id))
+    {:noreply, assign(socket, editing_id: individuo.id, edited_nome: individuo.nome, editing_individual: individuo)}
   end
 
   def handle_event("cancel_edit", _, socket) do
-    {:noreply, assign(socket, editing_id: nil, edited_nome: nil)}
+    {:noreply, assign(socket, editing_id: nil, edited_nome: nil, editing_individual: nil)}
   end
 
-  def handle_event("save_edit", %{"_id" => id, "nome" => nome}, socket) do
-    IO.inspect(%{id: id, nome: nome}, label: "🟢 save_edit params")
+  def handle_event("save_edit", %{"_id" => id, "nome" => nome, "camada" => camada}, socket) do
 
-    ano_escolar = Ontology.get_anoescolar(id)
+    individuo = Ontology.get_individuo(id)
 
-    case Ontology.update_anoescolar(ano_escolar, %{nome: nome}) do
+    case Ontology.update_individuo(individuo, %{nome: nome, camada: camada}) do
       {:ok, _} ->
         {:noreply,
          socket
          |> reload_page()
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
+         |> assign(:editing_individual, nil)
          |> assign(:adding, false)
          |> put_flash(:info, "Ano atualizado com sucesso!")}
 
@@ -107,14 +108,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   end
 
   def handle_event("ask_delete", %{"id" => id}, socket) do
-    ano = Enum.find(socket.assigns.anos_escolares, &("#{&1.id}" == id))
-    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_name: ano.nome)}
+    individuo = Enum.find(socket.assigns.individuos, &("#{&1.id}" == id))
+    {:noreply, assign(socket, confirm_delete_id: id, confirm_delete_name: individuo.nome)}
   end
 
   # Quando clicas "Delete"
   def handle_event("delete", %{"id" => id}, socket) do
-    ano_escolar = Ontology.get_anoescolar(id)
-    {:ok, _} = Ontology.delete_ano_escolar(ano_escolar)
+    individuo = Ontology.get_individuo(id)
+    {:ok, _} = Ontology.delete_individuo(individuo)
 
     {:noreply,
     socket
@@ -183,7 +184,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
                   type="text"
                   name="query"
                   value={@search_query || ""}
-                  placeholder="Search year by name..."
+                  placeholder="Search individual by name..."
                   class="flex-1 border rounded px-3 py-2"
                 />
                 <button
@@ -202,17 +203,19 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
             <thead style="background-color: #dbe1f5;">
               <tr class="text-gray-700">
                 <th class="p-3">Individual</th>
+                <th class="p-3">Layer</th>
                 <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
-              <%= for ano_escolar <- @anos_escolares do %>
+              <%= for individuo <- @individuos do %>
                 <tr class="border-b hover:bg-gray-100 transition">
-                  <td class="p-3 font-medium"><%= ano_escolar.nome %></td>
+                  <td class="p-3 font-medium"><%= individuo.nome %></td>
+                  <td class="p-3 font-medium"><%= individuo.camada %></td>
                   <td class="p-3 flex justify-center gap-3">
                     <button
                       phx-click="edit"
-                      phx-value-id={ano_escolar.id}
+                      phx-value-id={individuo.id}
                       class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
                       style="background-color: #1F9149;"
                     >
@@ -221,7 +224,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
                     </button>
                     <button
                       phx-click="ask_delete"
-                      phx-value-id={ano_escolar.id}
+                      phx-value-id={individuo.id}
                       class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
                       style="background-color: rgb(217,45,32)"
                     >
@@ -301,7 +304,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
             <!-- Text -->
             <div>
               <h3 class="text-lg font-semibold text-gray-900">
-                Delete Scholar Year?
+                Delete Individual?
               </h3>
               <p class="mt-1 text-sm text-gray-500">
                 Are you sure you want to delete the Scholar Year
@@ -349,13 +352,13 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
 
           <!-- Header -->
           <h3 class="text-lg font-semibold text-gray-900 mb-4">
-            <%= if @editing_id, do: "Edit Scholar Year", else: "Add Scholar Year" %>
+            <%= if @editing_id, do: "Edit Individual", else: "Add Individual" %>
           </h3>
 
           <!-- FORM -->
           <form
-            phx-submit={if @editing_id, do: "save_edit", else: "save_anoescolar"}
-            class="grid grid-cols-1 gap-4 items-end"
+            phx-submit={if @editing_id, do: "save_edit", else: "save_individuo"}
+            class="grid grid-cols-2 gap-4 items-end"
           >
             <input type="hidden" name="_id" value={@editing_id} />
 
@@ -367,6 +370,15 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               phx-debounce="300"
               placeholder="Scholar Year..."
             />
+
+            <select name="camada" class="rounded-md border px-2 py-2 text-sm">
+              <%= for camada <- 1..4 do %>
+                <option value={camada}
+                  selected={@editing_id && @editing_individual.camada == camada}>
+                  <%= camada %>
+                </option>
+              <% end %>
+            </select>
 
             <!-- BUTTONS -->
             <div class="col-span-4 flex justify-end gap-3 mt-4">

@@ -107,8 +107,8 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
                 <tr>
                   <td class="p-2 font-semibold">Scholar Years</td>
                   <td class="p-2">
-                    <%= for year <- @recurso.years do %>
-                      <span><%= year.nome %></span><%= unless year == List.last(@recurso.years), do: ", " %>
+                    <%= for year <- @recurso.individuos do %>
+                      <span><%= year.nome %></span><%= unless year == List.last(@recurso.individuos), do: ", " %>
                     <% end %>
                   </td>
                 </tr>

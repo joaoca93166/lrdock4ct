@@ -8,7 +8,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
     admin_name = Map.get(session, "admin_username")
     linguagens = Ontology.list_linguagem()
     disciplinas = Ontology.list_disciplina()
-    anos = Ontology.list_anoescolar()
+    anos = Ontology.list_individuos()
     categorias = Ontology.list_categoria()
     concepts = Ontology.list_concepts()
 
@@ -49,12 +49,12 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           |> assign(:recurso, recurso)
           |> assign(:subjects_ids, Enum.map(recurso.subjects, & &1.id))
           |> assign(:languages_ids, Enum.map(recurso.languages, & &1.id))
-          |> assign(:years_ids, Enum.map(recurso.years, & &1.id))
+          |> assign(:years_ids, Enum.map(recurso.individuos, & &1.id))
           |> assign(:concepts_ids, Enum.map(recurso.concepts, & &1.id))
           |> assign(:guidelines_ids, Enum.map(recurso.guidelines, & &1.id))
           |> assign(:subjects_names, Enum.map(recurso.subjects, & &1.nome))
           |> assign(:languages_names, Enum.map(recurso.languages, & &1.nome))
-          |> assign(:years_names, Enum.map(recurso.years, & &1.nome))
+          |> assign(:years_names, Enum.map(recurso.individuos, & &1.nome))
           |> assign(:concepts_names, Enum.map(recurso.concepts, & &1.nome))
           |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
           |> assign(:page_title, "Edit Learning Resource")
@@ -679,20 +679,22 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                         <!-- LISTA -->
                         <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
                           <%= for ano <- @anos do %>
-                            <label
-                              x-show="matches($el)"
-                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
-                            >
-                              <input
-                                type="checkbox"
-                                name="years[]"
-                                value={ano.id}
-                                checked={if @recurso, do: ano.id in (@years_ids || [])}
-                                @change={"toggle('#{ano.nome}')"}
-                                class="rounded border-gray-300"
-                              />
-                              <span><%= ano.nome %></span>
-                            </label>
+                            <%= if ano.camada == 3 do %>
+                              <label
+                                x-show="matches($el)"
+                                class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                              >
+                                <input
+                                  type="checkbox"
+                                  name="years[]"
+                                  value={ano.id}
+                                  checked={if @recurso, do: ano.id in (@years_ids || [])}
+                                  @change={"toggle('#{ano.nome}')"}
+                                  class="rounded border-gray-300"
+                                />
+                                <span><%= ano.nome %></span>
+                              </label>
+                            <% end %>
                           <% end %>
                         </div>
                       </div>

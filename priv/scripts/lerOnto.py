@@ -28,12 +28,12 @@ class Entidade(Base):
     id = Column(Integer, primary_key=True)
     tipo = Column(String, nullable=False)
     conceito_id = Column(Integer, ForeignKey("conceitos.id"))
-    ano_escolar_id = Column(Integer, ForeignKey("anos_escolares.id"))
+    individuo_id = Column(Integer, ForeignKey("individuos.id"))
     inserted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     
     conceito = relationship("Conceito")
-    ano_escolar = relationship("AnoEscolar")
+    individuo = relationship("Individuo")
 
 
 class Relacao(Base):
@@ -66,11 +66,12 @@ class Triplo(Base):
         ),
     )
 
-class AnoEscolar(Base):
-    __tablename__ = "anos_escolares"
+class Individuo(Base):
+    __tablename__ = "individuos"
 
     id = Column(Integer, primary_key=True)
     nome = Column(String)
+    camada = Column(Integer)
 
 #class Individuo(Base):
 #    __tablename__ = "individuos"
@@ -291,8 +292,8 @@ def inserir_ontologia(dados, session):
 
         if not sujeito_ent:
             sujeito_ent = session.query(Entidade)\
-                .join(AnoEscolar, Entidade.ano_escolar_id == AnoEscolar.id)\
-                .filter(AnoEscolar.nome == sujeito)\
+                .join(Individuo, Entidade.individuo_id == Individuo.id)\
+                .filter(Individuo.nome == sujeito)\
                 .first()
 
         if not sujeito_ent:
@@ -309,8 +310,8 @@ def inserir_ontologia(dados, session):
 
             if not objeto_ent:
                 objeto_ent = session.query(Entidade)\
-                    .join(AnoEscolar, Entidade.ano_escolar_id == AnoEscolar.id)\
-                    .filter(AnoEscolar.nome == objeto)\
+                    .join(Individuo, Entidade.individuo_id == Individuo.id)\
+                    .filter(Individuo.nome == objeto)\
                     .first()
 
             if rel and objeto_ent:

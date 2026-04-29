@@ -226,8 +226,8 @@ alias Lrdock4ct.Ontology
                   <td class="p-3 font-medium"><%= recurso.title %></td>
                   <td class="p-3 font-medium"><%= recurso.category.nome %></td>
                   <td class="p-3 font-medium">
-                    <%= for year <- recurso.years do %>
-                      <span><%= year.nome %></span><%= unless year == List.last(recurso.years), do: ", " %>
+                    <%= for year <- recurso.individuos do %>
+                      <span><%= year.nome %></span><%= unless year == List.last(recurso.individuos), do: ", " %>
                     <% end %>
                   </td>
                   <td class="p-3 flex justify-center gap-3">

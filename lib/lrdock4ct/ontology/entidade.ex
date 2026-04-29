@@ -8,7 +8,7 @@ defmodule Lrdock4ct.Ontology.Entidade do
     field :tipo, :string  # "conceito" ou "individuo"
 
     belongs_to :conceito, Lrdock4ct.Ontology.Conceito
-    belongs_to :ano_escolar, Lrdock4ct.Ontology.AnoEscolar
+    belongs_to :individuo, Lrdock4ct.Ontology.Individuo
 
     has_many :triplos_sujeito, Lrdock4ct.Ontology.Triplo,
       foreign_key: :sujeito_entidade_id
@@ -21,7 +21,7 @@ defmodule Lrdock4ct.Ontology.Entidade do
 
   def changeset(entidade, attrs) do
     entidade
-    |> cast(attrs, [:tipo, :conceito_id, :ano_escolar_id])
+    |> cast(attrs, [:tipo, :conceito_id, :individuo_id])
     |> validate_required([:tipo])
     |> validate_tipo_valido()
     |> validate_exclusive_fields()
@@ -39,14 +39,14 @@ defmodule Lrdock4ct.Ontology.Entidade do
 
   defp validate_exclusive_fields(changeset) do
     conceito_id = get_field(changeset, :conceito_id)
-    ano_id = get_field(changeset, :ano_escolar_id)
+    individuo_id = get_field(changeset, :individuo_id)
 
     cond do
-      conceito_id && ano_id ->
+      conceito_id && individuo_id ->
         add_error(changeset, :base, "Não pode ter conceito e ano escolar ao mesmo tempo")
 
-      !conceito_id && !ano_id ->
-        add_error(changeset, :base, "Tem de ter conceito ou ano escolar")
+      !conceito_id && !individuo_id ->
+        add_error(changeset, :base, "Tem de ter conceito ou individuo")
 
       true ->
         changeset

@@ -32,9 +32,9 @@ defmodule Lrdock4ct.Ontology.Recurso do
       join_through: "resources_languages",
       join_keys: [resource_id: :id, language_id: :id],
       on_replace: :delete
-    many_to_many :years, Lrdock4ct.Ontology.AnoEscolar,
-      join_through: "resources_years",
-      join_keys: [resource_id: :id, year_id: :id],
+    many_to_many :individuos, Lrdock4ct.Ontology.Individuo,
+      join_through: "resources_individuos",
+      join_keys: [resource_id: :id, individuo_id: :id],
       on_replace: :delete
     many_to_many :concepts, Lrdock4ct.Ontology.Conceito,
       join_through: "resources_concepts",
@@ -72,7 +72,7 @@ defmodule Lrdock4ct.Ontology.Recurso do
 
   defp assoc_schema(:subjects), do: Lrdock4ct.Ontology.Disciplina
   defp assoc_schema(:languages), do: Lrdock4ct.Ontology.Linguagem
-  defp assoc_schema(:years), do: Lrdock4ct.Ontology.AnoEscolar
+  defp assoc_schema(:individuos), do: Lrdock4ct.Ontology.Individuo
   defp assoc_schema(:concepts), do: Lrdock4ct.Ontology.Conceito
   defp assoc_schema(:guidelines), do: Lrdock4ct.Ontology.Conceito
 
@@ -99,7 +99,7 @@ defmodule Lrdock4ct.Ontology.Recurso do
     ])
     |> put_assoc_from_ids(:subjects, attrs["subjects"])
     |> put_assoc_from_ids(:languages, attrs["languages"])
-    |> put_assoc_from_ids(:years, attrs["years"])
+    |> put_assoc_from_ids(:individuos, attrs["years"])
     |> put_assoc_from_ids(:concepts, attrs["concepts"])
     |> put_assoc_from_ids(:guidelines, attrs["guidelines"])
     |> validate_required([:title, :category_id])
