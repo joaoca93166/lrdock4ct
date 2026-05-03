@@ -427,12 +427,20 @@ defmodule Lrdock4ct.Ontology do
     end)
   end
 
-  def list_individuo_paginated(page \\ 1, per_page \\ 10, search \\ nil) do
+  def list_individuo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil,search \\ nil) do
     import Ecto.Query
 
     base_query =
       from i in Individuo
 
+
+    base_query =
+      if layer_filter do
+        from r in base_query,
+          where: r.camada == ^layer_filter
+      else
+        base_query
+      end
 
     base_query =
       if search && search != "" do

@@ -264,11 +264,11 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCategoriesLive do
               disabled={@page == 1}
               class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
-              Anterior
+              Previous
             </button>
 
             <div class="flex items-center gap-2 text-sm text-gray-600">
-              <span>Página <%= @page %> de <%= @total_pages %></span>
+              <span>Page <%= @page %> of <%= @total_pages %></span>
 
               <form phx-submit="change_page" class="flex items-center gap-2">
                 <input
@@ -294,7 +294,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCategoriesLive do
               disabled={@page >= @total_pages}
               class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
-              Seguinte
+              Next
             </button>
           </div>
         </div>

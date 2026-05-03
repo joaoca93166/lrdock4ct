@@ -4,42 +4,37 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
 
 
   # CARREGAR TRIPLOS DA CAMADA 2 E 4
-  def mount(params, session, socket) do
+  def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
-    linguagens = Ontology.list_linguagem()
-    disciplinas = Ontology.list_disciplina()
-    anos = Ontology.list_individuos()
-    categorias = Ontology.list_categoria()
-    concepts = Ontology.list_concepts()
 
     socket =
-     socket
-     |> assign(:admin_name, admin_name)
-     |> assign(:linguagens, linguagens)
-     |> assign(:disciplinas, disciplinas)
-     |> assign(:anos, anos)
-     |> assign(:categorias, categorias)
-     |> assign(:conceitos, concepts)
-     |> assign(:subjects_names, nil)
-     |> assign(:languages_names, nil)
-     |> assign(:years_names, nil)
-     |> assign(:concepts_names, nil)
-     |> assign(:guidelines_names, nil)
-     |> assign(:form_params, nil)
-     |> assign(:show_flash_model, nil )
-     |> assign(:page_title, "New Learning Resource")
-     |> allow_upload(:files,
-        accept: ~w(.pdf .doc .docx .png .jpg .zip),
-        max_entries: 10,
-        auto_upload: true
-      )
-     |> allow_upload(:cover_image,
-        accept: ~w(.jpg .jpeg .png),
-        max_entries: 1,
-        auto_upload: true
-      )
+      socket
+      |> assign(:admin_name, admin_name)
+      |> assign(:linguagens, Ontology.list_linguagem())
+      |> assign(:disciplinas, Ontology.list_disciplina())
+      |> assign(:anos, Ontology.list_individuos())
+      |> assign(:categorias, Ontology.list_categoria())
+      |> assign(:conceitos, Ontology.list_concepts())
+      |> assign(:subjects_ids, nil)
+      |> assign(:languages_ids, nil)
+      |> assign(:years_ids, nil)
+      |> assign(:concepts_ids, nil)
+      |> assign(:guidelines_ids, nil)
+      |> assign(:subjects_names, nil)
+      |> assign(:languages_names, nil)
+      |> assign(:years_names, nil)
+      |> assign(:concepts_names, nil)
+      |> assign(:guidelines_names, nil)
+      |> assign(:form_params, nil)
+      |> assign(:show_flash_model, nil)
+      |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10, auto_upload: true)
+      |> allow_upload(:cover_image, accept: ~w(.jpg .jpeg .png), max_entries: 1, auto_upload: true)
 
-     case params do
+    {:ok, socket}
+  end
+
+  def handle_params(params, _url, socket) do
+    case params do
       %{"id" => id} ->
         recurso = Ontology.get_recurso!(id)
         changeset = Ontology.Recurso.changeset(recurso, %{})
@@ -57,23 +52,24 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           |> assign(:years_names, Enum.map(recurso.individuos, & &1.nome))
           |> assign(:concepts_names, Enum.map(recurso.concepts, & &1.nome))
           |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
-          |> assign(:page_title, "Edit Learning Resource")
           |> assign(:mode, :edit)
+          |> assign(:page_title, "Edit Learning Resource")
           |> assign(:changeset, changeset)
 
-        {:ok, socket}
+        {:noreply, socket}
 
       _ ->
         recurso = %Ontology.Recurso{}
         changeset = Ontology.Recurso.changeset(recurso, %{})
+
         socket =
           socket
-          |> assign(:recurso, nil)
-          |> assign(:page_title, "New Learning Resource")
+          |> assign(:recurso, recurso)
           |> assign(:mode, :new)
+          |> assign(:page_title, "New Learning Resource")
           |> assign(:changeset, changeset)
 
-        {:ok, socket}
+        {:noreply, socket}
     end
   end
 
@@ -90,19 +86,20 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> Lrdock4ct.Ontology.change_recurso(params)
       |> Map.put(:action, :validate)
 
-    {:noreply, assign(socket, :changeset, changeset)}
+    {:noreply,
+    socket
+    |> assign(:changeset, changeset)
+    |> assign(:form_params, params)   # 👈 FALTA ISTO
+    }
   end
 
   def handle_event("validate", _params, socket) do
     {:noreply, socket}
   end
 
-  def handle_event("noop", params, socket) do
-    {:noreply, assign(socket, :form_params, params)}
-  end
 
 
-  def handle_event("save", params, socket) do
+  def handle_event("save", %{"recurso" => params}, socket) do
     # Converte strings de inteiros
     params =
       params
@@ -257,23 +254,14 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
 
         </div>
 
-        <!-- Placeholder image -->
-        <div class="mt-4 flex justify-center">
-          <div class="w-[80%] h-64 bg-gray-300 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-gray-500" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 5a7 7 0 1 1 0 14a7 7 0 0 1 0-14Zm0-3a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm1 10.586L16.95 8.636l1.414 1.414L13 15.414l-4.95-4.95L9.464 9.05L13 12.586Z"/>
-            </svg>
-          </div>
-        </div>
-
         <!-- Form ADICIONAR MARGEM -->
-        <.form for={%{}} phx-submit="save" phx-change="noop" enctype="multipart/form-data" class="bg-[#f4f5fb]">
+        <.form for={@changeset} phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
                 <td class="p-2 font-semibold">Title</td>
                 <td class="p-2">
-                  <input type="text" name="title" value={@form_params["title"] || (@recurso && @recurso.title) || ""} class="w-full border rounded px-2 py-1" />
+                  <input type="text" name="recurso[title]" value={@form_params["title"] || (@recurso && @recurso.title) || ""} class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
 
@@ -301,14 +289,14 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
-                  <textarea type="text" name="objective" class="w-full border rounded px-2 py-1"><%= @form_params["objective"] || (@recurso && @recurso.objective) || "" %></textarea>
+                  <textarea type="text" name="recurso[objective]" class="w-full border rounded px-2 py-1"><%= @form_params["objective"] || (@recurso && @recurso.objective) || "" %></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Description</td>
                 <td class="p-2">
-                  <textarea type="text" name="description" class="w-full border rounded px-2 py-1" ><%= @form_params["description"] || (@recurso && @recurso.description) || "" %></textarea>
+                  <textarea type="text" name="recurso[description]" class="w-full border rounded px-2 py-1" ><%= @form_params["description"] || (@recurso && @recurso.description) || "" %></textarea>
                 </td>
               </tr>
 
@@ -320,7 +308,10 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                       x-data={"{
                         open: false,
                         search: '',
-                        selected: #{Jason.encode!(@recurso && @recurso.category.nome || "")},
+                        selected: #{Jason.encode!(
+                          (@recurso && Enum.find(@categorias, &(&1.id == @recurso.category_id)) &&
+                            Enum.find(@categorias, &(&1.id == @recurso.category_id)).nome) || ""
+                        )},
                         select(value) {
                           this.selected = value
                           this.open = false
@@ -377,9 +368,9 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                             >
                               <input
                                 type="radio"
-                                name="category_id"
+                                name="recurso[category_id]"
                                 value={categoria.id}
-                                checked={if @recurso, do: categoria.id == @recurso.category.id}
+                                checked={@recurso && categoria.id == @recurso.category_id}
                                 @change={"select('#{categoria.nome}')"}
                                 class="border-gray-300"
                               />
@@ -420,15 +411,15 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                         class="mt-2 w-48 bg-white border rounded border-black shadow z-10">
                       <div class="p-2 space-y-2 text-sm">
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Plugged" checked={if @recurso, do: @recurso.type == "Plugged"} @change="selected = 'Plugged'; open = false" />
+                          <input type="radio" name="recurso[type]" value="Plugged" checked={if @recurso, do: @recurso.type == "Plugged"} @change="selected = 'Plugged'; open = false" />
                           <span>Plugged</span>
                         </label>
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Unplugged" checked={if @recurso, do: @recurso.type == "Unplugged"} @change="selected = 'Unplugged'; open = false" />
+                          <input type="radio" name="recurso[type]" value="Unplugged" checked={if @recurso, do: @recurso.type == "Unplugged"} @change="selected = 'Unplugged'; open = false" />
                           <span>Unplugged</span>
                         </label>
                         <label class="flex items-center space-x-2">
-                          <input type="radio" name="type" value="Both" checked={if @recurso, do: @recurso.type == "Both"} @change="selected = 'Both'; open = false" />
+                          <input type="radio" name="recurso[type]" value="Both" checked={if @recurso, do: @recurso.type == "Both"} @change="selected = 'Both'; open = false" />
                           <span>Both</span>
                         </label>
                       </div>
@@ -440,7 +431,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Materials</td>
                 <td class="p-2">
-                  <textarea type="text" name="materials" class="w-full border rounded px-2 py-1"><%=@form_params["materials"] || (@recurso && @recurso.materials) || ""%></textarea>
+                  <textarea type="text" name="recurso[materials]" class="w-full border rounded px-2 py-1"><%=@form_params["materials"] || (@recurso && @recurso.materials) || ""%></textarea>
                 </td>
               </tr>
 
@@ -514,7 +505,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                             >
                               <input
                                 type="checkbox"
-                                name="subjects[]"
+                                name="recurso[subjects][]"
                                 value={disciplina.id}
                                 checked={if @recurso, do: disciplina.id in (@subjects_ids || [])}
                                 @change={"toggle('#{disciplina.nome}')"}
@@ -599,7 +590,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                             >
                               <input
                                 type="checkbox"
-                                name="languages[]"
+                                name="recurso[languages][]"
                                 value={linguagem.id}
                                 checked={if @recurso, do: linguagem.id in (@languages_ids || [])}
                                 @change={"toggle('#{linguagem.nome}')"}
@@ -686,7 +677,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                               >
                                 <input
                                   type="checkbox"
-                                  name="years[]"
+                                  name="recurso[years][]"
                                   value={ano.id}
                                   checked={if @recurso, do: ano.id in (@years_ids || [])}
                                   @change={"toggle('#{ano.nome}')"}
@@ -709,21 +700,21 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
                 <td class="p-2">
-                  <textarea type="text" name="requirements" class="w-full border rounded px-2 py-1"><%=@form_params["requirements"] || (@recurso && @recurso.requirements) || ""%></textarea>
+                  <textarea type="text" name="recurso[requirements]" class="w-full border rounded px-2 py-1"><%=@form_params["requirements"] || (@recurso && @recurso.requirements) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Usage Rules</td>
                 <td class="p-2">
-                  <textarea type="text" name="usage_rules" class="w-full border rounded px-2 py-4"><%=@form_params["usage_rules"] || (@recurso && @recurso.usage_rules) || ""%></textarea>
+                  <textarea type="text" name="recurso[usage_rules]" class="w-full border rounded px-2 py-4"><%=@form_params["usage_rules"] || (@recurso && @recurso.usage_rules) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Evaluation Method</td>
                 <td class="p-2">
-                  <textarea type="text" name="evaluation_method" class="w-full border rounded px-2 py-4"><%=@form_params["evaluation_method"] || (@recurso && @recurso.evaluation_method) || ""%></textarea>
+                  <textarea type="text" name="recurso[evaluation_method]" class="w-full border rounded px-2 py-4"><%=@form_params["evaluation_method"] || (@recurso && @recurso.evaluation_method) || ""%></textarea>
                 </td>
               </tr>
               <tr>
@@ -732,7 +723,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                   <div class="flex gap-6">
                     <div class="flex items-center gap-2">
                       <label for="min_age" class="text-sm font-medium">Mínima</label>
-                      <select name="min_age" id="min_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <select name="recurso[min_age]" id="min_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
                         <%= for age <- 3..30 do %>
                           <option value={age} selected={if @recurso, do: @recurso && @recurso.min_age == age}><%= age %></option>
                         <% end %>
@@ -740,7 +731,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                     </div>
                     <div class="flex items-center gap-2">
                       <label for="max_age" class="text-sm font-medium">Máxima</label>
-                      <select name="max_age" id="max_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <select name="recurso[max_age]" id="max_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
                         <option value="">None</option>
                         <%= for age <- 3..30 do %>
                           <option value={age} selected={if @recurso, do: @recurso && @recurso.max_age == age}><%= age %></option>
@@ -820,7 +811,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                             >
                               <input
                                 type="checkbox"
-                                name="concepts[]"
+                                name="recurso[concepts][]"
                                 value={conceito.id}
                                 checked={if @recurso, do: conceito.id in (@concepts_ids || [])}
                                 @change={"toggle('#{conceito.nome}')"}
@@ -839,7 +830,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Duration</td>
                 <td class="p-2">
-                  <textarea type="text" name="duration" class="w-full border rounded px-2 py-1" ><%=@form_params["duration"] || (@recurso && @recurso.duration) || ""%></textarea>
+                  <textarea type="text" name="recurso[duration]" class="w-full border rounded px-2 py-1" ><%=@form_params["duration"] || (@recurso && @recurso.duration) || ""%></textarea>
                 </td>
               </tr>
 
@@ -915,7 +906,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                               >
                                 <input
                                   type="checkbox"
-                                  name="guidelines[]"
+                                  name="recurso[guidelines][]"
                                   value={conceito.id}
                                   checked={if @recurso, do: conceito.id in (@guidelines_ids || [])}
                                   @change={"toggle('#{conceito.nome}')"}
@@ -935,14 +926,14 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Author</td>
                 <td class="p-2">
-                  <textarea type="text" name="author" class="w-full border rounded px-2 py-1"><%=@form_params["author"] || (@recurso && @recurso.author) || ""%></textarea>
+                  <textarea type="text" name="recurso[author]" class="w-full border rounded px-2 py-1"><%=@form_params["author"] || (@recurso && @recurso.author) || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Link</td>
                 <td class="p-2">
-                  <textarea type="text" name="link" class="w-full border rounded px-2 py-1"><%=@form_params["link"] || (@recurso && @recurso.link) || ""%></textarea>
+                  <textarea type="text" name="recurso[link]" class="w-full border rounded px-2 py-1"><%=@form_params["link"] || (@recurso && @recurso.link) || ""%></textarea>
                 </td>
               </tr>
 

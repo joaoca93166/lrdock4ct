@@ -22,6 +22,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
        confirm_delete_name: nil,
        show_search: false,
        search_query: nil,
+       layer_filter: nil,
+       show_flash_model: nil,
        username: "Admin"
      )}
   end
@@ -31,6 +33,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
       Ontology.list_individuo_paginated(
         socket.assigns.page,
         socket.assigns.per_page,
+        socket.assigns.layer_filter,
         socket.assigns.search_query
       )
 
@@ -51,6 +54,26 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
     )}
   end
 
+  def handle_event("filter", %{"layer" => ""}, socket) do
+    socket =
+      socket
+      |> assign(layer_filter: nil, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
+
+  def handle_event("filter", %{"layer" => layer}, socket) do
+    layer = String.to_integer(layer)
+
+    socket =
+      socket
+      |> assign(layer_filter: layer, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
+
   def handle_event("show_add", _, socket) do
     {:noreply, assign(socket, :adding, true)}
   end
@@ -67,10 +90,15 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
         socket
         |> assign(:adding, false)
         |> reload_page()
-        |> put_flash(:info, "Ano adicionada com sucesso!")}
+        |> put_flash(:info, "Individual #{nome} from layer #{camada} was successfully added to the database!")
+        |> assign(:show_flash_model, "ok")}
 
       {:error, _changeset} ->
-        {:noreply, put_flash(socket, :error, "Erro: Nome já existe ou é inválido")}
+        {:noreply,
+        socket
+        |> assign(:adding, false)
+        |> put_flash(:info, "Error: The individual #{nome} from layer #{camada} already exists or is invalid")
+        |> assign(:show_flash_model, "er")}
     end
   end
 
@@ -86,12 +114,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   def handle_event("save_edit", %{"_id" => id, "nome" => nome, "camada" => camada}, socket) do
 
     individuo = Ontology.get_individuo(id)
-
+    old_name = individuo.nome
+    old_layer = individuo.camada
     case Ontology.update_individuo(individuo, %{nome: nome, camada: camada}) do
       {:ok, _} ->
         {:noreply,
          socket
          |> reload_page()
+         |> put_flash(:info, "Individual #{old_name} from layer #{old_layer} was successfully updated to #{nome} from layer #{camada}!")
          |> assign(:editing_id, nil)
          |> assign(:edited_nome, nil)
          |> assign(:editing_individual, nil)
@@ -99,7 +129,13 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
          |> put_flash(:info, "Ano atualizado com sucesso!")}
 
       {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Erro ao atualizar.")}
+        {:noreply, socket
+          |> assign(:editing_id, nil)
+          |> assign(:edited_nome, nil)
+          |> assign(:editing_individual, nil)
+          |> assign(:adding, false)
+          |> put_flash( :info, "Error updating #{old_name} from layer #{old_layer} to #{nome} from layer #{camada}")
+          |> assign(:show_flash_model, "er" )}
     end
   end
 
@@ -115,12 +151,33 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   # Quando clicas "Delete"
   def handle_event("delete", %{"id" => id}, socket) do
     individuo = Ontology.get_individuo(id)
-    {:ok, _} = Ontology.delete_individuo(individuo)
+    name = individuo.nome
+    layer = individuo.camada
+    case Ontology.delete_individuo(individuo) do
+      {:ok, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
+        |> put_flash( :info, "Individual #{name} from layer #{layer} was deleted successfully.")
+        |> assign(:show_flash_model, "ok" )
+        |> reload_page()}
+      {:error, :used_in_triples} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
+        |> put_flash( :info, "It was not possible to delete #{name} from layer #{layer} because it is being used in a triple.")
+        |> assign(:show_flash_model, "er" )}
+      {:error, _} ->
+        {:noreply,
+        socket
+        |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
+        |> put_flash( :info, "It was not possible to delete #{name} from layer #{layer}.")
+        |> assign(:show_flash_model, "er" )}
+    end
+  end
 
-    {:noreply,
-    socket
-    |> assign(confirm_delete_id: nil, confirm_delete_name: nil)
-    |> reload_page()}
+  def handle_event("close_flash_model", _, socket) do
+    {:noreply, assign(socket, show_flash_model: nil)}
   end
 
   def handle_event("cancel_delete", _, socket) do
@@ -197,8 +254,39 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               </form>
             </div>
           <% end %>
+          <div class="flex w-full gap-2 px-4 py-3 bg-white border-b">
+            <button
+              phx-click="filter"
+              phx-value-layer=""
+              class={
+                "flex-1 py-2 rounded font-medium transition " <>
+                if @layer_filter == nil,
+                  do: "bg-blue-600 text-white",
+                  else: "bg-gray-200 hover:bg-gray-300"
+              }
+              style={if @layer_filter == nil,
+                  do: "background-color: #657094;"}
+            >
+              All
+            </button>
 
-          <!-- Table -->
+            <%= for camada <- 1..4 do %>
+              <button
+                phx-click="filter"
+                phx-value-layer={camada}
+                class={
+                  "flex-1 py-2 rounded font-medium transition " <>
+                  if @layer_filter == camada,
+                    do: "bg-blue-600 text-white",
+                    else: "bg-gray-200 hover:bg-gray-300"
+                }
+                style={if @layer_filter == camada,
+                  do: "background-color: #657094;"}
+              >
+                Layer <%= camada %>
+              </button>
+            <% end %>
+          </div>
           <table class="w-full bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">
               <tr class="text-gray-700">
@@ -243,11 +331,11 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               disabled={@page == 1}
               class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
-              Anterior
+              Previous
             </button>
 
             <div class="flex items-center gap-2 text-sm text-gray-600">
-              <span>Página <%= @page %> de <%= @total_pages %></span>
+              <span>Page <%= @page %> of <%= @total_pages %></span>
 
               <form phx-submit="change_page" class="flex items-center gap-2">
                 <input
@@ -273,7 +361,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               disabled={@page >= @total_pages}
               class="px-3 py-1 rounded bg-gray-200 disabled:opacity-50"
             >
-              Seguinte
+              Next
             </button>
           </div>
         </div>
@@ -399,6 +487,53 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
             </div>
 
           </form>
+        </div>
+      </div>
+    <% end %>
+    <%= if @show_flash_model do %>
+      <!-- Background -->
+      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+
+      <!-- Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
+        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+
+          <!-- Close -->
+          <button
+            phx-click="close_flash_model"
+            class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          >
+            ✕
+          </button>
+
+          <!-- Header -->
+          <div class="flex items-start gap-4">
+            <!-- Icon -->
+            <div class={if @show_flash_model == "er", do: "flex items-center justify-center w-12 h-12 rounded-full bg-red-100",  else: "flex items-center justify-center w-12 h-12 rounded-full bg-green-100"}>
+              <Heroicons.information_circle class={if @show_flash_model == "er", do: "w-6 h-6 text-red-600",  else: "w-6 h-6 text-green-600"}/>
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">
+                <%= if @show_flash_model == "er", do: "Error!", else: "Success!" %>
+              </h3>
+              <div class="text-lg text-black">
+                <%= for {type, msg} <- @flash do %>
+                  <div class={"flash flash-#{type}"}>
+                    <%= msg %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          </div>
+            <!-- BUTTONS -->
+          <div class="col-span-4 flex justify-end gap-3 mt-4">
+            <button
+              phx-click="close_flash_model"
+              class="px-4 py-2 rounded bg-green-700 text-white"
+            >
+              OK
+            </button>
+          </div>
         </div>
       </div>
     <% end %>
