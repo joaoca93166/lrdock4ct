@@ -62,7 +62,7 @@ if config_env() == :prod do
     ],
     http: [
       ip: {0, 0, 0, 0},
-      port: port
+      port: 50781
     ],
     secret_key_base: secret_key_base,
     server: true
