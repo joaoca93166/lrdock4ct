@@ -55,7 +55,11 @@ if config_env() == :prod do
   config :lrdock4ct, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
   config :lrdock4ct, Lrdock4ctWeb.Endpoint,
-    url: [host: System.get_env("PHX_HOST") || "localhost", port: 4000],
+    url: [
+      host: "lrdock4ct.epl.di.uminho.pt",
+      scheme: "https",
+      port: 443
+    ],
     http: [
       ip: {0, 0, 0, 0},
       port: port
