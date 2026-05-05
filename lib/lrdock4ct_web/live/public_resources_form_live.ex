@@ -670,7 +670,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                         <!-- LISTA -->
                         <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
                           <%= for ano <- @anos do %>
-                            <%= if ano.camada == 3 do %>
+                            <%= if ano.camada == 2 do %>
                               <label
                                 x-show="matches($el)"
                                 class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"

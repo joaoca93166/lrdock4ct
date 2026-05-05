@@ -127,6 +127,8 @@ defmodule Lrdock4ct.Ontology do
 
   def get_relacao(id), do: Repo.get!(Relacao, id)
 
+  def get_relacao_by_name(nome), do: Repo.get_by!(Relacao, nome: nome)
+
   def delete_relacao(%Relacao{} = relacao), do: Repo.delete(relacao)
 
   def update_relacao(%Relacao{} = relacao, attrs) do
@@ -474,7 +476,7 @@ defmodule Lrdock4ct.Ontology do
 
   def get_entidade(id) do
     Repo.get!(Entidade, id)
-    |> Repo.preload([:conceito, :individuo])
+    |> Repo.preload([:conceito, :individuo, :recurso])
   end
 
   def list_entidades do
@@ -483,8 +485,9 @@ defmodule Lrdock4ct.Ontology do
     from(e in Entidade,
       left_join: c in assoc(e, :conceito),
       left_join: i in assoc(e, :individuo),
-      preload: [conceito: c, individuo: i],
-      order_by: [asc: c.nome, asc: i.nome]
+      left_join: r in assoc(e, :recurso),
+      preload: [conceito: c, individuo: i, recurso: r],
+      order_by: [asc: c.nome, asc: i.nome, asc: r.title]
     )
     |> Repo.all()
   end
@@ -494,6 +497,15 @@ defmodule Lrdock4ct.Ontology do
     |> Entidade.changeset(%{
       tipo: "conceito",
       conceito_id: conceito.id
+    })
+    |> Repo.insert()
+  end
+
+  def create_entidade_for_recurso(recurso) do
+    %Entidade{}
+    |> Entidade.changeset(%{
+      tipo: "recurso",
+      recurso_id: recurso.id
     })
     |> Repo.insert()
   end
@@ -531,13 +543,15 @@ defmodule Lrdock4ct.Ontology do
 
         left_join: sc in assoc(s, :conceito),
         left_join: sa in assoc(s, :individuo),
+        left_join: sr in assoc(s, :recurso),
 
         left_join: oc in assoc(o, :conceito),
-        left_join: oa in assoc(o, :individuo)
+        left_join: oa in assoc(o, :individuo),
+        left_join: ore in assoc(o, :recurso)
 
     base_query =
       if layer_filter do
-        from [t, s, r, o, sc, sa, oc, oa] in base_query,
+        from [t, s, r, o, sc, sa, sr, oc, oa, ore] in base_query,
           where: t.camada == ^layer_filter
       else
         base_query
@@ -547,25 +561,25 @@ defmodule Lrdock4ct.Ontology do
       if search && search != "" do
         like = "%#{search}%"
 
-        from [t, s, r, o, sc, sa, oc, oa] in base_query,
+        from [t, s, r, o, sc, sa, sr, oc, oa, ore] in base_query,
           where:
-            ilike(fragment("COALESCE(?, ?)", sc.nome, sa.nome), ^like) or
+            ilike(fragment("COALESCE(?, ?, ?)", sc.nome, sa.nome, sr.title), ^like) or
             ilike(r.nome, ^like) or
-            ilike(fragment("COALESCE(?, ?)", oc.nome, oa.nome), ^like)
+            ilike(fragment("COALESCE(?, ?, ?)", oc.nome, oa.nome, ore.title), ^like)
       else
         base_query
       end
 
     paged_query =
-      from [t, s, r, o, sc, sa, oc, oa] in base_query,
+      from [t, s, r, o, sc, sa, sr, oc, oa, ore] in base_query,
         select: %{
           id: t.id,
-          subject: fragment("COALESCE(?, ?)", sc.nome, sa.nome),
+          subject: fragment("COALESCE(?, ?, ?)", sc.nome, sa.nome, sr.title),
           relation: r.nome,
-          object: fragment("COALESCE(?, ?)", oc.nome, oa.nome),
+          object: fragment("COALESCE(?, ?, ?)", oc.nome, oa.nome, ore.title),
           layer: t.camada
         },
-        order_by: fragment("COALESCE(?, ?)", sc.nome, sa.nome),
+        order_by: fragment("COALESCE(?, ?, ?)", sc.nome, sa.nome, sr.title),
         limit: ^per_page,
         offset: ^((page - 1) * per_page)
 
@@ -574,7 +588,7 @@ defmodule Lrdock4ct.Ontology do
     total =
       base_query
       |> exclude(:order_by)
-      |> select([t, _s, _r, _o, _sc, _sa, _oc, _oa], count(t.id))
+      |> select([t, _s, _r, _o, _sc, _sa, _sr, _oc, _oa, _ore], count(t.id))
       |> Repo.one()
 
     total_pages = ceil(total / per_page)
@@ -598,9 +612,73 @@ defmodule Lrdock4ct.Ontology do
 #------------------- Recursos ------------------------------
 
   def create_recurso(attrs) do
-    %Recurso{}
-    |> Recurso.changeset(attrs)
-    |> Repo.insert()
+    Repo.transaction(fn ->
+      with {:ok, recurso} <- %Recurso{} |> Recurso.changeset(attrs) |> Repo.insert(),
+          {:ok, entidade} <- create_entidade_for_recurso(recurso),
+          :ok <- create_triplos_concepts(entidade, attrs["concepts"], attrs["guidelines"], attrs["years"])
+      do
+        recurso
+      else
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+  end
+
+  defp create_triplos_concepts(recurso_entidade, concept_ids, guide_ids, years_id) do
+    treina = get_relacao_by_name("treina")
+    promove = get_relacao_by_name("promove")
+    recorre = get_relacao_by_name("recorre")
+    conceito_entidades =
+      Repo.all(
+        from e in Entidade,
+          where: e.conceito_id in ^concept_ids
+      )
+    guide_entidades =
+      Repo.all(
+        from e in Entidade,
+          where: e.conceito_id in ^guide_ids
+      )
+    year_entidades =
+      Repo.all(
+        from e in Entidade,
+          where: e.individuo_id in ^years_id
+      )
+
+    Enum.each(conceito_entidades, fn conceito_entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: recurso_entidade.id,
+        relacao_id: treina.id,
+        objeto_entidade_id: conceito_entidade.id,
+        camada: 3
+      })
+      |> Repo.insert!()
+    end)
+
+    Enum.each(year_entidades, fn year_entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: year_entidade.id,
+        relacao_id: recorre.id,
+        objeto_entidade_id: recurso_entidade.id,
+        camada: 3
+      })
+      |> Repo.insert!()
+    end)
+
+    Enum.each(guide_entidades, fn guide_entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: recurso_entidade.id,
+        relacao_id: promove.id,
+        objeto_entidade_id: guide_entidade.id,
+        camada: 4
+      })
+      |> Repo.insert!()
+    end)
+
+    :ok
   end
 
   def update_recurso(%Recurso{} = recurso, attrs) do
