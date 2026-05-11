@@ -72,6 +72,8 @@ class Individuo(Base):
     id = Column(Integer, primary_key=True)
     nome = Column(String)
     camada = Column(Integer)
+    inserted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
 #class Individuo(Base):
 #    __tablename__ = "individuos"
@@ -96,15 +98,15 @@ file: ONTOLOGIA nome conceitos individuos? relacoes triplos "."
 ONTOLOGIA: "Ontologia"
 nome: WORD
 
-conceitos: "conceitos" "{" lista_conceitos "}"
+conceitos: "conceitos" "{" lista_conceitos? "}"
 lista_conceitos: conceito ("," conceito)*
 conceito:WORD
 
 individuos: "individuos" "{" lista_individuos "}"
 lista_individuos: individuo ("," individuo)*
-individuo: WORD WORD?
+individuo: WORD
 
-relacoes: "relacoes" "{" lista_relacoes "}"
+relacoes: "relacoes" "{" lista_relacoes? "}"
 lista_relacoes: relacao ("," relacao)*
 relacao: WORD
 
@@ -132,7 +134,7 @@ class OntologiaTransformer(Transformer):
     
     def __init__(self):
         self.list_concepts = []
-        self.list_individuals = ["recurso"] #ter um individuo por defeito - "recurso" para efeitos de teste;
+        self.list_individuals = [] #ter um individuo por defeito - "recurso" para efeitos de teste;
         self.list_relations = ["isa", "subclasse", "iof", "instancia", "pof", "parte", "synonym", "sinonimo"]
         self.dic_errors = {}
         self.invalid_triples = []
@@ -142,12 +144,9 @@ class OntologiaTransformer(Transformer):
 
     def lista_conceitos(self, items):
         return [str(i) for i in items]
-
-    def individuo(self, items):
-        return tuple(str(i) for i in items)
-
-    def individuoos(self, items):
-        return items
+    
+    def lista_individuos(self, items):
+        return [str(i) for i in items]
 
     def lista_relacoes(self, items):
         return [str(i) for i in items]
@@ -165,38 +164,17 @@ class OntologiaTransformer(Transformer):
 
     def subject(self, items):
         subj = str(items[0])
-        if subj in self.list_concepts:
-            res = (subj, True)
-        else:
-            res = (subj, False)
-            if subj in self.dic_errors:
-                self.dic_errors[subj] +=1
-            else: 
-                self.dic_errors[subj] = 1
+        res = (subj, True)
         return res
 
     def verbo(self, items):
         verb = str(items[0])
-        if verb in self.list_relations:
-            res = (verb, True)
-        else:
-            res = (verb, False)
-            if verb in self.dic_errors:
-                self.dic_errors[verb] +=1
-            else: 
-                self.dic_errors[verb] = 1
+        res = (verb, True)
         return res
 
     def objeto(self, items):
         obj = str(items[0])
-        if obj in self.list_concepts:
-            res = (obj, True)
-        else:
-            res = (obj, False)
-            if obj in self.dic_errors:
-                self.dic_errors[obj] +=1
-            else: 
-                self.dic_errors[obj] = 1
+        res = (obj, True)
         return res
 
     def triplo(self, items):
@@ -223,21 +201,28 @@ class OntologiaTransformer(Transformer):
         return [t for t in items if t is not None]
 
     def conceitos(self, items):
-        return items[0]
+        return items[0] if items else []
 
     def conceito(self, items):
         nome = str(items[0])
         self.list_concepts.append(nome)
         return nome
 
+    def individuos(self, items):
+        return items[0] if items else []
+
+    def individuo(self, items):
+        nome = str(items[0])
+        self.list_individuals.append(nome)
+        return nome
+
     def relacoes(self, items):
-        return items[0]
+        return items[0] if items else []
 
     def relacao(self, items):
         nome = str(items[0])
         self.list_relations.append(nome)
         return nome
-
 
     def triplos(self, items):
         return items[0]
@@ -246,16 +231,10 @@ class OntologiaTransformer(Transformer):
         dados_onto =  {
             "nome": items[1],
             "conceitos": items[2],
-            #"individuos": items[3] if len(items) == 6 else [], #Se for vazio não colocar
+            "individuos": items[3] if len(items) == 6 else [], #Se for vazio não colocar
             "relacoes": items[-2],
             "triplos": items[-1],
         }
-        for item in items:
-            if isinstance(item, list) and item and isinstance(item[0], tuple):  # lista de tuplos (individuos)
-                dados_onto["individuos"] = item
-                break
-        else:
-            dados_onto["individuos"] = []  # nenhum indivíduo presente
 
         return dados_onto
 
@@ -274,6 +253,19 @@ def inserir_ontologia(dados, session):
 
         if not entidade:
             session.add(Entidade(tipo="conceito", conceito_id=conceito.id))
+    
+    for individuo_nome in dados["individuos"]:
+        individuo = session.query(Individuo).filter_by(nome=individuo_nome).first()
+
+        if not individuo:
+            individuo = Individuo(nome=individuo_nome, camada=camada_def)
+            session.add(individuo)
+            session.flush()
+
+        entidade = session.query(Entidade).filter_by(individuo_id=individuo.id).first()
+
+        if not entidade:
+            session.add(Entidade(tipo="individuo", individuo_id=individuo.id))
 
     # ---- RELAÇÕES ----
     for rel in dados["relacoes"]:

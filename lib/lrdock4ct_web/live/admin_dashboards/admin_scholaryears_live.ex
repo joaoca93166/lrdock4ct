@@ -44,7 +44,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
     page = String.to_integer(page)
 
     {individuos, total_pages} =
-      Ontology.list_individuo_paginated(page, socket.assigns.per_page)
+      Ontology.list_individuo_paginated(
+        page,
+        socket.assigns.per_page,
+        socket.assigns.layer_filter,
+        socket.assigns.search_query
+      )
 
     {:noreply,
     assign(socket,

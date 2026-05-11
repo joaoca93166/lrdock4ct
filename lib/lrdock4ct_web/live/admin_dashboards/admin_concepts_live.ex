@@ -47,7 +47,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     page = String.to_integer(page)
 
     {conceitos, total_pages} =
-      Ontology.list_conceito_paginated(page, socket.assigns.per_page)
+      Ontology.list_conceito_paginated(
+        page,
+        socket.assigns.per_page,
+        socket.assigns.layer_filter,
+        socket.assigns.search_query
+      )
 
     {:noreply,
     assign(socket,

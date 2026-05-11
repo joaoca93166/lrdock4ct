@@ -1,0 +1,240 @@
+Ontologia OntoCnE
+
+conceitos {
+Aluno,
+Aprendizagem,
+Armazenamento_Memoria_Longo_Prazo,
+Atencao,
+Autonomia,
+Autoregulacao,
+Carga_Cognitiva_Crescente,
+Cenario_Contexto_Real,
+Comentar_Solucao,
+Comparar_Contrastar,
+Conexao_Conceitos,
+Criatividade,
+Curiosidade,
+Emocao,
+Emocao_Forte,
+Emocao_Negativa,
+Emocao_Positiva,
+Encerramento_Cognitivo,
+Encorajamento,
+Envolvimento,
+Escolha_Aluno,
+Estimulacao_Multissensorial,
+Guia_Neuroeducacao,
+Integracao_Conhecimento,
+Mapa_Conceitos,
+Metacognicao,
+Motivacao_Intrinseca,
+Necessidade_Aprender_Conteudo,
+Pensamento_Critico,
+Processo_Pensamento,
+Professor,
+Progresso_Estudante,
+Quebra_Gelo,
+Recordacao,
+Recuperacao_Informacao,
+Repeticao,
+Repeticao_Diversificada,
+Repeticao_Espacada,
+Sono,
+Tempo_Elaboracao,
+Topico_Aprendizagem,
+Trabalho_Colaborativo,
+Visualizacao_Pensamento
+}
+
+relacoes {
+aumenta,
+deve_acompanhar,
+esta_interligada,
+faz,
+melhora,
+monitoriza,
+potencia,
+promove,
+sente,
+vivencia
+}
+
+triplos {
+Repeticao =[ 
+	pode_ser=> Repeticao_Diversificada;
+	pode_ser=> Repeticao_Espacada;
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Tempo_Elaboracao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recordacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Recurso_Aprendizagem =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	pode_ter=> Mapa_Conceitos;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender_Conteudo;
+	promove=> Cenario_Contexto_Real;
+	promove=> Comparar_Contrastar;
+];
+Professor =[ 
+	promove=> Repeticao_Diversificada;
+	promove=> Repeticao_Espacada;
+	promove=> Carga_Cognitiva_Crescente;
+	promove=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	promove=> Escolha_Aluno;
+	promove=> Quebra_Gelo;
+	promove=> Encerramento_Cognitivo;
+	promove=> Estimulacao_Multissensorial;
+	promove=> Trabalho_Colaborativo;
+	promove=> Emocao;
+	promove=> Necessidade_Aprender_Conteudo;
+	promove=> Cenario_Contexto_Real;
+	promove=> Comparar_Contrastar;
+];
+Aluno =[ 
+	faz=> Repeticao_Diversificada;
+	faz=> Repeticao_Espacada;
+	vivencia=> Carga_Cognitiva_Crescente;
+	faz=> Integracao_Conhecimento;
+	faz=> Mapa_Conceitos;
+	faz=> Escolha_Aluno;
+	vivencia=> Quebra_Gelo;
+	faz=> Encerramento_Cognitivo;
+	vivencia=> Estimulacao_Multissensorial;
+	vivencia=> Trabalho_Colaborativo;
+	sente=> Emocao;
+	sente=> Motivacao_Intrinseca;
+	vivencia=> Cenario_Contexto_Real;
+	vivencia=> Comparar_Contrastar;
+];
+Encorajamento =[ 
+	aumenta=> Motivacao_Intrinseca;
+];
+Sono =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Carga_Cognitiva_Crescente =[ 
+	deve_acompanhar=> Progresso_Estudante;
+	melhora=> Aprendizagem;
+	aumenta=> Motivacao_Intrinseca;
+	subclasse=> Guia_Neuroeducacao;
+];
+Integracao_Conhecimento =[ 
+	melhora=> Aprendizagem;
+	requer=> Conexao_Conceitos;
+	subclasse=> Guia_Neuroeducacao;
+];
+Conexao_Conceitos =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+];
+Mapa_Conceitos =[ 
+	potencia=> Visualizacao_Pensamento;
+	potencia=> Recurso_Aprendizagem;
+	subclasse=> Guia_Neuroeducacao;
+];
+Visualizacao_Pensamento =[ 
+	promove=> Metacognicao;
+];
+Metacognicao =[ 
+	melhora=> Aprendizagem;
+	monitoriza=> Processo_Pensamento;
+	esta_interligada=> Autoregulacao;
+];
+Autoregulacao =[ 
+	melhora=> Aprendizagem;
+];
+Escolha_Aluno =[ 
+	pode_ser=> Recurso_Aprendizagem;
+	pode_ser=> Topico_Aprendizagem;
+	potencia=> Motivacao_Intrinseca;
+	melhora=> Envolvimento;
+	subclasse=> Guia_Neuroeducacao;
+];
+Envolvimento =[ 
+	melhora=> Aprendizagem;
+	melhora=> Motivacao_Intrinseca;
+];
+Quebra_Gelo =[ 
+	promove=> Atencao;
+	promove=> Curiosidade;
+	promove=> Motivacao_Intrinseca;
+	subclasse=> Guia_Neuroeducacao;
+];
+Curiosidade =[ 
+	melhora=> Motivacao_Intrinseca;
+];
+Encerramento_Cognitivo =[ 
+	melhora=> Aprendizagem;
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Recuperacao_Informacao;
+	subclasse=> Guia_Neuroeducacao;
+];
+Recuperacao_Informacao =[ 
+	potencia=> Armazenamento_Memoria_Longo_Prazo;
+];
+Comentar_Solucao =[ 
+	potencia=> Encerramento_Cognitivo;
+];
+Estimulacao_Multissensorial =[ 
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	potencia=> Aprendizagem;
+	subclasse=> Guia_Neuroeducacao;
+];
+Trabalho_Colaborativo =[ 
+	melhora=> Motivacao_Intrinseca;
+	melhora=> Autonomia;
+	melhora=> Envolvimento;
+	melhora=> Autoregulacao;
+	potencia=> Criatividade;
+	potencia=> Pensamento_Critico;
+	subclasse=> Guia_Neuroeducacao;
+];
+Emocao_Positiva =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Negativa =[ 
+	subclasse=> Emocao_Forte;
+];
+Emocao_Forte =[ 
+	subclasse=> Emocao;
+	promove=> Armazenamento_Memoria_Longo_Prazo;
+	subclasse=> Guia_Neuroeducacao;
+];
+Armazenamento_Memoria_Longo_Prazo =[ 
+	melhora=> Aprendizagem;
+];
+Aprendizagem =[ 
+	produz=> Conhecimento;
+];
+Necessidade_Aprender_Conteudo =[ 
+	aumenta=> Motivacao_Intrinseca;
+	subclasse=> Guia_Neuroeducacao;
+];
+Motivacao_Intrinseca =[ 
+	melhora=> Aprendizagem;
+];
+Cenario_Contexto_Real =[ 
+	potencia=> Recuperacao_Informacao;
+	melhora=> Motivacao_Intrinseca;
+];
+Comparar_Contrastar =[ 
+	melhora=> Armazenamento_Memoria_Longo_Prazo;
+	melhora=> Recuperacao_Informacao;
+];
+Repeticao_Diversificada =[ 
+	subclasse=> Guia_Neuroeducacao;
+];
+Repeticao_Espacada =[ 
+	subclasse=> Guia_Neuroeducacao;
+]
+}.

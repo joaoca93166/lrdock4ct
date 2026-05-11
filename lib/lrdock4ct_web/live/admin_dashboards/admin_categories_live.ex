@@ -40,7 +40,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCategoriesLive do
     page = String.to_integer(page)
 
     {categorias, total_pages} =
-      Ontology.list_categoria_paginated(page, socket.assigns.per_page)
+      Ontology.list_categoria_paginated(page, socket.assigns.per_page, socket.assigns.search_query)
 
     {:noreply,
     assign(socket,

@@ -40,7 +40,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminLanguagesLive do
     page = String.to_integer(page)
 
     {linguas, total_pages} =
-      Ontology.list_linguagem_paginated(page, socket.assigns.per_page)
+      Ontology.list_linguagem_paginated(page, socket.assigns.per_page, socket.assigns.search_query)
 
     {:noreply,
     assign(socket,

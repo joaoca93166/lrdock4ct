@@ -40,7 +40,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
     page = String.to_integer(page)
 
     {disciplinas, total_pages} =
-      Ontology.list_disciplina_paginated(page, socket.assigns.per_page)
+      Ontology.list_disciplina_paginated(page, socket.assigns.per_page, socket.assigns.search_query)
 
     {:noreply,
     assign(socket,

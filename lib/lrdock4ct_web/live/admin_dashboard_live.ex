@@ -48,7 +48,7 @@ alias Lrdock4ct.Ontology
     page = String.to_integer(page)
 
     {recursos, total_pages} =
-      Ontology.list_recurso_paginated(page, socket.assigns.per_page)
+      Ontology.list_recurso_paginated(page, socket.assigns.per_page, socket.assigns.search_query)
 
     {:noreply,
     assign(socket,

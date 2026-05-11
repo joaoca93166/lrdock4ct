@@ -45,7 +45,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
     page = String.to_integer(page)
 
     {relacoes, total_pages} =
-      Ontology.list_relacao_paginated(page, socket.assigns.per_page)
+      Ontology.list_relacao_paginated(
+        page,
+        socket.assigns.per_page,
+        socket.assigns.layer_filter,
+        socket.assigns.search_query
+      )
 
     {:noreply,
     assign(socket,

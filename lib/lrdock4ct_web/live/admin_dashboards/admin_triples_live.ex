@@ -57,7 +57,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     page = String.to_integer(page)
 
     {triplos, total_pages} =
-      Ontology.list_triplo_paginated(page, socket.assigns.per_page)
+      Ontology.list_triplo_paginated(
+        page,
+        socket.assigns.per_page,
+        socket.assigns.layer_filter,
+        socket.assigns.search_query
+      )
 
     {:noreply,
     assign(socket,

@@ -429,6 +429,16 @@ defmodule Lrdock4ct.Ontology do
     end)
   end
 
+  def create_individuo_for_recurso(recurso) do
+    %Individuo{}
+    |> Individuo.changeset(%{
+      nome: recurso.title,
+      camada: 4
+    })
+    |> Repo.insert()
+  end
+
+
   def list_individuo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil,search \\ nil) do
     import Ecto.Query
 
@@ -477,6 +487,14 @@ defmodule Lrdock4ct.Ontology do
   def get_entidade(id) do
     Repo.get!(Entidade, id)
     |> Repo.preload([:conceito, :individuo, :recurso])
+  end
+
+  def get_entidade_by_recurso(recurso_id) do
+    Repo.get_by(Entidade, recurso_id: recurso_id)
+  end
+
+  def get_entidade_by_recurso!(recurso_id) do
+    Repo.get_by!(Entidade, recurso_id: recurso_id)
   end
 
   def list_entidades do
@@ -615,6 +633,7 @@ defmodule Lrdock4ct.Ontology do
     Repo.transaction(fn ->
       with {:ok, recurso} <- %Recurso{} |> Recurso.changeset(attrs) |> Repo.insert(),
           {:ok, entidade} <- create_entidade_for_recurso(recurso),
+          {:ok, _individuo} <- create_individuo_for_recurso(recurso),
           :ok <- create_triplos_concepts(entidade, attrs["concepts"], attrs["guidelines"], attrs["years"])
       do
         recurso
@@ -681,10 +700,142 @@ defmodule Lrdock4ct.Ontology do
     :ok
   end
 
+  def update_triplos_recurso(recurso_entidade, concept_ids, guide_ids, year_ids) do
+    treina = get_relacao_by_name("treina")
+    promove = get_relacao_by_name("promove")
+    recorre = get_relacao_by_name("recorre")
+
+    #TREINA
+    existing_treina =
+      Repo.all(
+          from t in Triplo,
+            where:
+              t.sujeito_entidade_id == ^recurso_entidade.id and
+              t.relacao_id == ^treina.id,
+            select: t.objeto_entidade_id
+        )
+    to_add = concept_ids -- existing_treina
+    to_remove = existing_treina -- concept_ids
+
+    Repo.delete_all(
+      from t in Triplo,
+        where:
+          t.sujeito_entidade_id == ^recurso_entidade.id and
+          t.relacao_id == ^treina.id and
+          t.objeto_entidade_id in ^to_remove
+    )
+
+    novos =
+      Repo.all(
+        from e in Entidade,
+          where: e.conceito_id in ^to_add
+      )
+    Enum.each(novos, fn entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: recurso_entidade.id,
+        relacao_id: treina.id,
+        objeto_entidade_id: entidade.id,
+        camada: 3
+      })
+      |> Repo.insert!()
+    end)
+
+    #PROMOVE
+    existing_promove =
+      Repo.all(
+          from t in Triplo,
+            where:
+              t.sujeito_entidade_id == ^recurso_entidade.id and
+              t.relacao_id == ^promove.id,
+            select: t.objeto_entidade_id
+        )
+    to_add_p = guide_ids -- existing_promove
+    to_remove_p = existing_promove -- guide_ids
+
+    Repo.delete_all(
+      from t in Triplo,
+        where:
+          t.sujeito_entidade_id == ^recurso_entidade.id and
+          t.relacao_id == ^promove.id and
+          t.objeto_entidade_id in ^to_remove_p
+    )
+
+    novos_p =
+      Repo.all(
+        from e in Entidade,
+          where: e.conceito_id in ^to_add_p
+      )
+    Enum.each(novos_p, fn entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: recurso_entidade.id,
+        relacao_id: promove.id,
+        objeto_entidade_id: entidade.id,
+        camada: 4
+      })
+      |> Repo.insert!()
+    end)
+
+    #RECORRE
+    existing_recorre =
+      Repo.all(
+          from t in Triplo,
+            where:
+              t.objeto_entidade_id == ^recurso_entidade.id and
+              t.relacao_id == ^recorre.id,
+            select: t.sujeito_entidade_id
+        )
+    to_add_r = year_ids -- existing_recorre
+    to_remove_r = existing_recorre -- year_ids
+
+    Repo.delete_all(
+      from t in Triplo,
+        where:
+          t.sujeito_entidade_id in ^to_remove_r and
+          t.relacao_id == ^recorre.id and
+          t.objeto_entidade_id == ^recurso_entidade.id
+    )
+
+    novos_r =
+      Repo.all(
+        from e in Entidade,
+          where: e.individuo_id in ^to_add_r
+      )
+    Enum.each(novos_r, fn entidade ->
+      %Triplo{}
+      |> Triplo.changeset(%{
+        sujeito_entidade_id: entidade.id,
+        relacao_id: recorre.id,
+        objeto_entidade_id: recurso_entidade.id,
+        camada: 3
+      })
+      |> Repo.insert!()
+    end)
+  end
+
   def update_recurso(%Recurso{} = recurso, attrs) do
-    recurso
-    |> Recurso.changeset(attrs)
-    |> Repo.update()
+    Repo.transaction(fn ->
+      case recurso
+          |> Recurso.changeset(attrs)
+          |> Repo.update() do
+
+        {:ok, recurso} ->
+          entidade = get_entidade_by_recurso!(recurso.id)
+
+          update_triplos_recurso(
+            entidade,
+            attrs["concepts"] || [],
+            attrs["guidelines"] || [],
+            attrs["years"] || []
+          )
+
+          recurso
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
   end
 
   def get_recurso(id), do: Repo.get!(Recurso, id)
@@ -762,5 +913,45 @@ defmodule Lrdock4ct.Ontology do
     Recurso.changeset(recurso, attrs)
   end
 
-  def delete_recurso(%Recurso{} = recurso), do: Repo.delete(recurso)
+  def delete_recurso_triples(recurso_entidade) do
+    existing_triples =
+      Repo.all(
+          from t in Triplo,
+            where:
+              t.sujeito_entidade_id == ^recurso_entidade.id or
+              t.objeto_entidade_id == ^recurso_entidade.id,
+            select: t.id
+        )
+    Repo.delete_all(
+      from t in Triplo,
+        where:
+          t.id in ^existing_triples
+    )
+  end
+
+  def delete_recurso(%Recurso{} = recurso) do
+    Repo.transaction(fn ->
+      if entidade = get_entidade_by_recurso(recurso.id) do
+        delete_recurso_triples(entidade)
+        individuo = Repo.get_by(Individuo, nome: recurso.title)
+
+        with {:ok, _} <- Repo.delete(entidade),
+            {:ok, _} <- Repo.delete(individuo),
+            {:ok, deleted_recurso} <- Repo.delete(recurso) do
+          deleted_recurso
+        else
+          {:error, changeset} ->
+            Repo.rollback(changeset)
+        end
+      else
+        case Repo.delete(recurso) do
+          {:ok, deleted_recurso} ->
+            deleted_recurso
+
+          {:error, changeset} ->
+            Repo.rollback(changeset)
+        end
+      end
+    end)
+  end
 end
