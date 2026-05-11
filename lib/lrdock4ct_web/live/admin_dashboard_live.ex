@@ -121,11 +121,16 @@ alias Lrdock4ct.Ontology
         {:ok, dest}
       end)
 
+    script_path =
+      :lrdock4ct
+      |> :code.priv_dir()
+      |> Path.join("scripts/lerOnto.py")
+
     Enum.each(uploaded_files, fn file_path ->
       #file_name = Path.basename(file_path)
       {output, status} =
         System.cmd("python3", [
-          "priv/scripts/lerOnto.py",
+          script_path,
           file_path,
           camada
         ])
