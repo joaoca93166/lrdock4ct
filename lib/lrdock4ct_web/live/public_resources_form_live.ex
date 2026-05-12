@@ -27,8 +27,8 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> assign(:guidelines_names, nil)
       |> assign(:form_params, nil)
       |> assign(:show_flash_model, nil)
-      |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10, auto_upload: true)
-      |> allow_upload(:cover_image, accept: ~w(.jpg .jpeg .png), max_entries: 1, auto_upload: true)
+      |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10)
+      |> allow_upload(:cover_image, accept: ~w(.jpg .jpeg .png), max_entries: 1)
 
     {:ok, socket}
   end
@@ -54,7 +54,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
           |> assign(:mode, :edit)
           |> assign(:page_title, "Edit Learning Resource")
-          |> assign(:changeset, changeset)
+          |> assign(:form, to_form(changeset))
 
         {:noreply, socket}
 
@@ -67,10 +67,20 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           |> assign(:recurso, recurso)
           |> assign(:mode, :new)
           |> assign(:page_title, "New Learning Resource")
-          |> assign(:changeset, changeset)
+          |> assign(:form, to_form(changeset))
 
         {:noreply, socket}
     end
+  end
+
+  def update(assigns, socket) do
+    {:ok,
+    socket
+    |> assign(assigns)
+    |> allow_upload(:cover_image,
+      accept: ~w(.jpg .jpeg .png),
+      max_entries: 1
+    )}
   end
 
   def handle_event("validate", %{"recurso" => params}, socket) do
@@ -88,16 +98,9 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
 
     {:noreply,
     socket
-    |> assign(:changeset, changeset)
-    |> assign(:form_params, params)   # 👈 FALTA ISTO
+    |> assign(:form, to_form(changeset))
     }
   end
-
-  def handle_event("validate", _params, socket) do
-    {:noreply, socket}
-  end
-
-
 
   def handle_event("save", %{"recurso" => params}, socket) do
     # Converte strings de inteiros
@@ -162,7 +165,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
             {:noreply,
             socket
             |> put_flash(:info, "Error creating resource")
-            |> assign(:changeset, changeset)
+            |> assign(:form, to_form(changeset))
             |> assign(:show_flash_model, "er" )}
         end
       :edit ->
@@ -195,7 +198,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
             {:noreply,
             socket
             |> put_flash(:info, "Error updating resource")
-            |> assign(:changeset, changeset)
+            |> assign(:form, to_form(changeset))
             |> assign(:show_flash_model, "er" )}
         end
     end
@@ -255,13 +258,13 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
         </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <.form for={@changeset} phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
+        <.form for={@form} phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
                 <td class="p-2 font-semibold">Title</td>
                 <td class="p-2">
-                  <input type="text" name="recurso[title]" value={@form_params["title"] || (@recurso && @recurso.title) || ""} class="w-full border rounded px-2 py-1" />
+                  <input type="text" name="recurso[title]" value={@form[:title].value || ""} class="w-full border rounded px-2 py-1" />
                 </td>
               </tr>
 
@@ -289,14 +292,14 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[objective]" class="w-full border rounded px-2 py-1"><%= @form_params["objective"] || (@recurso && @recurso.objective) || "" %></textarea>
+                  <textarea type="text" name="recurso[objective]" class="w-full border rounded px-2 py-1"><%= @form[:objective].value || "" %></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Description</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[description]" class="w-full border rounded px-2 py-1" ><%= @form_params["description"] || (@recurso && @recurso.description) || "" %></textarea>
+                  <textarea type="text" name="recurso[description]" class="w-full border rounded px-2 py-1" ><%= @form[:description].value || "" %></textarea>
                 </td>
               </tr>
 
@@ -431,7 +434,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Materials</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[materials]" class="w-full border rounded px-2 py-1"><%=@form_params["materials"] || (@recurso && @recurso.materials) || ""%></textarea>
+                  <textarea type="text" name="recurso[materials]" class="w-full border rounded px-2 py-1"><%=@form[:materials].value || ""%></textarea>
                 </td>
               </tr>
 
@@ -700,21 +703,21 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[requirements]" class="w-full border rounded px-2 py-1"><%=@form_params["requirements"] || (@recurso && @recurso.requirements) || ""%></textarea>
+                  <textarea type="text" name="recurso[requirements]" class="w-full border rounded px-2 py-1"><%=@form[:requirements].value || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Usage Rules</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[usage_rules]" class="w-full border rounded px-2 py-4"><%=@form_params["usage_rules"] || (@recurso && @recurso.usage_rules) || ""%></textarea>
+                  <textarea type="text" name="recurso[usage_rules]" class="w-full border rounded px-2 py-4"><%=@form[:usage_rules].value || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Evaluation Method</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[evaluation_method]" class="w-full border rounded px-2 py-4"><%=@form_params["evaluation_method"] || (@recurso && @recurso.evaluation_method) || ""%></textarea>
+                  <textarea type="text" name="recurso[evaluation_method]" class="w-full border rounded px-2 py-4"><%=@form[:evaluation_method].value || ""%></textarea>
                 </td>
               </tr>
               <tr>
@@ -830,7 +833,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Duration</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[duration]" class="w-full border rounded px-2 py-1" ><%=@form_params["duration"] || (@recurso && @recurso.duration) || ""%></textarea>
+                  <textarea type="text" name="recurso[duration]" class="w-full border rounded px-2 py-1" ><%=@form[:duration].value || ""%></textarea>
                 </td>
               </tr>
 
@@ -926,14 +929,14 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Author</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[author]" class="w-full border rounded px-2 py-1"><%=@form_params["author"] || (@recurso && @recurso.author) || ""%></textarea>
+                  <textarea type="text" name="recurso[author]" class="w-full border rounded px-2 py-1"><%=@form[:author].value || ""%></textarea>
                 </td>
               </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Link</td>
                 <td class="p-2">
-                  <textarea type="text" name="recurso[link]" class="w-full border rounded px-2 py-1"><%=@form_params["link"] || (@recurso && @recurso.link) || ""%></textarea>
+                  <textarea type="text" name="recurso[link]" class="w-full border rounded px-2 py-1"><%=@form[:link].value || ""%></textarea>
                 </td>
               </tr>
 
@@ -975,7 +978,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                       Add Resource
                     <% end %>
                   </button>
-                  <.link navigate={~p"/resources"}
+                  <.link href={~p"/resources"}
                     class="bg-[rgb(217,45,32)] hover:bg-[rgb(183,28,28)] text-white font-semibold px-4 py-2 rounded shadow transition"
                   >
                     Cancel

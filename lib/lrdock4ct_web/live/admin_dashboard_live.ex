@@ -183,7 +183,7 @@ alias Lrdock4ct.Ontology
                 <Heroicons.magnifying_glass mini class="w-5 h-5" />
                 <span>Search</span>
               </button>
-              <.link navigate={~p"/resources/new"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
+              <.link href={~p"/resources/new"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
                 <span>Add Resource</span>
               </.link>
@@ -238,7 +238,7 @@ alias Lrdock4ct.Ontology
                   <td class="p-3 flex justify-center gap-3">
                     <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
                     <.link
-                      navigate={~p"/admin/resources/#{recurso.id}/edit"}
+                      href={~p"/admin/resources/#{recurso.id}/edit"}
                       class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
                       style="background-color: #1F9149;"
                     >

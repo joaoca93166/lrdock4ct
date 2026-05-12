@@ -98,6 +98,7 @@ defmodule Lrdock4ct.Ontology.Recurso do
       :category_id
     ])
     |> put_assoc_from_ids(:subjects, attrs["subjects"])
+    |> unique_constraint(:title)
     |> put_assoc_from_ids(:languages, attrs["languages"])
     |> put_assoc_from_ids(:individuos, attrs["years"])
     |> put_assoc_from_ids(:concepts, attrs["concepts"])
