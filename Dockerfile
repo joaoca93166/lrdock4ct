@@ -26,6 +26,7 @@ COPY lib lib
 COPY priv priv
 COPY assets assets
 
+RUN cd assets && npm install
 # Compila a app
 RUN mix compile
 

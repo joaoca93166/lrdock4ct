@@ -3,9 +3,12 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
   alias Lrdock4ct.Ontology
 
 
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin_if_edit}
   # CARREGAR TRIPLOS DA CAMADA 2 E 4
   def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
+    recurso = %Ontology.Recurso{}
+    changeset = Ontology.Recurso.changeset(recurso, %{})
 
     socket =
       socket
@@ -26,80 +29,58 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> assign(:concepts_names, nil)
       |> assign(:guidelines_names, nil)
       |> assign(:form_params, nil)
+      |> assign(:initialized, false)
       |> assign(:show_flash_model, nil)
+      |> assign(:recurso, recurso)
+      |> assign(:mode, :new)
+      |> assign(:page_title, "New Learning Resource")
+      |> assign(:form, to_form(changeset))
       |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10)
       |> allow_upload(:cover_image, accept: ~w(.jpg .jpeg .png), max_entries: 1)
 
     {:ok, socket}
   end
 
-  def handle_params(params, _url, socket) do
-    case params do
-      %{"id" => id} ->
-        recurso = Ontology.get_recurso!(id)
-        changeset = Ontology.Recurso.changeset(recurso, %{})
+  def handle_params(%{"id" => id}, _url, socket) do
+    recurso = Ontology.get_recurso!(id)
+    changeset = Ontology.Recurso.changeset(recurso, %{})
 
-        socket =
-          socket
-          |> assign(:recurso, recurso)
-          |> assign(:subjects_ids, Enum.map(recurso.subjects, & &1.id))
-          |> assign(:languages_ids, Enum.map(recurso.languages, & &1.id))
-          |> assign(:years_ids, Enum.map(recurso.individuos, & &1.id))
-          |> assign(:concepts_ids, Enum.map(recurso.concepts, & &1.id))
-          |> assign(:guidelines_ids, Enum.map(recurso.guidelines, & &1.id))
-          |> assign(:subjects_names, Enum.map(recurso.subjects, & &1.nome))
-          |> assign(:languages_names, Enum.map(recurso.languages, & &1.nome))
-          |> assign(:years_names, Enum.map(recurso.individuos, & &1.nome))
-          |> assign(:concepts_names, Enum.map(recurso.concepts, & &1.nome))
-          |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
-          |> assign(:mode, :edit)
-          |> assign(:page_title, "Edit Learning Resource")
-          |> assign(:form, to_form(changeset))
+    socket =
+      socket
+      |> assign(:recurso, recurso)
+      |> assign(:subjects_ids, Enum.map(recurso.subjects, & &1.id))
+      |> assign(:languages_ids, Enum.map(recurso.languages, & &1.id))
+      |> assign(:years_ids, Enum.map(recurso.individuos, & &1.id))
+      |> assign(:concepts_ids, Enum.map(recurso.concepts, & &1.id))
+      |> assign(:guidelines_ids, Enum.map(recurso.guidelines, & &1.id))
+      |> assign(:subjects_names, Enum.map(recurso.subjects, & &1.nome))
+      |> assign(:languages_names, Enum.map(recurso.languages, & &1.nome))
+      |> assign(:years_names, Enum.map(recurso.individuos, & &1.nome))
+      |> assign(:concepts_names, Enum.map(recurso.concepts, & &1.nome))
+      |> assign(:guidelines_names, Enum.map(recurso.guidelines, & &1.nome))
+      |> assign(:mode, :edit)
+      |> assign(:page_title, "Edit Learning Resource")
+      |> assign(:form, to_form(changeset))
 
-        {:noreply, socket}
-
-      _ ->
-        recurso = %Ontology.Recurso{}
-        changeset = Ontology.Recurso.changeset(recurso, %{})
-
-        socket =
-          socket
-          |> assign(:recurso, recurso)
-          |> assign(:mode, :new)
-          |> assign(:page_title, "New Learning Resource")
-          |> assign(:form, to_form(changeset))
-
-        {:noreply, socket}
-    end
+    {:noreply, socket}
   end
 
-  def update(assigns, socket) do
-    {:ok,
-    socket
-    |> assign(assigns)
-    |> allow_upload(:cover_image,
-      accept: ~w(.jpg .jpeg .png),
-      max_entries: 1
-    )}
+  def handle_params(_, _url, socket) do
+    {:noreply, socket}
   end
 
   def handle_event("validate", %{"recurso" => params}, socket) do
-    params =
-      params
-      |> convert_to_integer("min_age")
-      |> convert_to_integer("max_age")
-      |> convert_to_integer("category_id")
-      |> convert_id_lists(["concepts", "subjects", "languages", "years", "guidelines"])
 
     changeset =
       socket.assigns.recurso
       |> Lrdock4ct.Ontology.change_recurso(params)
       |> Map.put(:action, :validate)
 
-    {:noreply,
-    socket
-    |> assign(:form, to_form(changeset))
-    }
+    {:noreply, assign(socket, form: to_form(changeset))}
+  end
+
+  def handle_event("noop", _params, socket) do
+    {:noreply, socket}
   end
 
   def handle_event("save", %{"recurso" => params}, socket) do
@@ -112,39 +93,15 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> convert_id_lists(["concepts", "subjects", "languages", "years", "guidelines"])
 
     uploaded_files =
-      consume_uploaded_entries(socket, :files, fn %{path: path}, entry ->
-        dest =
-          Path.join([
-            :code.priv_dir(:lrdock4ct),
-            "static/uploads",
-            entry.client_name
-          ])
-
-        File.cp!(path, dest)
-        {:ok, "/uploads/" <> entry.client_name}
+      consume_uploaded_entries(socket, :files, fn %{path: tmp_path}, entry ->
+        {:ok, save_upload(tmp_path, entry.client_name)}
       end)
 
-    {completed, _in_progress} = uploaded_entries(socket, :cover_image)
-
     cover_image =
-      case completed do
-        [] ->
-          nil
-
-        _ ->
-          consume_uploaded_entries(socket, :cover_image, fn %{path: path}, entry ->
-            dest =
-              Path.join([
-                :code.priv_dir(:lrdock4ct),
-                "static/uploads",
-                entry.client_name
-              ])
-
-            File.cp!(path, dest)
-            {:ok, "/uploads/" <> entry.client_name}
-          end)
-          |> List.first()
-      end
+      consume_uploaded_entries(socket, :cover_image, fn %{path: tmp_path}, entry ->
+        {:ok, save_upload(tmp_path, entry.client_name)}
+      end)
+      |> List.first()
 
     params =
       params
@@ -207,12 +164,25 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
   def handle_event("confirm_flash_model", _, socket) do
     {:noreply,
     socket
-    |> assign(:show_flash_mode, nil)
+    |> assign(:show_flash_model, nil)
     |> push_navigate(to: "/resources")}
   end
 
   def handle_event("close_flash_model", _, socket) do
     {:noreply, assign(socket, show_flash_model: nil)}
+  end
+
+  defp save_upload(tmp_path, client_name) do
+    uploads_dir = Path.join(:code.priv_dir(:lrdock4ct), "static/uploads")
+    File.mkdir_p!(uploads_dir)
+
+    ext = Path.extname(client_name)
+    safe_name = "#{Ecto.UUID.generate()}#{ext}"
+
+    dest = Path.join(uploads_dir, safe_name)
+    File.cp!(tmp_path, dest)
+
+    "/uploads/#{safe_name}"
   end
 
   # Função auxiliar para converter strings para inteiros
@@ -254,11 +224,70 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           <div>
             <p class="text-center mt-2">Please provide us with all the information needed about the resource you want to add</p>
           </div>
-
         </div>
+        <.form for={@form} phx-change="validate" phx-submit="save" enctype="multipart/form-data" class="bg-[#f4f5fb]">
+          <div id="uploads-wrapper">
+            <div class="bg-white rounded-xl shadow p-6 mb-8">
+
+              <!-- Upload cover -->
+              <div class="flex justify-center" >
+                <.live_file_input upload={@uploads.cover_image} phx-hook="PreserveUpload" id="cover-input"/>
+              </div>
+
+              <!-- Nome ficheiro -->
+              <%= for entry <- @uploads.cover_image.entries do %>
+                <p class="text-center text-sm text-gray-600 mt-2">
+                  <%= entry.client_name %>
+                </p>
+              <% end %>
+
+              <%= if @uploads.cover_image.entries != [] do %>
+                <%= for entry <- @uploads.cover_image.entries do %>
+                  <.live_img_preview
+                    entry={entry}
+                    class="w-full max-w-4xl h-[400px] object-cover rounded-lg"
+                  />
+                <% end %>
+
+              <% else %>
+
+                <%= if @recurso.cover_image_path do %>
+                  <img
+                    src={@recurso.cover_image_path}
+                    class="w-full max-w-4xl h-[400px] object-cover rounded-lg"
+                  />
+                <% else %>
+
+                  <div class="w-full max-w-4xl h-[400px] bg-gray-200 rounded-lg flex items-center justify-center">
+                    <Heroicons.photo solid class="w-24 h-24 text-gray-400" />
+                  </div>
+
+                <% end %>
+
+              <% end %>
+              <div>
+                <.live_file_input upload={@uploads.files} phx-hook="PreserveUpload" id="files-input"/>
+              </div>
+
+              <%= for entry <- @uploads.files.entries do %>
+                <p class="text-sm text-gray-600 mt-1">
+                  Selected: <%= entry.client_name %>
+                </p>
+              <% end %>
+
+              <!-- ficheiros já existentes (edit) -->
+              <%= if @recurso && @recurso.file_paths do %>
+                <p class="text-sm mt-2 font-semibold">Existing files:</p>
+                <ul class="list-disc ml-5 text-sm">
+                  <%= for path <- (@recurso.file_paths || []) do %>
+                    <li><%= Path.basename(path) %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+            </div>
+          </div>
 
         <!-- Form ADICIONAR MARGEM -->
-        <.form for={@form} phx-submit="save" phx-change="validate" enctype="multipart/form-data" class="bg-[#f4f5fb]">
           <table class="table-auto w-full border border-gray-300 text-sm">
             <tbody>
               <tr>
@@ -268,26 +297,6 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                 </td>
               </tr>
 
-              <tr>
-                <td class="p-2 font-semibold">Cover image</td>
-                <td class="p-2">
-                  <div id="upload_cover" >
-                    <.live_file_input upload={@uploads.cover_image} />
-                  </div>
-
-                  <%= for entry <- @uploads.cover_image.entries do %>
-                    <p class="text-sm text-gray-600 mt-1">
-                      Selected: <%= entry.client_name %>
-                    </p>
-                  <% end %>
-
-                  <%= if @recurso && @recurso.cover_image_path do %>
-                    <p class="text-sm mt-2">
-                      Current image: <%= Path.basename(@recurso.cover_image_path) %>
-                    </p>
-                  <% end %>
-                </td>
-              </tr>
 
               <tr>
                 <td class="p-2 font-semibold">Learning Objective</td>
@@ -306,83 +315,82 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Category</td>
                 <td class="p-2">
-                  <div id="dropdown-category" phx-update="ignore">
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+                      selectedId: #{@recurso && @recurso.category_id || "null"},
+                      selectedName: #{Jason.encode!(
+                        (@recurso &&
+                          Enum.find(@categorias, &(&1.id == @recurso.category_id)) &&
+                          Enum.find(@categorias, &(&1.id == @recurso.category_id)).nome) || ""
+                      )},
+
+                      select(id, name) {
+                        this.selectedId = id
+                        this.selectedName = name
+                        this.open = false
+                      },
+
+                      label() {
+                        return this.selectedName || 'Select Category'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <input
+                      type="hidden"
+                      name="recurso[category_id]"
+                      x-model="selectedId"
+                    />
+
+                    <!-- BACKDROP -->
                     <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(
-                          (@recurso && Enum.find(@categorias, &(&1.id == @recurso.category_id)) &&
-                            Enum.find(@categorias, &(&1.id == @recurso.category_id)).nome) || ""
-                        )},
-                        select(value) {
-                          this.selected = value
-                          this.open = false
-                        },
-                        label() {
-                          return this.selected || 'Select Category'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
-                        }
-                      }"}
-                      class="relative w-72"
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search Category..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LIST -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search Category..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
+                        <%= for categoria <- @categorias do %>
+                          <div
+                            x-show={"'#{categoria.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                            class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            @click={"select(#{categoria.id}, '#{categoria.nome}')"}
+                          >
+                            <%= categoria.nome %>
+                          </div>
+                        <% end %>
 
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for categoria <- @categorias do %>
-                            <label
-                              x-show="matches($el)"
-                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
-                            >
-                              <input
-                                type="radio"
-                                name="recurso[category_id]"
-                                value={categoria.id}
-                                checked={@recurso && categoria.id == @recurso.category_id}
-                                @change={"select('#{categoria.nome}')"}
-                                class="border-gray-300"
-                              />
-                              <span><%= categoria.nome %></span>
-                            </label>
-                          <% end %>
-                        </div>
                       </div>
                     </div>
+
                   </div>
                 </td>
               </tr>
@@ -390,41 +398,71 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Type</td>
                 <td class="p-2">
-                  <div id="dropdown-type"
-
+                  <div
                     x-data={"{
                       open: false,
-                      selected: #{Jason.encode!(@recurso && @recurso.type || "")} }"}
-                    phx-update="ignore" class="relative inline-block text-left">
-                    <!-- Botão -->
-                    <button @click="open = !open"
-                            type="button"
-                            class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                      selected: #{Jason.encode!(@recurso && @recurso.type || "")},
+                      select(value) {
+                        this.selected = value
+                        this.open = false
+                      }
+                    }"}
+                    class="relative inline-block text-left"
+                  >
+
+                    <!-- BOTÃO -->
+                    <button
+                      @click="open = !open"
+                      type="button"
+                      class="inline-flex justify-between w-48 rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
                       <span x-text="selected || 'Select Type'"></span>
+
                       <svg class="-mr-1 ml-2 h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        <path
+                          fill-rule="evenodd"
+                          d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.063a.75.75 0 011.08 1.04l-4.25 4.667a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z"
+                          clip-rule="evenodd"
+                        />
                       </svg>
                     </button>
 
-                    <!-- Dropdown -->
-                    <div x-show="open"
-                        x-cloak
-                        @click.outside="open = false"
-                        x-transition
-                        class="mt-2 w-48 bg-white border rounded border-black shadow z-10">
-                      <div class="p-2 space-y-2 text-sm">
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="recurso[type]" value="Plugged" checked={if @recurso, do: @recurso.type == "Plugged"} @change="selected = 'Plugged'; open = false" />
-                          <span>Plugged</span>
-                        </label>
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="recurso[type]" value="Unplugged" checked={if @recurso, do: @recurso.type == "Unplugged"} @change="selected = 'Unplugged'; open = false" />
-                          <span>Unplugged</span>
-                        </label>
-                        <label class="flex items-center space-x-2">
-                          <input type="radio" name="recurso[type]" value="Both" checked={if @recurso, do: @recurso.type == "Both"} @change="selected = 'Both'; open = false" />
-                          <span>Both</span>
-                        </label>
+                    <input
+                      type="hidden"
+                      name="recurso[type]"
+                      x-model="selected"
+                    />
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click.outside="open = false"
+                      class="mt-2 w-48 bg-white border rounded border-black shadow z-10 absolute"
+                    >
+
+                      <div class="p-2 space-y-1 text-sm">
+
+                        <div
+                          @click="select('Plugged')"
+                          class="cursor-pointer rounded px-2 py-1 hover:bg-gray-100"
+                        >
+                          Plugged
+                        </div>
+
+                        <div
+                          @click="select('Unplugged')"
+                          class="cursor-pointer rounded px-2 py-1 hover:bg-gray-100"
+                        >
+                          Unplugged
+                        </div>
+
+                        <div
+                          @click="select('Both')"
+                          class="cursor-pointer rounded px-2 py-1 hover:bg-gray-100"
+                        >
+                          Both
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -441,168 +479,217 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Subjects</td>
                 <td class="p-2">
-                  <div id="dropdown-subjects" phx-update="ignore">
-                    <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(@subjects_names || [])},
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
-                        },
-                        label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select subjects'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+
+                      selectedIds: #{Jason.encode!(@subjects_ids || [])},
+                      selectedNames: #{Jason.encode!(@subjects_names || [])},
+
+                      toggle(id, name) {
+
+                        if (this.selectedIds.includes(id)) {
+
+                          this.selectedIds =
+                            this.selectedIds.filter(v => v !== id)
+
+                          this.selectedNames =
+                            this.selectedNames.filter(v => v !== name)
+
+                        } else {
+
+                          this.selectedIds.push(id)
+                          this.selectedNames.push(name)
                         }
-                      }"}
-                      class="relative w-72"
+                      },
+
+                      isSelected(id) {
+                        return this.selectedIds.includes(id)
+                      },
+
+                      label() {
+                        return this.selectedNames.length
+                          ? this.selectedNames.join(', ')
+                          : 'Select subjects'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+
+                    <!-- INPUT VISUAL -->
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <!-- INPUTS REAIS -->
+                    <template x-for="id in selectedIds" x-bind:key="id">
+                      <input
+                        type="hidden"
+                        name="recurso[subjects][]"
+                        x-bind:value="id"
+                      />
+                    </template>
+
+                    <!-- OVERLAY -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search subjects..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LISTA -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search subjects..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
+                        <%= for disciplina <- @disciplinas do %>
 
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for disciplina <- @disciplinas do %>
-                            <label
-                              x-show="matches($el)"
-                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                          <div
+                            x-show={"'#{disciplina.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                            @click={"toggle(#{disciplina.id}, '#{disciplina.nome}')"}
+                            class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                          >
+
+                            <!-- CHECK VISUAL -->
+                            <div
+                              class="w-4 h-4 border rounded flex items-center justify-center"
+                              x-bind:class="isSelected($el.dataset.id) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-300'"
+                              data-id={"#{disciplina.id}"}
                             >
-                              <input
-                                type="checkbox"
-                                name="recurso[subjects][]"
-                                value={disciplina.id}
-                                checked={if @recurso, do: disciplina.id in (@subjects_ids || [])}
-                                @change={"toggle('#{disciplina.nome}')"}
-                                class="rounded border-gray-300"
-                              />
-                              <span><%= disciplina.nome %></span>
-                            </label>
-                          <% end %>
-                        </div>
+                              <span x-show={"isSelected(#{disciplina.id})"}>✓</span>
+                            </div>
+                            <span><%= disciplina.nome %></span>
+                          </div>
+
+                        <% end %>
+
                       </div>
                     </div>
+
                   </div>
+
                 </td>
               </tr>
               <tr>
                 <td class="p-2 font-semibold">Languages</td>
                 <td class="p-2">
-                  <div id="dropdown-language" phx-update="ignore">
-                    <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(@languages_names || [])},
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
-                        },
-                        label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select Languages'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+
+                      selectedIds: #{Jason.encode!(@languages_ids || [])},
+                      selectedNames: #{Jason.encode!(@languages_names || [])},
+
+                      toggle(id, name) {
+
+                        if (this.selectedIds.includes(id)) {
+
+                          this.selectedIds =
+                            this.selectedIds.filter(v => v !== id)
+
+                          this.selectedNames =
+                            this.selectedNames.filter(v => v !== name)
+
+                        } else {
+
+                          this.selectedIds.push(id)
+                          this.selectedNames.push(name)
                         }
-                      }"}
-                      class="relative w-72"
+                      },
+
+                      isSelected(id) {
+                        return this.selectedIds.includes(id)
+                      },
+
+                      label() {
+                        return this.selectedNames.length
+                          ? this.selectedNames.join(', ')
+                          : 'Select Languages'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+
+                    <!-- INPUT VISUAL -->
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <template x-for="id in selectedIds" x-bind:key="id">
+                      <input
+                        type="hidden"
+                        name="recurso[languages][]"
+                        x-bind:value="id"
+                      />
+                    </template>
+
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search Languages..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LISTA -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search subjects..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
+                        <%= for linguagem <- @linguagens do %>
 
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for linguagem <- @linguagens do %>
-                            <label
-                              x-show="matches($el)"
-                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                          <div
+                            x-show={"'#{linguagem.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                            @click={"toggle(#{linguagem.id}, '#{linguagem.nome}')"}
+                            class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                          >
+
+                            <div
+                              class="w-4 h-4 border rounded flex items-center justify-center"
+                              x-bind:class="isSelected($el.dataset.id) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-300'"
+                              data-id={"#{linguagem.id}"}
                             >
-                              <input
-                                type="checkbox"
-                                name="recurso[languages][]"
-                                value={linguagem.id}
-                                checked={if @recurso, do: linguagem.id in (@languages_ids || [])}
-                                @change={"toggle('#{linguagem.nome}')"}
-                                class="rounded border-gray-300"
-                              />
-                              <span><%= linguagem.nome %></span>
-                            </label>
-                          <% end %>
-                        </div>
+                              <span x-show={"isSelected(#{linguagem.id})"}>✓</span>
+                            </div>
+                            <span><%= linguagem.nome %></span>
+                          </div>
+                        <% end %>
                       </div>
                     </div>
                   </div>
@@ -612,93 +699,112 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Scholar Years</td>
                 <td class="p-2">
-                  <div id="dropdown-years" phx-update="ignore">
-                    <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(@years_names || [])},
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
-                        },
-                        label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select scholar years'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+
+                      selectedIds: #{Jason.encode!(@years_ids || [])},
+                      selectedNames: #{Jason.encode!(@years_names || [])},
+
+                      toggle(id, name) {
+
+                        if (this.selectedIds.includes(id)) {
+
+                          this.selectedIds =
+                            this.selectedIds.filter(v => v !== id)
+
+                          this.selectedNames =
+                            this.selectedNames.filter(v => v !== name)
+
+                        } else {
+
+                          this.selectedIds.push(id)
+                          this.selectedNames.push(name)
                         }
-                      }"}
-                      class="relative w-72"
+                      },
+
+                      isSelected(id) {
+                        return this.selectedIds.includes(id)
+                      },
+
+                      label() {
+                        return this.selectedNames.length
+                          ? this.selectedNames.join(', ')
+                          : 'Select Scholar Years'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+
+                    <!-- INPUT VISUAL -->
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <!-- INPUTS REAIS -->
+                    <template x-for="id in selectedIds" x-bind:key="id">
+                      <input
+                        type="hidden"
+                        name="recurso[years][]"
+                        x-bind:value="id"
+                      />
+                    </template>
+
+                    <!-- OVERLAY -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search scholar years..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LISTA -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search subjects..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
-
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for ano <- @anos do %>
-                            <%= if ano.camada == 2 do %>
-                              <label
-                                x-show="matches($el)"
-                                class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                        <%= for ano <- @anos do %>
+                          <%= if ano.camada == 2 do %>
+                            <div
+                              x-show={"'#{ano.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                              @click={"toggle(#{ano.id}, '#{ano.nome}')"}
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <!-- CHECK VISUAL -->
+                              <div
+                                class="w-4 h-4 border rounded flex items-center justify-center"
+                                x-bind:class="isSelected($el.dataset.id) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-300'"
+                                data-id={"#{ano.id}"}
                               >
-                                <input
-                                  type="checkbox"
-                                  name="recurso[years][]"
-                                  value={ano.id}
-                                  checked={if @recurso, do: ano.id in (@years_ids || [])}
-                                  @change={"toggle('#{ano.nome}')"}
-                                  class="rounded border-gray-300"
-                                />
-                                <span><%= ano.nome %></span>
-                              </label>
-                            <% end %>
+                                <span x-show={"isSelected(#{ano.id})"}>✓</span>
+                              </div>
+                              <span><%= ano.nome %></span>
+                            </div>
                           <% end %>
-                        </div>
+                        <% end %>
                       </div>
                     </div>
                   </div>
                 </td>
               </tr>
-
-
-
 
               <tr>
                 <td class="p-2 font-semibold">Requirements</td>
@@ -722,108 +828,162 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               </tr>
               <tr>
                 <td class="p-2 font-semibold">Age</td>
+
                 <td class="p-2">
                   <div class="flex gap-6">
+
+                    <!-- MIN AGE -->
                     <div class="flex items-center gap-2">
-                      <label for="min_age" class="text-sm font-medium">Mínima</label>
-                      <select name="recurso[min_age]" id="min_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <label for="min_age" class="text-sm font-medium">
+                        Minimum
+                      </label>
+
+                      <select
+                        name="recurso[min_age]"
+                        id="min_age"
+                        class="rounded-md border border-gray-300 px-2 pr-8 h-9 w-24 text-sm bg-white"
+                      >
                         <%= for age <- 3..30 do %>
-                          <option value={age} selected={if @recurso, do: @recurso && @recurso.min_age == age}><%= age %></option>
+                          <option
+                            value={age}
+                            selected={age == (@recurso.min_age || 3)}
+                          >
+                            <%= age %>
+                          </option>
                         <% end %>
                       </select>
                     </div>
+
+                    <!-- MAX AGE -->
                     <div class="flex items-center gap-2">
-                      <label for="max_age" class="text-sm font-medium">Máxima</label>
-                      <select name="recurso[max_age]" id="max_age" class="rounded-md border border-gray-300 shadow-s pl-2 pr-8 h-8 w-24 gap-2 text-sm bg-white">
+                      <label for="max_age" class="text-sm font-medium">
+                        Maximum
+                      </label>
+
+                      <select
+                        name="recurso[max_age]"
+                        id="max_age"
+                        class="rounded-md border border-gray-300 px-2 pr-8 h-9 w-24 text-sm bg-white"
+                      >
                         <option value="">None</option>
+
                         <%= for age <- 3..30 do %>
-                          <option value={age} selected={if @recurso, do: @recurso && @recurso.max_age == age}><%= age %></option>
+                          <option
+                            value={age}
+                            selected={age == @recurso.max_age}
+                          >
+                            <%= age %>
+                          </option>
                         <% end %>
                       </select>
                     </div>
+
                   </div>
                 </td>
               </tr>
+
               <tr>
                 <td class="p-2 font-semibold">Trains</td>
                 <td class="p-2">
-                  <div id="dropdown-concepts" phx-update="ignore">
-                    <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(@concepts_names || [])},
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
-                        },
-                        label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select concepts'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+
+                      selectedIds: #{Jason.encode!(@concepts_ids || [])},
+                      selectedNames: #{Jason.encode!(@concepts_names || [])},
+
+                      toggle(id, name) {
+
+                        if (this.selectedIds.includes(id)) {
+
+                          this.selectedIds =
+                            this.selectedIds.filter(v => v !== id)
+
+                          this.selectedNames =
+                            this.selectedNames.filter(v => v !== name)
+
+                        } else {
+
+                          this.selectedIds.push(id)
+                          this.selectedNames.push(name)
                         }
-                      }"}
-                      class="relative w-72"
+                      },
+
+                      isSelected(id) {
+                        return this.selectedIds.includes(id)
+                      },
+
+                      label() {
+                        return this.selectedNames.length
+                          ? this.selectedNames.join(', ')
+                          : 'Select Concepts'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+
+                    <!-- INPUT VISUAL -->
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <!-- INPUTS REAIS -->
+                    <template x-for="id in selectedIds" x-bind:key="id">
+                      <input
+                        type="hidden"
+                        name="recurso[concepts][]"
+                        x-bind:value="id"
+                      />
+                    </template>
+
+                    <!-- OVERLAY -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search concepts..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LISTA -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search concepts..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
-
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for conceito <- @conceitos do %>
-                            <label
-                              x-show="matches($el)"
-                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                        <%= for conceito <- @conceitos do %>
+                          <div
+                            x-show={"'#{conceito.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                            @click={"toggle(#{conceito.id}, '#{conceito.nome}')"}
+                            class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                          >
+                            <!-- CHECK VISUAL -->
+                            <div
+                              class="w-4 h-4 border rounded flex items-center justify-center"
+                              x-bind:class="isSelected($el.dataset.id) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-300'"
+                              data-id={"#{conceito.id}"}
                             >
-                              <input
-                                type="checkbox"
-                                name="recurso[concepts][]"
-                                value={conceito.id}
-                                checked={if @recurso, do: conceito.id in (@concepts_ids || [])}
-                                @change={"toggle('#{conceito.nome}')"}
-                                class="rounded border-gray-300"
-                              />
-                              <span><%= conceito.nome %></span>
-                            </label>
-                          <% end %>
-                        </div>
+                              <span x-show={"isSelected(#{conceito.id})"}>✓</span>
+                            </div>
+                            <span><%= conceito.nome %></span>
+                          </div>
+                        <% end %>
                       </div>
                     </div>
                   </div>
@@ -837,89 +997,110 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                 </td>
               </tr>
 
-
               <tr>
                 <td class="p-2 font-semibold">Neuroeducation Guidelines</td>
                 <td class="p-2">
-                  <div id="dropdown-guidelines" phx-update="ignore">
-                    <div
-                      x-data={"{
-                        open: false,
-                        search: '',
-                        selected: #{Jason.encode!(@guidelines_names || [])},
-                        toggle(value) {
-                          if (this.selected.includes(value)) {
-                            this.selected = this.selected.filter(v => v !== value)
-                          } else {
-                            this.selected.push(value)
-                          }
-                        },
-                        label() {
-                          return this.selected.length
-                            ? this.selected.join(', ')
-                            : 'Select Guidelines'
-                        },
-                        matches(el) {
-                          return el.textContent
-                            .toLowerCase()
-                            .includes(this.search.toLowerCase())
+                  <div
+                    x-data={"{
+                      open: false,
+                      search: '',
+
+                      selectedIds: #{Jason.encode!(@guidelines_ids || [])},
+                      selectedNames: #{Jason.encode!(@guidelines_names || [])},
+
+                      toggle(id, name) {
+
+                        if (this.selectedIds.includes(id)) {
+
+                          this.selectedIds =
+                            this.selectedIds.filter(v => v !== id)
+
+                          this.selectedNames =
+                            this.selectedNames.filter(v => v !== name)
+
+                        } else {
+
+                          this.selectedIds.push(id)
+                          this.selectedNames.push(name)
                         }
-                      }"}
-                      class="relative w-72"
+                      },
+
+                      isSelected(id) {
+                        return this.selectedIds.includes(id)
+                      },
+
+                      label() {
+                        return this.selectedNames.length
+                          ? this.selectedNames.join(', ')
+                          : 'Select Guidelines'
+                      }
+                    }"}
+                    class="relative w-72"
+                  >
+
+                    <!-- INPUT VISUAL -->
+                    <input
+                      type="text"
+                      readonly
+                      @click="open = true"
+                      x-bind:value="label()"
+                      class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    />
+
+                    <!-- INPUTS REAIS -->
+                    <template x-for="id in selectedIds" x-bind:key="id">
+                      <input
+                        type="hidden"
+                        name="recurso[guidelines][]"
+                        x-bind:value="id"
+                      />
+                    </template>
+
+                    <!-- OVERLAY -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      @click="open = false"
+                      class="fixed inset-0 z-0"
+                    ></div>
+
+                    <!-- DROPDOWN -->
+                    <div
+                      x-show="open"
+                      x-cloak
+                      class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
                     >
-                      <!-- INPUT PRINCIPAL -->
+
+                      <!-- SEARCH -->
                       <input
                         type="text"
-                        readonly
-                        @click="open = true"
-                        x-bind:value="label()"
-                        class="w-full cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                        placeholder="Search Guidelines..."
+                        x-model="search"
+                        class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
                       />
 
-                      <!-- OVERLAY (ATRÁS DO DROPDOWN) -->
-                      <div
-                        x-show="open"
-                        x-cloak
-                        @click="open = false"
-                        class="fixed inset-0 z-0"
-                      ></div>
+                      <!-- LISTA -->
+                      <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
 
-                      <!-- DROPDOWN -->
-                      <div
-                        x-show="open"
-                        @click.outside="open = false"
-                        x-cloak
-                        class="absolute z-10 mt-1 w-full max-h-64 rounded-md border bg-white shadow"
-                      >
-                        <!-- PESQUISA -->
-                        <input
-                          type="text"
-                          placeholder="Search guidelines..."
-                          x-model="search"
-                          class="m-2 w-[calc(100%-1rem)] rounded-md border px-2 py-1 text-sm"
-                        />
-
-                        <!-- LISTA -->
-                        <div class="max-h-48 overflow-auto p-2 space-y-1 text-sm">
-                          <%= for conceito <- @conceitos do %>
-                            <%= if conceito.camada == 4 do %>
-                              <label
-                                x-show="matches($el)"
-                                class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                        <%= for conceito <- @conceitos do %>
+                          <%= if conceito.camada == 4 do %>
+                            <div
+                              x-show={"'#{conceito.nome}'.toLowerCase().includes(search.toLowerCase())"}
+                              @click={"toggle(#{conceito.id}, '#{conceito.nome}')"}
+                              class="flex items-center gap-2 rounded px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                            >
+                              <!-- CHECK VISUAL -->
+                              <div
+                                class="w-4 h-4 border rounded flex items-center justify-center"
+                                x-bind:class="isSelected($el.dataset.id) ? 'bg-blue-500 text-white border-blue-500' : 'bg-white border-gray-300'"
+                                data-id={"#{conceito.id}"}
                               >
-                                <input
-                                  type="checkbox"
-                                  name="recurso[guidelines][]"
-                                  value={conceito.id}
-                                  checked={if @recurso, do: conceito.id in (@guidelines_ids || [])}
-                                  @change={"toggle('#{conceito.nome}')"}
-                                  class="rounded border-gray-300"
-                                />
-                                <span><%= conceito.nome %></span>
-                              </label>
-                            <% end %>
+                                <span x-show={"isSelected(#{conceito.id})"}>✓</span>
+                              </div>
+                              <span><%= conceito.nome %></span>
+                            </div>
                           <% end %>
-                        </div>
+                        <% end %>
                       </div>
                     </div>
                   </div>
@@ -943,25 +1124,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
               <tr>
                 <td class="p-2 font-semibold">Files</td>
                 <td class="p-2">
-                  <div id="files-upload">
-                    <.live_file_input upload={@uploads.files} />
-                  </div>
 
-                  <%= for entry <- @uploads.files.entries do %>
-                    <p class="text-sm text-gray-600 mt-1">
-                      Selected: <%= entry.client_name %>
-                    </p>
-                  <% end %>
-
-                  <!-- ficheiros já existentes (edit) -->
-                  <%= if @recurso && @recurso.file_paths do %>
-                    <p class="text-sm mt-2 font-semibold">Existing files:</p>
-                    <ul class="list-disc ml-5 text-sm">
-                      <%= for path <- (@recurso.file_paths || []) do %>
-                        <li><%= Path.basename(path) %></li>
-                      <% end %>
-                    </ul>
-                  <% end %>
                 </td>
               </tr>
 

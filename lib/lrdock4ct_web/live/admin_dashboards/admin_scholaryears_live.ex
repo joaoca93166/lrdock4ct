@@ -2,6 +2,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin}
   def mount(_params, _session, socket) do
     page = 1
     per_page = 10

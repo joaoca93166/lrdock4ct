@@ -21,11 +21,40 @@ import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
+import Alpine from "alpinejs"
 
+window.Alpine = Alpine
+Alpine.start()
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+let Hooks = {}
+Hooks.PreserveUpload = {
+  mounted() {
+    this.el.addEventListener("change", () => {
+      // Guarda referência aos ficheiros
+      this._files = this.el.files
+    })
+  },
+  updated() {
+    // Após re-render, restaura os ficheiros se o input ficar vazio
+    if (this._files && this.el.files.length === 0) {
+      // Cria novo DataTransfer para restaurar ficheiros
+      const dt = new DataTransfer()
+      for (let f of this._files) dt.items.add(f)
+      this.el.files = dt.files
+    }
+  }
+}
 let liveSocket = new LiveSocket("/live", Socket, {
   //longPollFallbackMs: 2500,
-  params: {_csrf_token: csrfToken}
+  params: {_csrf_token: csrfToken},
+  hooks: Hooks,
+  dom: {
+    onBeforeElUpdated(from, to) {
+      if (from._x_dataStack) {
+        window.Alpine.clone(from, to)
+      }
+    }
+  }
 })
 
 // Show progress bar on live navigation and form submits

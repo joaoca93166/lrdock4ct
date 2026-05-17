@@ -23,7 +23,7 @@ defmodule Lrdock4ctWeb.Endpoint do
     at: "/",
     from: :lrdock4ct,
     gzip: false,
-    only: Lrdock4ctWeb.static_paths()
+    only: Lrdock4ctWeb.static_paths() ++ ["uploads"]
 
   plug Plug.Static,
     at: "/",

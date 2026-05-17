@@ -29,6 +29,8 @@ RUN mix deps.get
 # Copiamos o resto
 COPY . .
 
+RUN cd assets && npm install
+
 # Porta Phoenix
 EXPOSE 4000
 

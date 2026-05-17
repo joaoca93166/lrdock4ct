@@ -20,55 +20,32 @@ defmodule Lrdock4ctWeb.Router do
     plug :accepts, ["json"]
   end
 
-  pipeline :admin_auth do
-    plug :require_admin_auth
-  end
 
-  defp require_admin_auth(conn, _opts) do
-    if get_session(conn, :admin_id) do
-      conn
-    else
-      conn
-      |> Phoenix.Controller.redirect(to: "/admin/login")
-      |> halt()
+
+  scope "/", Lrdock4ctWeb do
+    pipe_through :browser
+
+    get "/", HomePageController, :index
+
+    live_session :app do
+      # Público
+      live "/resources", PublicResourcesLive
+      live "/resources/new", PublicResourcesFormLive, :new
+      live "/resources/:id", LearningResourceLive
+
+      # Admin (autenticação tratada no on_mount de cada LiveView)
+      live "/admin/dashboard", AdminDashboardLive
+      live "/admin/dashboard/concepts", AdminDashboards.AdminConceptsLive, :index
+      live "/admin/dashboard/relations", AdminDashboards.AdminRelationsLive, :index
+      live "/admin/dashboard/triples", AdminDashboards.AdminTriplesLive, :index
+      live "/admin/dashboard/languages", AdminDashboards.AdminLanguagesLive, :index
+      live "/admin/dashboard/courses", AdminDashboards.AdminCoursesLive, :index
+      live "/admin/dashboard/categories", AdminDashboards.AdminCategoriesLive, :index
+      live "/admin/dashboard/individuals", AdminDashboards.AdminScholaryearsLive, :index
+      live "/admin/resources/:id/edit", PublicResourcesFormLive, :edit
     end
   end
 
-
-  scope "/", Lrdock4ctWeb do
-    pipe_through [:browser, :admin_auth]
-
-    live "/admin/dashboard", AdminDashboardLive
-    live "/admin/dashboard/concepts", AdminDashboards.AdminConceptsLive, :index
-    live "/admin/dashboard/relations", AdminDashboards.AdminRelationsLive, :index
-    live "/admin/dashboard/triples", AdminDashboards.AdminTriplesLive , :index
-    live "/admin/dashboard/languages", AdminDashboards.AdminLanguagesLive , :index
-    live "/admin/dashboard/courses", AdminDashboards.AdminCoursesLive , :index
-    live "/admin/dashboard/categories", AdminDashboards.AdminCategoriesLive , :index
-    live "/admin/dashboard/individuals", AdminDashboards.AdminScholaryearsLive , :index
-
-  end
-
-  scope "/admin", Lrdock4ctWeb do
-    pipe_through [:browser, :admin_auth]
-
-    live "/resources/:id/edit", PublicResourcesFormLive
-  end
-
-
-  # Other scopes may use custom stacks.
-  # scope "/api", Lrdock4ctWeb do
-  #   pipe_through :api
-  # end
-
-  scope "/", Lrdock4ctWeb do
-    pipe_through [:browser]
-
-    get "/", HomePageController, :index
-    live "/resources", PublicResourcesLive
-    live "/resources/new", PublicResourcesFormLive, :new
-    live "/resources/:id", LearningResourceLive
-  end
 
   scope "/admin", Lrdock4ctWeb do
     pipe_through :browser

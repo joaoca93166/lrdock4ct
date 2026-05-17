@@ -3,12 +3,10 @@ alias Lrdock4ct.Ontology
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
-  def mount(%{"admin_name" => name}, _session, socket) do
-    {:ok, assign(socket, username: name)}
-  end
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin}
 
   # Fallback se não for passado
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     page = 1
     per_page = 10
     {recursos, total_pages} = Ontology.list_recurso_paginated(page, per_page)
@@ -16,7 +14,7 @@ alias Lrdock4ct.Ontology
 
     {:ok, socket
       |> assign(
-          username: "Admin",
+          username: session["admin_username"] || "Admin",
           recursos: recursos,
           page: page,
           per_page: per_page,
