@@ -155,7 +155,6 @@ alias Lrdock4ct.Ontology
     ~H"""
     <div class="flex h-screen">
       <aside class="bg-[#14264B] text-white w-64 flex flex-col items-start px-4 py-6">
-        <div class="text-2xl font-bold mb-6">Logo</div>
         <nav class="space-y-4">
           <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>

@@ -72,7 +72,19 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
     </style>
 
     <div class="bg-[#dde1f1] min-h-screen p-10">
-      <h1 class="text-3xl text-center font-bold mb-8">LRDock4CT</h1>
+      <div class="flex justify-center items-center">
+        <div
+          style="
+            background-image: url('/images/logo.png');
+            background-position: center center;
+            background-size: 110%;
+            background-repeat: no-repeat;
+            width: 400px;
+            height: 120px;
+          "
+          class="mb-8"
+        ></div>
+      </div>
 
       <div class="max-w-xl mx-auto mb-6">
         <form phx-submit="search" class="flex gap-1">
@@ -98,10 +110,10 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
           <!-- Título -->
           <h2 class="text-lg font-semibold">Learning Resources</h2>
           <div class="flex items-center space-x-6">
-            <button class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition">
+            <!--<button class="flex items-center bg-gray-200 text-black font-medium px-4 py-2 rounded hover:bg-[#cbd0ea] transition">
               <Heroicons.bars_3 mini class="w-5 h-5" />
               <span>Filter</span>
-            </button>
+            </button>  -->
             <.link navigate={~p"/resources/new"} class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
               <Heroicons.plus_circle mini class="w-5 h-5" />
               <span>Add Resource</span>
