@@ -16,8 +16,15 @@
   <header class="flex items-center justify-between p-4 bg-white shadow">
     <!--<.link navigate={~p"/"} class="ml-2 flex items-center">
       <img src={~p"/images/3.svg"} class="h-6 w-auto" />-->
-    <.link navigate={~p"/"} class="text-2xl font-logo italic ml-2 hover:underline">
-      LRDock4CT
+    <.link navigate={~p"/"} class="block hover:opacity-80 transition-opacity">
+      <div style="
+        background-image: url('/images/logo.png');
+        background-position: center center;
+        background-size: 115%;
+        background-repeat: no-repeat;
+        width: 160px;
+        height: 48px;
+      "></div>
     </.link>
     <nav class="flex space-x-6 items-center">
       <.link navigate={~p"/resources"} class="text-gray-700 hover:text-black">Resources</.link>
