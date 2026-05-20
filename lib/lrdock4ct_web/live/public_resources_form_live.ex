@@ -19,6 +19,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> assign(:categorias, Ontology.list_categoria())
       |> assign(:conceitos, Ontology.list_concepts())
       |> assign(:subjects_ids, nil)
+      |> assign(:removed_cover_image, false)
       |> assign(:languages_ids, nil)
       |> assign(:years_ids, nil)
       |> assign(:concepts_ids, nil)
@@ -33,6 +34,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> assign(:show_flash_model, nil)
       |> assign(:recurso, recurso)
       |> assign(:mode, :new)
+      |> assign(:removed_file_paths, [])
       |> assign(:page_title, "New Learning Resource")
       |> assign(:form, to_form(changeset))
       |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10)
@@ -48,6 +50,8 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
     socket =
       socket
       |> assign(:recurso, recurso)
+      |> assign(:removed_file_paths, [])
+      |> assign(:removed_cover_image, false)
       |> assign(:subjects_ids, Enum.map(recurso.subjects, & &1.id))
       |> assign(:languages_ids, Enum.map(recurso.languages, & &1.id))
       |> assign(:years_ids, Enum.map(recurso.individuos, & &1.id))
@@ -127,22 +131,25 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
         end
       :edit ->
         recurso = socket.assigns.recurso
+        removed = socket.assigns[:removed_file_paths] || []
 
-        existing_files = recurso.file_paths || []
+        existing_files =
+          (recurso.file_paths || [])
+          |> Enum.reject(&(&1 in removed))
 
-        all_files =
-          case uploaded_files do
-            [] -> existing_files
-            new -> existing_files ++ new
+        all_files = existing_files ++ uploaded_files
+
+        cover_image_path =
+          cond do
+            cover_image != nil -> cover_image
+            socket.assigns[:removed_cover_image] -> nil
+            true -> recurso.cover_image_path
           end
 
         params =
           params
           |> Map.put("file_paths", all_files)
-          |> Map.update("cover_image_path", recurso.cover_image_path, fn
-            nil -> recurso.cover_image_path
-            new -> new
-          end)
+          |> Map.put("cover_image_path", cover_image_path)
 
         case Ontology.update_recurso(recurso, params) do
           {:ok, _} ->
@@ -170,6 +177,22 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
 
   def handle_event("close_flash_model", _, socket) do
     {:noreply, assign(socket, show_flash_model: nil)}
+  end
+
+  def handle_event("cancel_upload", %{"ref" => ref}, socket) do
+    {:noreply, cancel_upload(socket, :files, ref)}
+  end
+
+  def handle_event("remove_existing_file", %{"path" => path}, socket) do
+    {:noreply, assign(socket, :removed_file_paths, [path | (socket.assigns[:removed_file_paths] || [])])}
+  end
+
+  def handle_event("cancel_upload_cover", %{"ref" => ref}, socket) do
+    {:noreply, cancel_upload(socket, :cover_image, ref)}
+  end
+
+  def handle_event("remove_cover_image", _, socket) do
+    {:noreply, assign(socket, :removed_cover_image, true)}
   end
 
   defp save_upload(tmp_path, client_name) do
@@ -219,7 +242,13 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       <main class="p-8">
         <div style="background-color:rgb(255, 255, 255);" class="space-y-6 text-black justify-center px-6 py-10 items-center rounded-t-md shadow">
           <div>
-            <h1 class="text-3xl font-bold text-center">New Learning Resource</h1>
+            <h1 class="text-3xl font-bold text-center">
+              <%= if @mode == :edit do %>
+                Editing Learning Resource
+              <% else %>
+                New Learning Resource
+              <% end %>
+            </h1>
           </div>
           <div>
             <p class="text-center mt-2">Please provide us with all the information needed about the resource you want to add</p>
@@ -234,53 +263,61 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                 <.live_file_input upload={@uploads.cover_image} phx-hook="PreserveUpload" id="cover-input"/>
               </div>
 
-              <!-- Nome ficheiro -->
-              <%= for entry <- @uploads.cover_image.entries do %>
-                <p class="text-center text-sm text-gray-600 mt-2">
-                  <%= entry.client_name %>
-                </p>
-              <% end %>
-
-              <%= if @uploads.cover_image.entries != [] do %>
-                <%= for entry <- @uploads.cover_image.entries do %>
-                  <.live_img_preview
-                    entry={entry}
-                    class="w-full max-w-4xl h-[400px] object-cover rounded-lg"
-                  />
-                <% end %>
-
-              <% else %>
-
-                <%= if @recurso.cover_image_path do %>
-                  <img
-                    src={@recurso.cover_image_path}
-                    class="w-full max-w-4xl h-[400px] object-cover rounded-lg"
-                  />
+              <div>
+                <%= if @uploads.cover_image.entries != [] do %>
+                  <%= for entry <- @uploads.cover_image.entries do %>
+                    <div class="relative w-full max-w-4xl mx-auto">
+                      <.live_img_preview entry={entry} class="w-full h-[400px] object-cover rounded-lg"/>
+                      <button type="button" phx-click="cancel_upload_cover" phx-value-ref={entry.ref}
+                        class="absolute top-2 right-2 bg-red-500 hover:bg-red-700 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold">
+                        ✕
+                      </button>
+                    </div>
+                  <% end %>
                 <% else %>
-
-                  <div class="w-full max-w-4xl h-[400px] bg-gray-200 rounded-lg flex items-center justify-center">
-                    <Heroicons.photo solid class="w-24 h-24 text-gray-400" />
-                  </div>
-
+                  <%= if @recurso.cover_image_path && !@removed_cover_image do %>
+                    <div class="relative w-full max-w-4xl mx-auto">
+                      <img src={@recurso.cover_image_path} class="w-full h-[400px] object-cover rounded-lg"/>
+                      <button type="button" phx-click="remove_cover_image"
+                        class="absolute top-2 right-2 bg-red-500 hover:bg-red-700 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold">
+                        ✕
+                      </button>
+                    </div>
+                  <% else %>
+                    <div class="w-full max-w-4xl mx-auto h-[400px] bg-gray-200 rounded-lg flex items-center justify-center">
+                      <Heroicons.photo solid class="w-24 h-24 text-gray-400"/>
+                    </div>
+                  <% end %>
                 <% end %>
-
-              <% end %>
+              </div>
               <div>
                 <.live_file_input upload={@uploads.files} phx-hook="PreserveUpload" id="files-input"/>
               </div>
 
               <%= for entry <- @uploads.files.entries do %>
-                <p class="text-sm text-gray-600 mt-1">
-                  Selected: <%= entry.client_name %>
-                </p>
+                <div class="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                  <span>Selected: <%= entry.client_name %></span>
+                  <button
+                    type="button"
+                    phx-click="cancel_upload"
+                    phx-value-ref={entry.ref}
+                    class="text-red-500 hover:text-red-700 font-bold leading-none"
+                  >
+                    ✕
+                  </button>
+                </div>
               <% end %>
 
               <!-- ficheiros já existentes (edit) -->
               <%= if @recurso && @recurso.file_paths do %>
                 <p class="text-sm mt-2 font-semibold">Existing files:</p>
                 <ul class="list-disc ml-5 text-sm">
-                  <%= for path <- (@recurso.file_paths || []) do %>
-                    <li><%= Path.basename(path) %></li>
+                  <%= for path <- ((@recurso.file_paths || []) -- (@removed_file_paths || [])) do %>
+                    <li class="flex items-center gap-2">
+                      <span><%= Path.basename(path) %></span>
+                      <button type="button" phx-click="remove_existing_file" phx-value-path={path}
+                        class="text-red-500 hover:text-red-700 font-bold">✕</button>
+                    </li>
                   <% end %>
                 </ul>
               <% end %>
@@ -288,7 +325,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
           </div>
 
         <!-- Form ADICIONAR MARGEM -->
-          <table class="table-auto w-full border border-gray-300 text-sm">
+          <table class="table-auto w-full border border-gray-300 text-base">
             <tbody>
               <tr>
                 <td class="p-2 font-semibold">Title</td>
@@ -841,7 +878,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                       <select
                         name="recurso[min_age]"
                         id="min_age"
-                        class="rounded-md border border-gray-300 px-2 pr-8 h-9 w-24 text-sm bg-white"
+                        class="rounded-md border border-gray-300 px-2 pr-8 h-10 w-24 text-sm bg-white"
                       >
                         <%= for age <- 3..30 do %>
                           <option
@@ -863,7 +900,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                       <select
                         name="recurso[max_age]"
                         id="max_age"
-                        class="rounded-md border border-gray-300 px-2 pr-8 h-9 w-24 text-sm bg-white"
+                        class="rounded-md border border-gray-300 px-2 pr-8 h-10 w-24 text-sm bg-white"
                       >
                         <option value="">None</option>
 
@@ -1120,37 +1157,25 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                   <textarea type="text" name="recurso[link]" class="w-full border rounded px-2 py-1"><%=@form[:link].value || ""%></textarea>
                 </td>
               </tr>
-
-              <tr>
-                <td class="p-2 font-semibold">Files</td>
-                <td class="p-2">
-
-                </td>
-              </tr>
-
-              <tr>
-                <td colspan="2" class="p-4 text-center">
-                  <button
-                    type="submit"
-                    class="hover:bg-green-700 text-white font-semibold px-4 py-2 rounded shadow transition"
-                    style="background-color: #1F9149;"
-                  >
-                    <%= if @mode == :edit do %>
-                      Update Resource
-                    <% else %>
-                      Add Resource
-                    <% end %>
-                  </button>
-                  <.link href={~p"/resources"}
-                    class="bg-[rgb(217,45,32)] hover:bg-[rgb(183,28,28)] text-white font-semibold px-4 py-2 rounded shadow transition"
-                  >
-                    Cancel
-                  </.link>
-                </td>
-              </tr>
-
             </tbody>
           </table>
+          <div class="flex justify-center items-center gap-4">
+            <button
+              type="submit"
+              class="px-4 py-3 rounded-lg bg-green-600 text-white hover:bg-green-700"
+            >
+              <%= if @mode == :edit do %>
+                Update Resource
+              <% else %>
+                Add Resource
+              <% end %>
+            </button>
+            <.link href={~p"/resources"}
+              class="px-4 py-3 rounded-lg bg-red-600 text-white hover:bg-red-700"
+            >
+              Cancel
+            </.link>
+          </div>
         </.form>
       </main>
     </div>

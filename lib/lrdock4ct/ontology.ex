@@ -438,6 +438,14 @@ defmodule Lrdock4ct.Ontology do
     |> Repo.insert()
   end
 
+  def update_individuo_for_recurso(%Individuo{} = individuo, new_name) do
+    individuo
+    |> Individuo.changeset(%{
+      nome: new_name,
+      camada: 4
+    })
+    |> Repo.update()
+  end
 
   def list_individuo_paginated(page \\ 1, per_page \\ 10, layer_filter \\ nil,search \\ nil) do
     import Ecto.Query
@@ -815,6 +823,7 @@ defmodule Lrdock4ct.Ontology do
   end
 
   def update_recurso(%Recurso{} = recurso, attrs) do
+    individuo = Repo.get_by(Individuo, nome: recurso.title)
     Repo.transaction(fn ->
       case recurso
           |> Recurso.changeset(attrs)
@@ -822,6 +831,7 @@ defmodule Lrdock4ct.Ontology do
 
         {:ok, recurso} ->
           entidade = get_entidade_by_recurso!(recurso.id)
+          update_individuo_for_recurso(individuo, recurso.title)
 
           update_triplos_recurso(
             entidade,

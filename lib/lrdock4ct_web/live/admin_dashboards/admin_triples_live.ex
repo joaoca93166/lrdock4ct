@@ -231,7 +231,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     <div class="flex h-screen">
       <aside class="bg-[#14264B] text-white w-64 flex flex-col items-start px-4 py-6">
         <nav class="space-y-4">
-          <.link href={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
+          <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
           <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
@@ -428,7 +428,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               <h3 class="text-lg font-semibold text-gray-900">
                 Delete Triple?
               </h3>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Triple
                 <b><%= e_label(@confirm_delete_triple.sujeito) %> -> <%= @confirm_delete_triple.relacao.nome %> -> <%= e_label(@confirm_delete_triple.objeto) %></b>?
                 This action cannot be undone.
@@ -719,14 +719,14 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               <button
                 type="button"
                 phx-click="cancel_add"
-                class="px-4 py-2 rounded border"
+                class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                class="px-4 py-2 rounded bg-green-700 text-white"
+                class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
               >
                 Save
               </button>
@@ -738,11 +738,11 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
     <% end %>
     <%= if @show_flash_model do %>
       <!-- Background -->
-      <div class="fixed inset-0 z-40 bg-black/50 pointer-events-none"></div>
+      <div class="fixed inset-0 z-50 bg-black/50 pointer-events-none"></div>
 
       <!-- Modal -->
-      <div class="fixed inset-0 z-50 flex items-center justify-center pointer-events-auto">
-        <div class="relative bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6">
+      <div class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="relative bg-white w-full max-w-xl rounded-2xl shadow-2xl p-6">
 
           <!-- Close -->
           <button
@@ -762,7 +762,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
               <h3 class="text-lg font-semibold text-gray-900">
                 <%= if @show_flash_model == "er", do: "Error!", else: "Success!" %>
               </h3>
-              <div class="text-lg text-black">
+              <div class="text-base text-black">
                 <%= for {type, msg} <- @flash do %>
                   <div class={"flash flash-#{type}"}>
                     <%= msg %>
@@ -775,7 +775,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
           <div class="col-span-4 flex justify-end gap-3 mt-4">
             <button
               phx-click="close_flash_model"
-              class="px-4 py-2 rounded bg-green-700 text-white"
+              class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700"
             >
               OK
             </button>

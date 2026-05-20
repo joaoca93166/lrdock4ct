@@ -23,6 +23,7 @@ alias Lrdock4ct.Ontology
           show_search: false,
           search_query: nil,
           show_flash_model: nil,
+          selected_camada: "1",
           confirm_delete_id: nil,
           confirm_delete_resource: nil)
       |> allow_upload(:file,
@@ -146,8 +147,8 @@ alias Lrdock4ct.Ontology
       |> assign(:show_flash_model, "ok" )}
   end
 
-  def handle_event("validate_upload", _params, socket) do
-    {:noreply, socket}
+  def handle_event("validate_upload", %{"camada" => camada}, socket) do
+    {:noreply, assign(socket, selected_camada: camada)}
   end
 
 
@@ -328,7 +329,7 @@ alias Lrdock4ct.Ontology
               <h3 class="text-lg font-semibold text-gray-900">
                 Delete Learniing Resource?
               </h3>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Learning Resource
                 <b><%= @confirm_delete_resource.title %></b>?
                 This action cannot be undone.
@@ -404,7 +405,7 @@ alias Lrdock4ct.Ontology
               </label>
               <select name="camada" class="rounded-md border px-2 py-2 text-sm">
                 <%= for camada <- 1..4 do %>
-                  <option value={camada}>
+                  <option value={camada} selected={to_string(camada) == @selected_camada}>
                     <%= camada %>
                   </option>
                 <% end %>

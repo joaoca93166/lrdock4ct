@@ -87,17 +87,17 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
       </div>
 
       <div class="max-w-xl mx-auto mb-6">
-        <form phx-submit="search" class="flex gap-1">
+         <form phx-submit="search" class="flex shadow rounded-full overflow-hidden">
           <input
             type="text"
             name="query"
             value={@search_query || ""}
             placeholder="Search Learning Resource"
-            class="w-full px-5 py-3 rounded-full shadow focus:outline-none"
+            class="flex-1 pl-5 py-3 focus:outline-none"
           />
           <button
             type="submit"
-            class="px-4 py-2 rounded text-white"
+            class="px-6 py-3 text-white rounded-r-full"
             style="background-color: #657094;"
           >
             Search

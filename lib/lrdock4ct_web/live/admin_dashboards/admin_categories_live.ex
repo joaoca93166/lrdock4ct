@@ -327,7 +327,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCategoriesLive do
               <h3 class="text-lg font-semibold text-gray-900">
                 Delete Category?
               </h3>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Category <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.
               </p>

@@ -207,7 +207,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
       <!-- Sidebar -->
       <aside class="bg-[#14264B] text-white w-64 flex flex-col items-start px-4 py-6">
         <nav class="space-y-4">
-          <.link href={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
+          <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
           <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
@@ -399,7 +399,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminScholaryearsLive do
               <h3 class="text-lg font-semibold text-gray-900">
                 Delete Individual?
               </h3>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Scholar Year
                 <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.

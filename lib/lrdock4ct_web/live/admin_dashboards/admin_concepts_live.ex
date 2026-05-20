@@ -208,7 +208,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
     <div class="flex h-screen">
       <aside class="bg-[#14264B] text-white w-64 flex flex-col items-start px-4 py-6">
         <nav class="space-y-4">
-          <.link href={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
+          <.link navigate={~p"/admin/dashboard"} class="flex items-center space-x-2 hover:underline"><Heroicons.pencil class="w-5 y-5"/><span>Resources</span></.link>
           <.link navigate={~p"/admin/dashboard/categories"} class="flex items-center space-x-2 hover:underline"><Heroicons.star class="w-5 y-5"/><span>Categories</span></.link>
           <.link navigate={~p"/admin/dashboard/courses"} class="flex items-center space-x-2 hover:underline"><Heroicons.book_open class="w-5 y-5"/><span>Subjects</span></.link>
           <.link navigate={~p"/admin/dashboard/individuals"} class="flex items-center space-x-2 hover:underline"><Heroicons.calendar class="w-5 y-5"/><span>Individuals</span></.link>
@@ -296,7 +296,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               <tr>
                 <th class="p-3">Concept</th>
                 <th class="p-3">Layer</th>
-                <th class="p-3">Actions</th>
+                <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -304,7 +304,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
                 <tr class="border-b hover:bg-gray-100 transition">
                   <td class="p-3 font-medium"><%= conceito.nome %></td>
                   <td class="p-3 font-medium"><%= conceito.camada %></td>
-                  <td class="p-3 flex gap-3">
+                  <td class="p-3 flex justify-center gap-3">
                     <button
                       phx-click="edit"
                       phx-value-id={conceito.id}
@@ -398,7 +398,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminConceptsLive do
               <h3 class="text-lg font-semibold text-gray-900">
                 Delete Concept?
               </h3>
-              <p class="mt-1 text-sm text-gray-500">
+              <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Concept <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.
               </p>

@@ -19,7 +19,7 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
 
 
 
-    <div class="min-h-screen bg-[#f4f5fb]">
+    <div class="min-h-screen bg-[#ECEFF9]">
       <main class="p-8">
         <div style="background-color:rgb(255, 255, 255);" class="space-y-6 text-black justify-center px-6 py-10 items-center rounded-t-md shadow">
           <div>
@@ -30,7 +30,7 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
 
         <div class="flex gap-2">
           <div class="flex-1">
-            <table class="table-auto w-full text-sm">
+            <table class="table-auto w-full text-base">
               <tbody>
                 <tr>
                   <td class="p-2 font-semibold">Title</td>
