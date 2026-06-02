@@ -13,7 +13,8 @@
       "
       class="mb-4"
     ></div>
-    <form phx-submit="search" class="w-full max-w-xl relative">
+    <form action="/search" method="post" class="w-full max-w-xl relative">
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
       <input
         type="text"
         name="query"

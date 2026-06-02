@@ -919,6 +919,127 @@ defmodule Lrdock4ct.Ontology do
     {recursos, total_pages}
   end
 
+  def list_recurso_paginated_int(page \\ 1, per_page \\ 10, search \\ nil, category_id \\ nil, subject_ids \\ []) do
+    import Ecto.Query
+
+    # Parse da query em linguagem natural
+    parsed_filters =
+      if search && search != "" do
+        case Lrdock4ct.Search.QueryParser.parse(search) do
+          {:ok, filters} -> filters
+          _ -> %{"texto_livre" => search, "anos" => [], "conceitos" => [], "disciplinas" => [], "categorias" => [], "guidelines" => []}
+        end
+      else
+        %{"texto_livre" => "", "anos" => [], "conceitos" => [], "disciplinas" => [], "categorias" => [], "guidelines" => []}
+      end
+
+    base_query = from r in Recurso
+
+    # Texto livre — pesquisa no título
+    base_query =
+      if parsed_filters["texto_livre"] && parsed_filters["texto_livre"] != "" do
+        from r in base_query,
+          where: ilike(r.title, ^"%#{parsed_filters["texto_livre"]}%")
+      else
+        base_query
+      end
+
+    # Filtro por anos escolares
+    base_query =
+      if parsed_filters["anos"] != [] do
+        from r in base_query,
+          join: i in assoc(r, :individuos),
+          where: i.nome in ^parsed_filters["anos"]
+      else
+        base_query
+      end
+
+
+    base_query =
+      if parsed_filters["tipo"] != nil and parsed_filters["tipo"] != [] do
+        from r in base_query,
+          where: r.type in ^parsed_filters["tipo"]
+      else
+        base_query
+      end
+
+    # Filtro por conceitos
+    base_query =
+      if parsed_filters["conceitos"] != [] do
+        from r in base_query,
+          join: c in assoc(r, :concepts),
+          where: c.nome in ^parsed_filters["conceitos"]
+      else
+        base_query
+      end
+
+    # Filtro por disciplinas
+    base_query =
+      if parsed_filters["disciplinas"] != [] do
+        from r in base_query,
+          join: s in assoc(r, :subjects),
+          where: s.nome in ^parsed_filters["disciplinas"]
+      else
+        base_query
+      end
+
+    # Filtro por categoria — do parser ou do filtro explícito
+    base_query =
+      cond do
+        category_id && category_id != "" ->
+          from r in base_query,
+            join: cat in assoc(r, :category),
+            where: cat.id == ^category_id
+
+        parsed_filters["categorias"] != [] ->
+          from r in base_query,
+            join: cat in assoc(r, :category),
+            where: cat.nome in ^parsed_filters["categorias"]
+
+        true -> base_query
+      end
+
+    base_query =
+      if parsed_filters["guidelines"] != [] do
+        from r in base_query,
+          join: g in assoc(r, :guidelines),
+          where: g.nome in ^parsed_filters["guidelines"]
+      else
+        base_query
+      end
+
+    # Filtro por subjects explícitos (do filtro da UI)
+    base_query =
+      if subject_ids != [] do
+        from r in base_query,
+          join: s in assoc(r, :subjects),
+          where: s.id in ^subject_ids
+      else
+        base_query
+      end
+
+    # Distinct para evitar duplicados dos múltiplos joins
+    query =
+      from r in base_query,
+        distinct: true,
+        order_by: r.title,
+        preload: [:category, :individuos, :subjects],
+        limit: ^per_page,
+        offset: ^((page - 1) * per_page)
+
+    recursos = Repo.all(query)
+
+    total =
+      Repo.one(
+        from r in subquery(from r in base_query, distinct: true, select: %{id: r.id}),
+          select: count(r.id)
+      )
+
+    total_pages = max(1, ceil(total / per_page))
+
+    {recursos, total_pages}
+  end
+
   def change_recurso(%Recurso{} = recurso, attrs \\ %{}) do
     Recurso.changeset(recurso, attrs)
   end

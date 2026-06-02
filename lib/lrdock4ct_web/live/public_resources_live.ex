@@ -22,9 +22,26 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
 
   end
 
+  def handle_params(params, _url, socket) do
+    search = Map.get(params, "search")
+
+    if search && search != "" do
+      {recursos, total_pages} =
+        Ontology.list_recurso_paginated(1, socket.assigns.per_page, search)
+
+      {:noreply, socket
+        |> assign(:search_query, search)
+        |> assign(:recursos, recursos)
+        |> assign(:total_pages, total_pages)
+        |> assign(:page, 1)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   defp reload_page(socket) do
     {recursos, total_pages} =
-      Ontology.list_recurso_paginated(
+      Ontology.list_recurso_paginated_int(
         socket.assigns.page,
         socket.assigns.per_page,
         socket.assigns.search_query
@@ -37,7 +54,7 @@ defmodule Lrdock4ctWeb.PublicResourcesLive do
     page = String.to_integer(page)
 
     {recursos, total_pages} =
-      Ontology.list_recurso_paginated(page, socket.assigns.per_page, socket.assigns.search_query)
+      Ontology.list_recurso_paginated_int(page, socket.assigns.per_page, socket.assigns.search_query)
 
     {:noreply,
     assign(socket,

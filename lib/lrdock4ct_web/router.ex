@@ -26,6 +26,7 @@ defmodule Lrdock4ctWeb.Router do
     pipe_through :browser
 
     get "/", HomePageController, :index
+    post "/search", HomePageController, :search
 
     live_session :app do
       # Público

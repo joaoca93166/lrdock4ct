@@ -9,6 +9,10 @@ defmodule Lrdock4ctWeb.HomePageController do
     render(conn, :index, homepage: homepage)
   end
 
+  def search(conn, %{"query" => query}) do
+    redirect(conn, to: ~p"/resources?search=#{query}")
+  end
+
   def new(conn, _params) do
     changeset = Web.change_home_page(%HomePage{})
     render(conn, :new, changeset: changeset)

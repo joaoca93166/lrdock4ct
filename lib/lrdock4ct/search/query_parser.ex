@@ -1,36 +1,16 @@
 defmodule Lrdock4ct.Search.QueryParser do
 
-  @anos %{
-    "1" => "Ano1", "primeiro" => "Ano1", "1º" => "Ano1",
-    "2" => "Ano2", "segundo" => "Ano2", "2º" => "Ano2",
-    "3" => "Ano3", "terceiro" => "Ano3", "3º" => "Ano3",
-    "4" => "Ano4", "quarto" => "Ano4", "4º" => "Ano4",
-    "5" => "Ano5", "quinto" => "Ano5", "5º" => "Ano5",
-    "6" => "Ano6", "sexto" => "Ano6", "6º" => "Ano6",
-    "7" => "Ano7", "sétimo" => "Ano7", "setimo" => "Ano7", "7º" => "Ano7",
-    "8" => "Ano8", "oitavo" => "Ano8", "8º" => "Ano8",
-    "9" => "Ano9", "nono" => "Ano9", "9º" => "Ano9",
-    "10" => "Ano10", "decimo" => "Ano10", "décimo" => "Ano7", "10º" => "Ano10",
-    "11" => "Ano11", "decimo primeiro" => "Ano11", "décimo primeiro" => "Ano11", "11º" => "Ano11",
-    "12" => "Ano12", "decimo segundo" => "Ano12", "décimo segundo" => "Ano12", "12º" => "Ano12"
-  }
-
-  @categorias %{
-    "video" => "Video", "vídeo" => "Video",
-    "livro" => "Book", "book" => "Book",
-    "jogo" => "Game", "game" => "Game", "games" => "Game"
-  }
+  @ignorar_conceitos ["ano"]
 
   def parse(query) when is_binary(query) and query != "" do
-    words = query |> String.downcase() |> String.split(~r/\s+/)
+    query_normalized = normalize(query)
 
-    anos = extract_anos(words)
-    categorias = extract_categorias(words)
-    # Conceitos e disciplinas vêm directamente da BD
-    {conceitos, disciplinas} = extract_from_db(words)
-
+    anos = extract_anos(query_normalized)
+    categorias = extract_categorias(query_normalized)
+    tipo = extract_type(query_normalized)
+    {conceitos, disciplinas, guidelines} = extract_from_db(query_normalized)
     texto_livre =
-      if anos == [] and categorias == [] and conceitos == [] and disciplinas == [] do
+      if anos == [] and categorias == [] and conceitos == [] and tipo == [] and disciplinas == [] and guidelines == [] do
         query
       else
         ""
@@ -41,71 +21,125 @@ defmodule Lrdock4ct.Search.QueryParser do
       "conceitos" => conceitos,
       "disciplinas" => disciplinas,
       "categorias" => categorias,
+      "guidelines" => guidelines,
+      "tipo" => tipo,
       "texto_livre" => texto_livre
     }}
   end
 
-  def parse(_), do: {:ok, %{"anos" => [], "conceitos" => [], "disciplinas" => [], "categorias" => [], "texto_livre" => ""}}
 
-  defp extract_anos(words) do
-    # Detecta padrões como "ano 3", "3 ano", "3º ano", "terceiro ano"
-    words
-    |> Enum.with_index()
-    |> Enum.flat_map(fn {word, idx} ->
-      cond do
-        # "ano X" — palavra seguinte é o número
-        word == "ano" ->
-          next = Enum.at(words, idx + 1, "")
-          case Map.get(@anos, next) do
-            nil -> []
-            ano -> [ano]
-          end
+  defp normalize(text) do
+    text
+    |> String.downcase()
+    |> :unicode.characters_to_nfd_binary()
+    |> String.replace(~r/\p{M}/u, "")
+  end
 
-        # "X ano" ou "Xº ano" — palavra anterior era número
-        word == "ano" -> []
+  defp extract_anos(query) do
+    ordinals = [
+      {"decimo segundo", "12"},
+      {"decimo primeiro", "11"},
+      {"decimo", "10"},
+      {"nono", "9"},
+      {"oitavo", "8"},
+      {"setimo", "7"},
+      {"sexto", "6"},
+      {"quinto", "5"},
+      {"quarto", "4"},
+      {"terceiro", "3"},
+      {"segundo", "2"},
+      {"primeiro", "1"}
+    ]
 
-        # palavra sozinha que é número ou ordinal
-        Map.has_key?(@anos, word) ->
-          # verifica se a palavra anterior ou seguinte é "ano"
-          prev = Enum.at(words, idx - 1, "")
-          next = Enum.at(words, idx + 1, "")
-          if prev == "ano" or next == "ano" do
-            [Map.get(@anos, word)]
-          else
-            []
-          end
+    {ordinal, remaining_query} =
+      Enum.reduce(ordinals, {[], query}, fn {word, num}, {acc, q} ->
+        if Regex.match?(~r/\b#{word}\b/, q) do
+          {["Ano#{num}" | acc], String.replace(q, ~r/\b#{word}\b/, "")}
+        else
+          {acc, q}
+        end
+      end)
 
-        true -> []
-      end
+    # Padrões numéricos na query restante
+    numeric =
+      Regex.scan(~r/(?:ano\s*(\d+)|(\d+)\s*[ºo°]?\s*ano)/i, remaining_query)
+      |> Enum.map(fn groups ->
+        num = Enum.find(tl(groups), &(&1 != ""))
+        "Ano#{num}"
+      end)
+
+    (numeric ++ ordinal) |> Enum.uniq()
+  end
+
+  defp extract_categorias(query) do
+    [
+      {~r/video/, "Video"},
+      {~r/livro|book/, "Book"},
+      {~r/jogo|game/, "Games"}
+    ]
+    |> Enum.flat_map(fn {regex, categoria} ->
+      if Regex.match?(regex, query) do [categoria] else [] end
     end)
-    |> Enum.uniq()
   end
 
-  defp extract_categorias(words) do
-    words
-    |> Enum.flat_map(&[Map.get(@categorias, &1)])
-    |> Enum.reject(&is_nil/1)
-    |> Enum.uniq()
+  defp extract_type(query) do
+    tipos = [
+      {~r/plugged and unplugged|both|online e offline/, "Both"},
+      {~r/unplugged|fisico|papel|offline/, "Unplugged"},
+      {~r/plugged|online/, "Plugged"}
+    ]
+    {result, _remaining} =
+      Enum.reduce(tipos, {[], query}, fn {regex, tipo}, {acc, q} ->
+        if Regex.match?(regex, q) do
+          {[tipo | acc], Regex.replace(regex, q, "")}
+        else
+          {acc, q}
+        end
+      end)
+
+    result
   end
 
-  defp extract_from_db(words) do
-    # Busca conceitos e disciplinas da BD e compara com as palavras da query
-    query_text = Enum.join(words, " ")
+  defp extract_from_db(query) do
+    todos_conceitos = Lrdock4ct.Ontology.list_concepts()
 
     conceitos =
-      Lrdock4ct.Ontology.list_concepts()
-      |> Enum.filter(fn c ->
-        String.contains?(query_text, String.downcase(c.nome))
+      todos_conceitos
+      |> Enum.filter(fn c -> c.camada != 4 end)
+      |> Enum.sort_by(fn c -> -String.length(c.nome) end)  # maior primeiro
+      |> Enum.reduce({[], query}, fn c, {acc, remaining_query} ->
+        normalized = normalize(c.nome)
+        if normalized not in @ignorar_conceitos and String.contains?(remaining_query, normalized) do
+          # Remove o conceito encontrado da query para não fazer match parcial
+          {[c.nome | acc], String.replace(remaining_query, normalized, "")}
+        else
+          {acc, remaining_query}
+        end
       end)
-      |> Enum.map(& &1.nome)
+      |> elem(0)
+
+    guidelines =
+      todos_conceitos
+      |> Enum.filter(fn c -> c.camada == 4 end)
+      |> Enum.sort_by(fn c -> -String.length(c.nome) end)  # maior primeiro
+      |> Enum.reduce({[], query}, fn c, {acc, remaining_query} ->
+        normalized = normalize(c.nome)
+        if normalized not in @ignorar_conceitos and String.contains?(remaining_query, normalized) do
+          # Remove o conceito encontrado da query para não fazer match parcial
+          {[c.nome | acc], String.replace(remaining_query, normalized, "")}
+        else
+          {acc, remaining_query}
+        end
+      end)
+      |> elem(0)
 
     disciplinas =
       Lrdock4ct.Ontology.list_disciplina()
       |> Enum.filter(fn d ->
-        String.contains?(query_text, String.downcase(d.nome))
+        String.contains?(query, normalize(d.nome))
       end)
       |> Enum.map(& &1.nome)
 
-    {conceitos, disciplinas}
+    {conceitos, disciplinas, guidelines}
   end
 end

@@ -332,7 +332,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
             <!-- Text -->
             <div>
               <h3 class="text-lg font-semibold text-gray-900">
-                Delete Course?
+                Delete Subject?
               </h3>
               <p class="mt-1 text-base text-gray-500">
                 Are you sure you want to delete the Course <b><%= @confirm_delete_name %></b>?
