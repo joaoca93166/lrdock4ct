@@ -27,6 +27,8 @@ defmodule Lrdock4ctWeb.Router do
 
     get "/", HomePageController, :index
     post "/search", HomePageController, :search
+    get "/contacts", ContactsPageController, :new
+    get "/faqs", FaqsPageController, :new
 
     live_session :app do
       # Público

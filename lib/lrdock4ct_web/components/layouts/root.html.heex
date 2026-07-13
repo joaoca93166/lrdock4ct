@@ -31,6 +31,8 @@
       <a href="https://computationalthinking4all.epl.di.uminho.pt/" target="_blank" rel="noopener noreferrer" class="text-black hover:underline">
         CT4ALL
       </a>
+      <.link navigate={~p"/faqs"} class="text-gray-700 hover:text-black">FAQs</.link>
+      <.link navigate={~p"/contacts"} class="text-gray-700 hover:text-black">Contacts</.link>
       <%= if assigns[:admin_name] do %>
         <div class="relative">
           <button class="bg-[#e0e4f7] px-4 py-2 rounded flex items-center space-x-2" phx-click={JS.toggle(to: "#admin-menu", in: "fade-in", out: "fade-out")}>

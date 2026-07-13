@@ -259,7 +259,10 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
             <div class="bg-white rounded-xl shadow p-6 mb-8">
 
               <!-- Upload cover -->
-              <div class="flex justify-center" >
+              <div class="flex justify-center items-center gap-4" >
+                <label for="cover-input" class="text-lg font-medium text-black">
+                  Upload Cover Image
+                </label>
                 <.live_file_input upload={@uploads.cover_image} phx-hook="PreserveUpload" id="cover-input"/>
               </div>
 
@@ -291,6 +294,9 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                 <% end %>
               </div>
               <div>
+                <label for="files-input" class="block text-lg font-medium text-black mb-1">
+                  Upload Files
+                </label>
                 <.live_file_input upload={@uploads.files} phx-hook="PreserveUpload" id="files-input"/>
               </div>
 
@@ -883,7 +889,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                         <%= for age <- 3..30 do %>
                           <option
                             value={age}
-                            selected={age == (@recurso.min_age || 3)}
+                            selected={to_string(age) == to_string(@form[:min_age].value || 3)}
                           >
                             <%= age %>
                           </option>
@@ -907,7 +913,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
                         <%= for age <- 3..30 do %>
                           <option
                             value={age}
-                            selected={age == @recurso.max_age}
+                            selected={to_string(age) == to_string(@form[:max_age].value)}
                           >
                             <%= age %>
                           </option>

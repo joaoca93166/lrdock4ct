@@ -1,0 +1,77 @@
+<section class="py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="gap-4">
+            <h2 class="text-3xl text-center font-bold">
+                Frequently Asked Questions
+            </h2>
+            <p class="text-center font-semibold">
+                If you have a question not addresses on this page or want to report an error please <.link navigate={~p"/contacts"} class="underline font-bold"> Contact Us</.link>.
+            </p>
+        </div>
+        <div class="accordion-group" data-accordion="default-accordion">
+            <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
+                <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
+                    <span>How can I reset my password?</span>
+                    <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
+                    <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
+                </button>
+                <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
+                <p>To create an account, find the 'Sign up' or 'Create account'
+                    button, fill out the registration form with your personal
+                    information, and click 'Create account' or 'Sign up.' Verify
+                    your email address if needed, and then log in to start using the
+                    platform.
+                </p>
+                </div>
+            </div>
+
+            <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
+                <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
+                    <span>What does each Learning Resource field mean?</span>
+                    <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
+                    <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
+                </button>
+                <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
+                    <p class="text-base text-gray-900 font-normal leading-6">
+                        To create a Learning Resource, you need to fill the following attributes:
+                    </p>
+                    <ul class="list-disc ml-5 text-base text-gray-900 font-normal leading-6">
+                        <li><span class="font-bold">Title</span>: Name of the Learning Resource;</li>
+                        <li><span class="font-bold">Learning Objective</span>: The objective of the Learning Resource;</li>
+                        <li><span class="font-bold">Description</span>: A description of the Learning Resource and how it works;</li>
+                        <li><span class="font-bold">Category</span>: Chose from the available list which Category best defines the Resource;</li>
+                        <li><span class="font-bold">Type</span>: If the Resource only requires a computer select Plugged. If it only requires physical materials select Unplugged. If it requires both of them select Both;</li>
+                        <li><span class="font-bold">Materials</span>: List the required materials to complete the Learning Resource;</li>
+                        <li><span class="font-bold">Subjects</span>: Chose from the available list which subjects are addressed by the Learning Resource;</li>
+                        <li><span class="font-bold">Languages</span>: Select the Languages in which the Resource is available;</li>
+                        <li><span class="font-bold">Scholar Years</span>: Select the scholar years in which the Resource should be used;</li>
+                        <li><span class="font-bold">Requirements</span>: List the concepts and previous knowledge necessery to use the Learning Rsource;</li>
+                        <li><span class="font-bold">Usage Rules</span>: The guidelines/rules to us the Learning Resours;</li>
+                        <li><span class="font-bold">Evaluation Method</span>: The Learning Resource assessment rules;</li>
+                        <li><span class="font-bold">Age</span>: The minimum and maximum age at which the Resource should be used;</li>
+                        <li><span class="font-bold">Trains</span>: Select from the list the concepts thee Learning Resource trains;</li>
+                        <li><span class="font-bold">Duration</span>: The average time necessery to complete the activity;</li>
+                        <li><span class="font-bold">Neuroeducation Guidelines</span>: Select the Neuroeducation Guidelines the Learning Resource works;</li>
+                        <li><span class="font-bold">Author</span>: The person who designed the the Learning Resource;</li>
+                        <li><span class="font-bold">Link (optional)</span>: The link for the Learning Resource;</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
+                <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
+                    <span>Who can edit and delete a Learning Resource?</span>
+                    <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
+                    <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
+                </button>
+                <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
+                <p>To create an account, find the 'Sign up' or 'Create account'
+                    button, fill out the registration form with your personal
+                    information, and click 'Create account' or 'Sign up.' Verify
+                    your email address if needed, and then log in to start using the
+                    platform.
+                </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

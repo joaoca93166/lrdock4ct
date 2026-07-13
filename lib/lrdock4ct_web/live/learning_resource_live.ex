@@ -25,7 +25,6 @@ defmodule Lrdock4ctWeb.LearningResourceLive do
           <div>
             <h1 class="text-3xl font-bold text-center"><%= @recurso.title %></h1>
           </div>
-
         </div>
 
         <div class="flex gap-2">

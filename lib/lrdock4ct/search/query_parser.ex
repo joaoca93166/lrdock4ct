@@ -74,8 +74,12 @@ defmodule Lrdock4ct.Search.QueryParser do
   defp extract_categorias(query) do
     [
       {~r/video/, "Video"},
+      {~r/desafio/, "Desafio"},
+      {~r/ficha|ficha de trabalho/, "Ficha de Trabalho"},
       {~r/livro|book/, "Book"},
-      {~r/jogo|game/, "Games"}
+      {~r/livro|book/, "Livro"},
+      {~r/jogo|game/, "Games"},
+      {~r/jogo|game|jogos|games/, "Jogo"}
     ]
     |> Enum.flat_map(fn {regex, categoria} ->
       if Regex.match?(regex, query) do [categoria] else [] end

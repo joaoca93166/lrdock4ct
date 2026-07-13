@@ -432,7 +432,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
 
           <!-- Close -->
           <button
-            phx-click="cancel_add"
+            phx-click={if @editing_id, do: "cancel_edit", else: "cancel_add"}
             class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
           >
             ✕

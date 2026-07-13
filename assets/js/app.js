@@ -23,6 +23,12 @@ import {LiveSocket} from "phoenix_live_view"
 import topbar from "../vendor/topbar"
 import Alpine from "alpinejs"
 
+window.addEventListener("phx:page-loading-stop", () => {
+  if (window.HSStaticMethods) {
+    window.HSStaticMethods.autoInit()
+  }
+})
+
 window.Alpine = Alpine
 Alpine.start()
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")

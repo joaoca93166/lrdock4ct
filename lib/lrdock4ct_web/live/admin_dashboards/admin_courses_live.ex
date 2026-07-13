@@ -198,7 +198,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
                       class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition"
                       style="background-color: #1F9149;">
                 <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Course</span>
+                <span>Add Subject</span>
               </button>
             </div>
           </div>
@@ -210,7 +210,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
                   type="text"
                   name="query"
                   value={@search_query || ""}
-                  placeholder="Search course by name..."
+                  placeholder="Search subject by name..."
                   class="flex-1 border rounded px-3 py-2"
                 />
                 <button
@@ -227,7 +227,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
           <table class="w-full bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">
               <tr class="text-gray-700">
-                <th class="p-3">Course</th>
+                <th class="p-3">Subject</th>
                 <th class="p-3 text-center">Actions</th>
               </tr>
             </thead>
@@ -335,7 +335,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
                 Delete Subject?
               </h3>
               <p class="mt-1 text-base text-gray-500">
-                Are you sure you want to delete the Course <b><%= @confirm_delete_name %></b>?
+                Are you sure you want to delete the Subject <b><%= @confirm_delete_name %></b>?
                 This action cannot be undone.
               </p>
             </div>
@@ -371,7 +371,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
 
           <!-- Close -->
           <button
-            phx-click="cancel_add"
+            phx-click={if @editing_id, do: "cancel_edit", else: "cancel_add"}
             class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
           >
             ✕
@@ -379,7 +379,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminCoursesLive do
 
           <!-- Header -->
           <h3 class="text-lg font-semibold text-gray-900 mb-4">
-            <%= if @editing_id, do: "Edit Course", else: "Add Course" %>
+            <%= if @editing_id, do: "Edit Subject", else: "Add Subject" %>
           </h3>
 
           <!-- FORM -->
