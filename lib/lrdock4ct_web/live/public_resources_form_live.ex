@@ -3,10 +3,11 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
   alias Lrdock4ct.Ontology
 
 
-  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin_if_edit}
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_auth}
   # CARREGAR TRIPLOS DA CAMADA 2 E 4
   def mount(_params, session, socket) do
     admin_name = Map.get(session, "admin_username")
+    account_id = session["account_id"]
     recurso = %Ontology.Recurso{}
     changeset = Ontology.Recurso.changeset(recurso, %{})
 
@@ -37,6 +38,7 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       |> assign(:removed_file_paths, [])
       |> assign(:page_title, "New Learning Resource")
       |> assign(:form, to_form(changeset))
+      |> assign(:current_account_id, account_id)
       |> allow_upload(:files, accept: ~w(.pdf .doc .docx .png .jpg .zip), max_entries: 10)
       |> allow_upload(:cover_image, accept: ~w(.jpg .jpeg .png), max_entries: 1)
 
@@ -111,6 +113,8 @@ defmodule Lrdock4ctWeb.PublicResourcesFormLive do
       params
       |> Map.put("file_paths", uploaded_files)
       |> Map.put("cover_image_path", cover_image)
+
+    params = Map.put(params, "created_by_id", socket.assigns.current_account_id)
 
     case socket.assigns.mode do
       :new ->

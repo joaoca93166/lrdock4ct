@@ -11,20 +11,16 @@
         <div class="accordion-group" data-accordion="default-accordion">
             <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
                 <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
-                    <span>How can I reset my password?</span>
+                    <span>Can I add a new Learning Resource?</span>
                     <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
                     <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
                 </button>
                 <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
-                <p>To create an account, find the 'Sign up' or 'Create account'
-                    button, fill out the registration form with your personal
-                    information, and click 'Create account' or 'Sign up.' Verify
-                    your email address if needed, and then log in to start using the
-                    platform.
-                </p>
+                    <p>
+                        Yes!! You can add New Learning Resources, you jus have to create an account or log in to your account.
+                    </p>
                 </div>
             </div>
-
             <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
                 <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
                     <span>What does each Learning Resource field mean?</span>
@@ -53,7 +49,7 @@
                         <li><span class="font-bold">Duration</span>: The average time necessery to complete the activity;</li>
                         <li><span class="font-bold">Neuroeducation Guidelines</span>: Select the Neuroeducation Guidelines the Learning Resource works;</li>
                         <li><span class="font-bold">Author</span>: The person who designed the the Learning Resource;</li>
-                        <li><span class="font-bold">Link (optional)</span>: The link for the Learning Resource;</li>
+                        <li><span class="font-bold">Link (optional)</span>: The link for the Learning Resource.</li>
                     </ul>
                 </div>
             </div>
@@ -64,12 +60,10 @@
                     <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
                 </button>
                 <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
-                <p>To create an account, find the 'Sign up' or 'Create account'
-                    button, fill out the registration form with your personal
-                    information, and click 'Create account' or 'Sign up.' Verify
-                    your email address if needed, and then log in to start using the
-                    platform.
-                </p>
+                    <p>
+                        You can edit and delete only the learning resources that you added to the database.
+                        To do that, log in to your account, go to your admin area and you will find there a list of the Resources you created. You can edit or delete them from there. 
+                    </p>
                 </div>
             </div>
         </div>

@@ -23,6 +23,8 @@ defmodule Lrdock4ct.Ontology.Recurso do
     field :cover_image_path, :string
 
     belongs_to :category, Lrdock4ct.Ontology.Categoria
+    belongs_to :created_by, Lrdock4ct.Accounts.Account, foreign_key: :created_by_id
+
 
     many_to_many :subjects, Lrdock4ct.Ontology.Disciplina,
       join_through: "resources_subjects",
@@ -95,7 +97,8 @@ defmodule Lrdock4ct.Ontology.Recurso do
       :link,
       :file_paths,
       :cover_image_path,
-      :category_id
+      :category_id,
+      :created_by_id
     ])
     |> put_assoc_from_ids(:subjects, attrs["subjects"])
     |> unique_constraint(:title)

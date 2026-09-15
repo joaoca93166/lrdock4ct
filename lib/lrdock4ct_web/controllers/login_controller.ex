@@ -7,12 +7,14 @@ defmodule Lrdock4ctWeb.LoginController do
   end
 
 
-  def create(conn, %{"admin" => %{"username" => username, "password" => password}}) do
-    case Accounts.authenticate_admin(username, password) do
-      {:ok, admin} ->
+  def create(conn, %{"username" => username, "password" => password}) do
+    case Accounts.authenticate(username, password) do
+      {:ok, account} ->
         conn
-        |> put_session(:admin_id, admin.id)
-        |> put_session(:admin_username, admin.username)
+        |> put_session(:admin_id, account.id)          # mantém para compatibilidade
+        |> put_session(:account_id, account.id)
+        |> put_session(:admin_username, account.username)
+        |> put_session(:role, to_string(account.role))
         |> redirect(to: ~p"/admin/dashboard")
 
       {:error, reason} ->

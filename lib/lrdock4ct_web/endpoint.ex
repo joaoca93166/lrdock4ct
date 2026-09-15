@@ -13,7 +13,11 @@ defmodule Lrdock4ctWeb.Endpoint do
 
   socket "/live", Phoenix.LiveView.Socket,
     websocket: [connect_info: [session: @session_options]],
-    longpoll: false
+    longpoll: [
+      connect_info: [session: @session_options],
+      window_ms: 500,
+      pubsub_timeout_ms: 2000
+    ]
 
   # Serve at "/" the static files from "priv/static" directory.
   #
@@ -25,11 +29,11 @@ defmodule Lrdock4ctWeb.Endpoint do
     gzip: false,
     only: Lrdock4ctWeb.static_paths() ++ ["uploads"]
 
-  plug Plug.Static,
-    at: "/",
-    from: :lrdock4ct,
-    gzip: false,
-    only: ~w(assets fonts images uploads favicon.ico robots.txt)
+  #plug Plug.Static,
+  #  at: "/",
+  #  from: :lrdock4ct,
+  #  gzip: false,
+  #  only: ~w(assets fonts images uploads favicon.ico robots.txt)
 
   # Code reloading can be explicitly enabled under the
   # :code_reloader configuration of your endpoint.

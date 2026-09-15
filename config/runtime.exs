@@ -20,6 +20,13 @@ if System.get_env("PHX_SERVER") do
   config :lrdock4ct, Lrdock4ctWeb.Endpoint, server: true
 end
 
+if config_env() == :dev do
+  config :lrdock4ct, Lrdock4ctWeb.Endpoint,
+    url: [host: "localhost", port: 4000],
+    check_origin: false,
+    http: [ip: {0, 0, 0, 0}, port: 4000]
+end
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

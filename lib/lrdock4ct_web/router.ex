@@ -55,6 +55,8 @@ defmodule Lrdock4ctWeb.Router do
 
     get  "/login",  LoginController, :new
     post "/login",  LoginController, :create
+    get "/signin", SigninController, :new
+    post "/signin", SigninController, :create
     delete "/logout", LoginController, :delete
   end
 

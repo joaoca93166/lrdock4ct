@@ -2,10 +2,14 @@
   <div class="text-3xl font-bold text-[#1a1a40] mb-8">Log In</div>
 
   <.form for={%{}} action={~p"/admin/login"} method="post" class="space-y-4 w-full max-w-sm">
-    <input name="admin[username]" placeholder="Username" class="w-full border p-2" />
-    <input name="admin[password]" type="password" placeholder="Password" class="w-full border p-2" />
+    <input name="username" placeholder="Username" class="w-full border p-2" />
+    <input name="password" type="password" placeholder="Password" class="w-full border p-2" />
     <button type="submit" class="w-full bg-[#1a1a40] text-white py-2">Log in</button>
   </.form>
+
+  <p class="text-base-content">
+    Don't have an account? <.link navigate={~p"/admin/signin"} class="font-bold"> Create Account</.link>.
+  </p>
 
   <div class="mt-8 text-xs text-gray-600">© 2025</div>
 </div>

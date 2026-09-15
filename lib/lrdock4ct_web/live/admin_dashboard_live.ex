@@ -3,7 +3,7 @@ alias Lrdock4ct.Ontology
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
-  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin}
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_auth}
 
   # Fallback se não for passado
   def mount(_params, session, socket) do
@@ -25,7 +25,9 @@ alias Lrdock4ct.Ontology
           show_flash_model: nil,
           selected_camada: "1",
           confirm_delete_id: nil,
-          confirm_delete_resource: nil)
+          confirm_delete_resource: nil,
+          current_account_id: session["account_id"],
+          resources_filter: nil)
       |> allow_upload(:file,
           accept: ~w(.txt),
           max_entries: 1
@@ -37,7 +39,10 @@ alias Lrdock4ct.Ontology
       Ontology.list_recurso_paginated(
         socket.assigns.page,
         socket.assigns.per_page,
-        socket.assigns.search_query
+        socket.assigns.search_query,
+        nil,
+        [],
+        socket.assigns.resources_filter
       )
 
     assign(socket, recursos: recursos, total_pages: total_pages)
@@ -55,6 +60,26 @@ alias Lrdock4ct.Ontology
       page: page,
       total_pages: total_pages
     )}
+  end
+
+  def handle_event("filter", %{"resource_filter" => ""}, socket) do
+    socket =
+      socket
+      |> assign(resources_filter: nil, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
+  end
+
+  def handle_event("filter", %{"resource_filter" => res_filter}, socket) do
+    account_id = socket.assigns[:current_account_id]
+
+    socket =
+      socket
+      |> assign(resources_filter: account_id, page: 1)
+      |> reload_page()
+
+    {:noreply, socket}
   end
 
   def handle_event("ask_delete", %{"id" => id}, socket) do
@@ -185,11 +210,13 @@ alias Lrdock4ct.Ontology
                 <Heroicons.plus_circle mini class="w-5 h-5" />
                 <span>Add Resource</span>
               </.link>
-              <button
-                phx-click="load_ontology" class="flex items-center hover:bg-yellow-700 text-white px-4 py-2 rounded transition" style="background-color: #ded759;">
-                <Heroicons.arrow_up_tray mini class="w-5 h-5" />
-                <span>Load Ontology Layer</span>
-              </button>
+              <%= if @current_role == :admin do %>
+                <button
+                  phx-click="load_ontology" class="flex items-center hover:bg-yellow-700 text-white px-4 py-2 rounded transition" style="background-color: #ded759;">
+                  <Heroicons.arrow_up_tray mini class="w-5 h-5" />
+                  <span>Load Ontology Layer</span>
+                </button>
+              <% end %>
             </div>
           </div>
 
@@ -214,13 +241,45 @@ alias Lrdock4ct.Ontology
             </div>
           <% end %>
 
+          <div class="flex w-full gap-2 px-4 py-3 bg-white border-b">
+            <button
+              phx-click="filter"
+              phx-value-resource_filter=""
+              class={
+                "flex-1 py-2 rounded font-medium transition " <>
+                if @resources_filter == nil,
+                  do: "bg-blue-600 text-white",
+                  else: "bg-gray-200 hover:bg-gray-300"
+              }
+              style={if @resources_filter == nil, do: "background-color: #657094;"}
+            >
+              All
+            </button>
+
+            <button
+              phx-click="filter"
+              phx-value-resource_filter="mine"
+              class={
+                "flex-1 py-2 rounded font-medium transition " <>
+                if @resources_filter,
+                  do: "bg-blue-600 text-white",
+                  else: "bg-gray-200 hover:bg-gray-300"
+              }
+              style={if @resources_filter, do: "background-color: #657094;"}
+            >
+              My Resources
+            </button>
+          </div>
+
           <table class="w-full  bg-white table-auto text-left">
             <thead style="background-color: #dbe1f5;">
               <tr>
                 <th class="p-3">Title</th>
                 <th class="p-3">Category</th>
                 <th class="p-3">Scholar Years</th>
-                <th class="p-3 text-center">Actions</th>
+                <%= if @current_role == :admin || @resources_filter do %>
+                  <th class="p-3 text-center">Actions</th>
+                <% end %>
               </tr>
             </thead>
             <tbody>
@@ -234,26 +293,28 @@ alias Lrdock4ct.Ontology
                     <% end %>
                   </td>
                   <td class="p-3 flex justify-center gap-3">
-                    <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
-                    <.link
-                      href={~p"/admin/resources/#{recurso.id}/edit"}
-                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
-                      style="background-color: #1F9149;"
-                    >
-                      <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
-                      Edit
-                    </.link>
+                    <%= if @current_role == :admin || @resources_filter do %>
+                      <!-- Botão Edit (usar link de navegação ou button + phx-click) -->
+                      <.link
+                        href={~p"/admin/resources/#{recurso.id}/edit"}
+                        class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                        style="background-color: #1F9149;"
+                      >
+                        <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
+                        Edit
+                      </.link>
 
-                    <!-- Botão Remove -->
-                    <button
-                      phx-click="ask_delete"
-                      phx-value-id={recurso.id}
-                      class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
-                      style="background-color: rgb(217,45,32)"
-                    >
-                      <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
-                      <span>Remove</span>
-                    </button>
+                      <!-- Botão Remove -->
+                      <button
+                        phx-click="ask_delete"
+                        phx-value-id={recurso.id}
+                        class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
+                        style="background-color: rgb(217,45,32)"
+                      >
+                        <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
+                        <span>Remove</span>
+                      </button>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>

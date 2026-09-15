@@ -25,7 +25,7 @@ defmodule Lrdock4ct.MixProject do
   def application do
     [
       mod: {Lrdock4ct.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :crypto]
     ]
   end
 
@@ -58,7 +58,9 @@ defmodule Lrdock4ct.MixProject do
       {:dns_cluster, "~> 0.1.1"},
       {:bandit, "~> 1.5"},
       {:phoenix_view, "~> 2.0"},
-      {:heroicons, "~> 0.5.5"}
+      {:heroicons, "~> 0.5.5"},
+      {:argon2_elixir, "~> 4.0"},
+      {:comeonin, "~> 5.0"}
     ]
   end
 

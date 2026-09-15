@@ -24,6 +24,9 @@ config :lrdock4ct, Lrdock4ctWeb.Endpoint,
   code_reloader: true,
   debug_errors: true,
   secret_key_base: "AGvjNJizoWfG5ewzHO0MVY/F7y+LXE8tBxGwaoBEJ82XJb5WurifELlLZ0mgeFof",
+  live_view: [
+    signing_salt: "dev_live_view_signing_salt"
+  ],
   watchers: [
     esbuild: {Esbuild, :install_and_run, [:lrdock4ct, ~w(--sourcemap=inline --watch)]},
     tailwind: {Tailwind, :install_and_run, [:lrdock4ct, ~w(--watch)]}
@@ -64,6 +67,10 @@ config :lrdock4ct, Lrdock4ctWeb.Endpoint,
 
 # Enable dev routes for dashboard and mailbox
 config :lrdock4ct, dev_routes: true
+
+config :argon2_elixir,
+  t_cost: 2,      # Reduzir de 6-12 para 2 (iterações)
+  m_cost: 12
 
 # Do not include metadata nor timestamps in development logs
 config :logger, :console, format: "[$level] $message\n"

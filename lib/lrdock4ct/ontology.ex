@@ -866,7 +866,7 @@ defmodule Lrdock4ct.Ontology do
     Repo.all(Recurso) |> Repo.preload([:category, :years, :subjects])
   end
 
-  def list_recurso_paginated(page \\ 1, per_page \\ 10, search \\ nil, category_id \\ nil, subject_ids \\ []) do
+  def list_recurso_paginated(page \\ 1, per_page \\ 10, search \\ nil, category_id \\ nil, subject_ids \\ [], created_by_id \\ nil) do
     import Ecto.Query
 
     base_query =
@@ -894,6 +894,14 @@ defmodule Lrdock4ct.Ontology do
         from r in base_query,
           join: s in assoc(r, :subjects),
           where: s.id in ^subject_ids
+      else
+        base_query
+      end
+
+    base_query =
+      if created_by_id do
+        from r in base_query,
+          where: r.created_by_id == ^created_by_id
       else
         base_query
       end

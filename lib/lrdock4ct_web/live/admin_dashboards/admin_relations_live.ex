@@ -2,7 +2,8 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
   use Lrdock4ctWeb, :live_view
   alias Lrdock4ct.Ontology
 
-  on_mount {Lrdock4ctWeb.LiveAuth, :require_admin}
+  on_mount {Lrdock4ctWeb.LiveAuth, :require_auth}
+
   def mount(_params, _session, socket) do
     page = 1
     per_page = 10
@@ -228,10 +229,12 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
                 <Heroicons.magnifying_glass mini class="w-5 h-5" />
                 <span>Search</span>
               </button>
-              <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
-                <Heroicons.plus_circle mini class="w-5 h-5" />
-                <span>Add Relation</span>
-              </button>
+              <%= if @current_role == :admin do %>
+                <button phx-click="show_add" class="flex items-center hover:bg-green-700 text-white px-4 py-2 rounded transition" style="background-color: #1F9149;">
+                  <Heroicons.plus_circle mini class="w-5 h-5" />
+                  <span>Add Relation</span>
+                </button>
+              <% end %>
             </div>
           </div>
           <%= if @show_search do %>
@@ -293,7 +296,9 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
               <tr class="text-gray-700">
                 <th class="p-3">Relation</th>
                 <th class="p-3">Layer</th>
-                <th class="p-3 text-center">Actions</th>
+                <%= if @current_role == :admin do %>
+                  <th class="p-3 text-center">Actions</th>
+                <% end %>
               </tr>
             </thead>
             <tbody>
@@ -301,26 +306,28 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminRelationsLive do
                 <tr class="border-b hover:bg-gray-100 transition">
                   <td class="p-3 font-medium"><%= relacao.nome %></td>
                   <td class="p-3 font-medium"><%= relacao.camada %></td>
-                  <td class="p-3 flex justify-center gap-3">
-                    <button
-                      phx-click="edit"
-                      phx-value-id={relacao.id}
-                      class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
-                      style="background-color: #1F9149;"
-                    >
-                      <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
-                      Edit
-                    </button>
-                    <button
-                      phx-click="ask_delete"
-                      phx-value-id={relacao.id}
-                      class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
-                      style="background-color: rgb(217,45,32)"
-                    >
-                      <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
-                      <span>Remove</span>
-                    </button>
-                  </td>
+                  <%= if @current_role == :admin do %>
+                    <td class="p-3 flex justify-center gap-3">
+                      <button
+                        phx-click="edit"
+                        phx-value-id={relacao.id}
+                        class="inline-flex items-center hover:bg-[rgb(24,121,59)] text-white px-3 py-1 rounded shadow-sm transition-opacity duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[rgb(31,145,73)]"
+                        style="background-color: #1F9149;"
+                      >
+                        <Heroicons.pencil_square mini class="w-4 h-4 mr-1 text-white" />
+                        Edit
+                      </button>
+                      <button
+                        phx-click="ask_delete"
+                        phx-value-id={relacao.id}
+                        class="inline-flex items-center hover:bg-[rgb(183,28,28)] text-white px-3 py-1 rounded"
+                        style="background-color: rgb(217,45,32)"
+                      >
+                        <Heroicons.trash mini class="w-4 h-4 mr-1 text-white" />
+                        <span>Remove</span>
+                      </button>
+                    </td>
+                  <% end %>
                 </tr>
               <% end %>
             </tbody>
