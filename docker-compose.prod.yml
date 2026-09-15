@@ -11,7 +11,13 @@ services:
       - lrdock4ctdata_prod:/var/lib/postgresql/data
 
   phoenix:
-    build: .
+    build:
+      context: .
+      args:
+        http_proxy: http://proxy.di.uminho.pt:3128
+        https_proxy: http://proxy.di.uminho.pt:3128
+        HTTP_PROXY: http://proxy.di.uminho.pt:3128
+        HTTPS_PROXY: http://proxy.di.uminho.pt:3128
     env_file: lrdock4ct.env
     depends_on:
       - postgres
@@ -20,7 +26,13 @@ services:
     restart: always
 
   ontology-loader:
-    build: ./priv/scripts
+    build:
+      context: ./priv/scripts
+      args:
+        http_proxy: http://proxy.di.uminho.pt:3128
+        https_proxy: http://proxy.di.uminho.pt:3128
+        HTTP_PROXY: http://proxy.di.uminho.pt:3128
+        HTTPS_PROXY: http://proxy.di.uminho.pt:3128
     depends_on:
       - postgres
     environment:
