@@ -1,14 +1,6 @@
 FROM hexpm/elixir:1.14.5-erlang-25.3.2.20-debian-bullseye-20250407-slim AS build
 
-ARG http_proxy
-ARG https_proxy
-ARG HTTP_PROXY
-ARG HTTPS_PROXY
 
-ENV http_proxy=$http_proxy
-ENV https_proxy=$https_proxy
-ENV HTTP_PROXY=$HTTP_PROXY
-ENV HTTPS_PROXY=$HTTPS_PROXY
 
 RUN apt-get update && apt-get install -y \
     nodejs \
