@@ -1,5 +1,4 @@
-FROM hexpm/elixir:1.14.5-erlang-25.3.2.20-debian-bullseye-20250407-slim AS build
-
+FROM hexpm/elixir:1.14.5-erlang-25.3.2.20-debian-bookworm-20250407-slim AS build
 
 
 RUN apt-get update && apt-get install -y \
