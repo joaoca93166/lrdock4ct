@@ -20,10 +20,10 @@ defmodule Lrdock4ct.Accounts do
   def authenticate(username, password) do
     case Repo.get_by(Account, username: username) do
       nil ->
-        Pbkdf2.no_user_verify()
+        Argon2.no_user_verify()
         {:error, "Utilizador não encontrado"}
       %Account{} = account ->
-        if Pbkdf2.verify_pass(password, account.password_hash) do
+        if Argon2.verify_pass(password, account.password_hash) do
           {:ok, account}
         else
           {:error, "Password incorreta"}

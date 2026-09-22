@@ -60,6 +60,7 @@ defmodule Lrdock4ct.MixProject do
       {:phoenix_view, "~> 2.0"},
       {:heroicons, "~> 0.5.5"},
       {:pbkdf2_elixir, "~> 2.0"},
+      {:argon2_elixir, "~> 4.0"},
       {:comeonin, "~> 5.0"}
     ]
   end
