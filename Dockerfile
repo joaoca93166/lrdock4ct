@@ -14,7 +14,7 @@ WORKDIR /app
 
 ENV MIX_ENV=prod
 
-RUN pip3 install --no-cache-dir lark sqlalchemy psycopg2-binary
+RUN pip3 install --no-cache-dir --break-system-packages lark sqlalchemy psycopg2-binary
 
 # Dependências Elixir
 COPY mix.exs mix.lock ./
@@ -41,7 +41,7 @@ RUN mix release
 # ==============================
 
 # App stage
-FROM debian:bullseye-slim AS app
+FROM debian:bookworm-slim AS app
 
 RUN apt-get update && apt-get install -y \
     openssl \
@@ -51,7 +51,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Instalar deps Python também no runtime
-RUN pip3 install --no-cache-dir lark sqlalchemy psycopg2-binary
+RUN pip3 install --no-cache-dir --break-system-packages lark sqlalchemy psycopg2-binary
 
 WORKDIR /app
 COPY --from=build /app/_build/prod/rel/lrdock4ct ./
