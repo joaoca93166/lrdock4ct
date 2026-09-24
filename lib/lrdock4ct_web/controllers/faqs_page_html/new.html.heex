@@ -24,12 +24,42 @@
             </div>
             <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
                 <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
-                    <span>What does each Learning Resource field mean?</span>
+                    <span>What is OntoCnE?</span>
+                    <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
+                    <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
+                </button>
+                <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
+                    <p>
+                        OntoCnE (Ontology for Computing at School) is an ontology that was creeated with the aim of clarifying the defin of
+                        Computational Thinking and how to develop it efficiently.
+                    </p>
+                    <p>
+                        In the context of this web application, OntoCnEE is used to classify each Learning Reource based on its attributes, aiming to 
+                        help teachers choosing adequate Learning Resources for the context they are teaching in.
+                    </p>
+                    <p>
+                        OntoCnE is composed of four layers:
+                    </p>
+                    <ul class="list-disc ml-5 text-base text-gray-900 font-normal leading-6">
+                        <li><span class="font-bold">Layer 1</span>: Describes de domains of Computational Thinking and Computer Programming and how they are reelated;</li>
+                        <li><span class="font-bold">Layer 2</span>: Associates each scholar year with the concepts to work on and thee depth level of that work;</li>
+                        <li><span class="font-bold">Layer 3</span>: Characterizes each Learning Resource by defining the skills it helps develop and the year in which it can be used;</li>
+                        <li><span class="font-bold">LAyer 4</span>: Describes the domain of Neuroeducational Guidelines;</li>
+                    </ul>
+                    <p>
+                        For more details about OntoCnE go to <a href="https://computationalthinking4all.epl.di.uminho.pt/ontoCnE.html" target="_blank" rel="noopener noreferrer" class="font-bold">Computational Thinking For All</a>.
+                    </p>
+                </div>
+            </div>
+            <div class="border border-gray-300 rounded-xl mb-4" x-data="{ open: false }">
+                <button type="button" class="w-full flex items-center justify-between p-4 text-left text-lg font-normal text-gray-900 hover:text-indigo-600" @click="open = !open">
+                    <span>What does each Learning Resource attributee mean?</span>
                     <div x-show="!open"><Heroicons.plus solid class="w-6 h-6 text-gray-500" /></div>
                     <div x-show="open"><Heroicons.minus solid class="w-6 h-6 text-gray-500" /></div>
                 </button>
                 <div x-show="open" x-collapse class="px-4 pb-4 text-gray-700">
                     <p class="text-base text-gray-900 font-normal leading-6">
+                        Each Learning Resource is composed of several attributes that are essential to classify them.
                         To create a Learning Resource, you need to fill the following attributes:
                     </p>
                     <ul class="list-disc ml-5 text-base text-gray-900 font-normal leading-6">
