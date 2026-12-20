@@ -433,7 +433,7 @@ defmodule Lrdock4ct.Ontology do
     %Individuo{}
     |> Individuo.changeset(%{
       nome: recurso.title,
-      camada: 4
+      camada: 3
     })
     |> Repo.insert()
   end
@@ -442,7 +442,7 @@ defmodule Lrdock4ct.Ontology do
     individuo
     |> Individuo.changeset(%{
       nome: new_name,
-      camada: 4
+      camada: 3
     })
     |> Repo.update()
   end

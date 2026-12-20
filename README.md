@@ -1,4 +1,10 @@
-# Lrdock4ct
+# LRDock4CT
+
+LRDock4CT is a web app that gathers Learning Resources that aim to develop Computational Thinking Skills. This web app was developed as part of my Master's Dissertation n Software Engineering at Universidade do Minho.
+
+To access LRDock4CT go to https://lrdock4ct.epl.di.uminho.pt/.
+
+This Web app was built using Elixir and Phoenix Framework.
 
 To start your Phoenix server:
 

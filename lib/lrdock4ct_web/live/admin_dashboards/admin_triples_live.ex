@@ -573,7 +573,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                   open: false,
                   search: '',
                   selectedId: $el.dataset.selectedId || null,
-                  selectedLabel: $el.dataset.selectedLabel || 'Select subject',
+                  selectedLabel: $el.dataset.selectedLabel || 'Select Relation',
                   matches(el) {
                     return el.textContent
                       .toLowerCase()
@@ -645,7 +645,7 @@ defmodule Lrdock4ctWeb.AdminDashboards.AdminTriplesLive do
                   open: false,
                   search: '',
                   selectedId: $el.dataset.selectedId || null,
-                  selectedLabel: $el.dataset.selectedLabel || 'Select subject',
+                  selectedLabel: $el.dataset.selectedLabel || 'Select Object',
                   matches(el) {
                     return el.textContent
                       .toLowerCase()
